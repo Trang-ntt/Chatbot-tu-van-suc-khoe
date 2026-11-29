@@ -150,6 +150,7 @@ function renderBotResponse(logId,d){
   appendChat(logId,'bot',d.loi_khuyen||'');
  }
  if(d.health_context)appendChat(logId,'bot','Dữ liệu sức khỏe gần nhất của tài khoản: '+d.health_context);
+ if((d.health_insights||[]).length){appendChat(logId,'bot','Phân tích xu hướng từ số đo đã lưu:');d.health_insights.forEach(x=>appendChat(logId,'bot',x.label+': '+x.latest_value+' '+x.unit+'; xu hướng '+x.trend+'; '+x.explanation+(x.outside_personal_threshold?' Cảnh báo: ngoài ngưỡng cá nhân đã cấu hình.':'')))}
  if(d.luu_y)appendChat(logId,'bot',d.luu_y);
  (d.goi_y_chuc_nang||[]).forEach(x=>{const a=document.createElement('a');a.className='action-link';a.textContent=x.label;a.href=x.href;a.onclick=e=>{e.preventDefault();goPage(x.href.slice(1))};$(logId).appendChild(a)});
 }
