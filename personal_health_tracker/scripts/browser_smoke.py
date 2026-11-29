@@ -71,6 +71,14 @@ def main() -> None:
                     "() => document.querySelector('#guestChatLog').innerText.trim().length > 0",
                     timeout=10000,
                 )
+                print("STEP: guest analysis session started", flush=True)
+                page.locator("#guestChatText").fill("Tôi bị sốt, ho và đau họng")
+                page.locator("#guestSymptoms").get_by_role("button", name="Gửi").click()
+                page.wait_for_function(
+                    "() => document.querySelectorAll('#guestChatLog .chat-line').length >= 2",
+                    timeout=15000,
+                )
+                print("STEP: guest symptom message sent and answered", flush=True)
 
                 # Sign in and verify each user navigation target is actually visible.
                 page.locator("#mainNav").get_by_role("button", name="Đăng nhập").click()
