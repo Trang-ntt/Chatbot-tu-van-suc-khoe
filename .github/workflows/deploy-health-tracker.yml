@@ -31,7 +31,9 @@ jobs:
           cache: pip
           cache-dependency-path: personal_health_tracker/requirements.txt
       - run: pip install -r requirements.txt
-      - run: python -m compileall -q app
+      - run: python -m compileall -q app scripts
+      - name: Audit all Vietnamese disease and symptom labels
+        run: python scripts/audit_translations.py
       - run: python -m pytest -q
       - name: Check dashboard JavaScript syntax
         run: |

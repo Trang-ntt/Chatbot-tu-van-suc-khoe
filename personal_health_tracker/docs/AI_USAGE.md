@@ -34,3 +34,13 @@ Ngưỡng trong ứng dụng do người dùng cấu hình kèm nguồn và bố
 - Người dùng đăng nhập dùng endpoint /api/assistant/*; server lấy hồ sơ và chỉ số theo user id trong JWT, không nhận user id từ trình duyệt.
 - Tuổi/giới dùng để cung cấp thông tin nhóm tuổi tham khảo; không điều chỉnh điểm mô hình vì chưa có cơ sở hiệu chỉnh đáng tin cậy.
 - Các nội dung tư vấn và giao diện tích hợp được AI hỗ trợ tạo; nhóm cần rà soát, chạy test và chịu trách nhiệm kiểm chứng. Không xem AI là nguồn xác nhận y khoa.
+
+
+## Mô hình NLP tiếng Việt và giới hạn
+
+- Dùng mô hình `VoVanPhuc/sup-SimCSE-VietNamese-phobert-base`, một mô hình embedding câu dựa trên PhoBERT/SimCSE, để so khớp ngữ nghĩa giữa câu tự nhiên và các tên/biến thể triệu chứng.
+- NLP chỉ trả về mã triệu chứng có khả năng được nhắc đến; nó không xếp hạng bệnh, không chẩn đoán. Phần xếp hạng vẫn dùng mô hình Naive Bayes gốc.
+- Nếu thư viện hoặc trọng số không sẵn có, hệ thống quay về so khớp từ điển. Không tuyên bố PhoBERT đang hoạt động nếu API `/api/symptoms/nlp-status` chưa báo `loaded=true`.
+- Cần xây dựng tập câu tiếng Việt do người gán nhãn để đo precision/recall/F1 và hiệu chỉnh ngưỡng tương đồng. Ma trận triệu chứng–bệnh hiện tại không chứa câu văn tự nhiên nên không thể dùng riêng nó để chứng minh chất lượng PhoBERT.
+- Nguồn mô hình và cách sử dụng: https://huggingface.co/VoVanPhuc/sup-SimCSE-VietNamese-phobert-base
+- Nguồn dự án SimCSE tiếng Việt: https://github.com/vovanphuc/SimeCSE_Vietnamese
