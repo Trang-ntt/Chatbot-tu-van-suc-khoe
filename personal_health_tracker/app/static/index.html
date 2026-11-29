@@ -80,7 +80,7 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 <p class="muted">Dữ liệu demo. Ứng dụng không chẩn đoán, không kê đơn. Nếu có dấu hiệu nguy hiểm, hãy liên hệ cơ sở y tế/cấp cứu tại địa phương.</p></main>
 <script>
 let token='',chart,role='';const $=x=>document.getElementById(x);const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
-async async function api(path,opt={}){opt.headers={...(opt.headers||{}),Authorization:'Bearer '+token};if(opt.body)opt.headers['Content-Type']='application/json';let r=await fetch('/api'+path,opt),d=await r.json().catch(()=>({detail:'Lỗi máy chủ'}));if(!r.ok)throw Error(d.detail||'Lỗi');return d}
+async function api(path,opt={}){opt.headers={...(opt.headers||{}),Authorization:'Bearer '+token};if(opt.body)opt.headers['Content-Type']='application/json';let r=await fetch('/api'+path,opt),d=await r.json().catch(()=>({detail:'Lỗi máy chủ'}));if(!r.ok)throw Error(d.detail||'Lỗi');return d}
 function message(t,bad=false){$('status').className='notice'+(bad?' warn':'');$('status').textContent=t}
 async function signIn(){try{let r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})}),d=await r.json();if(!r.ok)throw Error(d.detail);token=d.access_token;role=d.role;initIntegratedNav();$('login').style.display='none';$('who').textContent=d.username+' · '+d.role;if(role==='user'){await Promise.all([loadProfile(),loadMetrics(),loadAlerts(),loadReminders(),loadShares(),trend(),loadAppointments(),loadMedications()]);goPage('workspace')}else if(role==='viewer'){await loadSharedOwners();goPage('viewerWorkspace')}else{await loadAdminUsers();goPage('adminWorkspace')}}catch(e){alert(e.message)}}
 async function register(){try{let r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})}),d=await r.json();if(!r.ok)throw Error(d.detail);alert('Đăng ký thành công. Bạn có thể đăng nhập.')}catch(e){alert(e.message)}}
@@ -162,7 +162,7 @@ async function loadNlpStatus(){
   ['nlpStatusGuest','nlpStatusPersonal'].forEach(id=>{if($(id))$(id).textContent=message});
  }catch(e){}
 }
-async async function loadSymptomCatalog(){
+async function loadSymptomCatalog(){
  try{const r=await fetch('/api/symptoms/catalog');const items=await r.json();const options=items.map(x=>'<option value="'+esc(x.name)+'"></option>').join('');$('symptomCatalog').innerHTML=options;if($('symptomCatalogPersonal'))$('symptomCatalogPersonal').innerHTML=options;await loadNlpStatus()}
  catch(e){console.warn('Không tải được danh mục triệu chứng',e)}
 }
