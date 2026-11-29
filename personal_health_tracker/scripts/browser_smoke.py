@@ -1,0 +1,114 @@
+"""Headless browser smoke test for the integrated single-page application.
+
+Run from the repository root with Playwright and Chromium installed:
+    python personal_health_tracker/scripts/browser_smoke.py
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+PORT = "8765"
+BASE_URL = f"http://127.0.0.1:{PORT}"
+
+
+def wait_for_server(process: subprocess.Popen, timeout: float = 30.0) -> None:
+    deadline = time.time() + timeout
+    last_error: Exception | None = None
+    while time.time() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError("FastAPI process exited before startup.")
+        try:
+            with urllib.request.urlopen(BASE_URL + "/api/health", timeout=2) as response:
+                if response.status == 200:
+                    return
+        except (urllib.error.URLError, TimeoutError) as exc:
+            last_error = exc
+        time.sleep(0.25)
+    raise RuntimeError(f"FastAPI did not start: {last_error}")
+
+
+def main() -> None:
+    with tempfile.TemporaryDirectory(prefix="health-tracker-browser-") as temp_dir:
+        env = os.environ.copy()
+        env["DATABASE_PATH"] = str(Path(temp_dir) / "browser-smoke.db")
+        env["JWT_SECRET"] = "browser-smoke-secret-key-at-least-32-characters"
+        process = subprocess.Popen(
+            [sys.executable, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", PORT],
+            cwd=ROOT,
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        try:
+            wait_for_server(process)
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(headless=True)
+                page = browser.new_page()
+                page_errors: list[str] = []
+                page.on("pageerror", lambda error: page_errors.append(str(error)))
+                page.goto(BASE_URL, wait_until="networkidle")
+                assert page.get_by_text("HealthTrack", exact=False).count() > 0
+
+                # Guest symptom analysis must work before login.
+                page.get_by_role("button", name="Phân tích triệu chứng").click()
+                assert page.locator("#guestSymptoms").is_visible()
+                page.locator("#guestAge").fill("23")
+                page.locator("#guestSex").select_option("nu")
+                page.get_by_role("button", name="Bắt đầu phân tích").click()
+                page.wait_for_function(
+                    "() => document.querySelector('#guestChatLog').innerText.trim().length > 0",
+                    timeout=10000,
+                )
+
+                # Sign in and verify each user navigation target is actually visible.
+                page.get_by_role("button", name="Đăng nhập").click()
+                page.locator("#username").fill("user_demo")
+                page.locator("#password").fill("UserDemo!2026")
+                page.get_by_role("button", name="Đăng nhập").click()
+                page.wait_for_selector("#workspace", state="visible", timeout=10000)
+                targets = {
+                    "Tổng quan": "workspace",
+                    "Hồ sơ cá nhân": "profile",
+                    "Nhập chỉ số": "metrics",
+                    "Xu hướng": "trends",
+                    "Chatbot cá nhân": "personalAssistant",
+                    "Phân tích triệu chứng": "guestSymptoms",
+                    "Đặt lịch khám": "appointments",
+                    "Ngưỡng cảnh báo": "thresholds",
+                    "Nhắc đo/vận động": "reminders",
+                    "Thuốc và nhắc uống": "medications",
+                    "Cảnh báo": "alerts",
+                    "Báo cáo": "history",
+                    "Chia sẻ dữ liệu": "shares",
+                }
+                for label, target in targets.items():
+                    page.get_by_role("button", name=label, exact=True).click()
+                    page.locator("#" + target).wait_for(state="visible", timeout=5000)
+                    assert page.locator("#" + target).is_visible(), f"Navigation target hidden: {target}"
+
+                # The personal assistant is present only in the authenticated workspace.
+                assert page.locator("#personalAssistant").is_visible()
+                assert not page_errors, "Browser JavaScript errors: " + " | ".join(page_errors)
+                browser.close()
+                print("Browser smoke test passed: guest analysis, login, and 13 user navigation targets.")
+        finally:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+
+
+if __name__ == "__main__":
+    main()
