@@ -466,7 +466,7 @@ benh,cornea infection,Nhiễm trùng giác mạc
 benh,abscess of the lung,Áp-xe phổi
 benh,dengue fever,Sốt xuất huyết Dengue
 benh,chronic sinusitis,Viêm xoang mạn tính
-benh,cholesteatoma,U cholesteatoma tai
+benh,cholesteatoma,U biểu bì dạng cholesteatoma ở tai
 benh,volvulus,Xoắn ruột
 benh,injury to the finger,Chấn thương ngón tay
 benh,poisoning due to analgesics,Ngộ độc thuốc giảm đau
@@ -474,7 +474,7 @@ benh,atrial fibrillation,Rung nhĩ
 benh,pinworm infection,Nhiễm giun kim
 benh,urethral valves,Van niệu đạo
 benh,open wound of the neck,Vết thương hở ở cổ
-benh,achalasia,Co thắt tâm vị (Achalasia)
+benh,achalasia,Co thắt tâm vị
 benh,conductive hearing loss,Nghe kém dẫn truyền
 benh,abdominal hernia,Thoát vị thành bụng
 benh,cerebral palsy,Bại não
@@ -496,7 +496,7 @@ benh,neonatal jaundice,Vàng da sơ sinh
 benh,chronic obstructive pulmonary disease (copd),Bệnh phổi tắc nghẽn mạn tính (COPD)
 benh,dislocation of the elbow,Trật khớp khuỷu tay
 benh,spondylosis,Thoái hóa cột sống
-benh,herpangina,Herpangina (viêm họng mụn nước)
+benh,herpangina,Viêm họng mụn nước
 benh,injury to the shoulder,Chấn thương vai
 benh,poisoning due to antidepressants,Ngộ độc thuốc chống trầm cảm
 benh,infection of open wound,Nhiễm trùng vết thương hở
@@ -506,7 +506,7 @@ benh,myoclonus,Giật cơ
 benh,bone spur of the calcaneous,Gai xương gót
 benh,von willebrand disease,Bệnh von Willebrand
 benh,open wound of the back,Vết thương hở ở lưng
-benh,heart block,Block tim (rối loạn dẫn truyền tim)
+benh,heart block,Rối loạn dẫn truyền tim
 benh,colonic polyp,Polyp đại tràng
 benh,magnesium deficiency,Thiếu magnesi
 benh,female infertility of unknown cause,Vô sinh nữ chưa rõ nguyên nhân
@@ -539,7 +539,7 @@ benh,mononucleosis,Bệnh tăng bạch cầu đơn nhân nhiễm khuẩn
 benh,neuralgia,Đau dây thần kinh
 benh,polycystic kidney disease,Bệnh thận đa nang
 benh,bipolar disorder,Rối loạn lưỡng cực
-benh,amyloidosis,Bệnh thoái hóa dạng tinh bột (Amyloidosis)
+benh,amyloidosis,Bệnh thoái hóa dạng tinh bột
 benh,chronic inflammatory demyelinating polyneuropathy (cidp),Bệnh đa dây thần kinh mất myelin viêm mạn tính (CIDP)
 benh,gastroesophageal reflux disease (gerd),Bệnh trào ngược dạ dày – thực quản (GERD)
 benh,vitreous hemorrhage,Xuất huyết dịch kính
@@ -550,12 +550,12 @@ benh,myasthenia gravis,Nhược cơ
 benh,hypoglycemia,Hạ đường huyết
 benh,idiopathic absence of menstruation,Vô kinh vô căn
 benh,dislocation of the ankle,Trật khớp cổ chân
-benh,carbon monoxide poisoning,Ngộ độc khí carbon monoxide
+benh,carbon monoxide poisoning,Ngộ độc khí CO
 benh,panic attack,Cơn hoảng sợ
 benh,plantar fasciitis,Viêm cân gan chân
 benh,hyperopia,Viễn thị
 benh,poisoning due to sedatives,Ngộ độc thuốc an thần
-benh,pemphigus,Bệnh pemphigus (bọng nước tự miễn)
+benh,pemphigus,Bệnh pemphigus (bệnh da bọng nước tự miễn)
 benh,peyronie disease,Bệnh Peyronie (xơ hóa dương vật)
 benh,hiatal hernia,Thoát vị khe hoành
 benh,extrapyramidal effect of drugs,Tác dụng ngoại tháp do thuốc
@@ -680,7 +680,7 @@ benh,retinal detachment,Bong võng mạc
 benh,aplastic anemia,Thiếu máu bất sản
 benh,overflow incontinence,Tiểu không tự chủ do tràn đầy
 benh,hemolytic anemia,Thiếu máu tán huyết
-benh,lateral epicondylitis (tennis elbow),Viêm mỏm trên lồi cầu ngoài (khuỷu tay tennis)
+benh,lateral epicondylitis (tennis elbow),Viêm lồi cầu ngoài xương cánh tay (khuỷu tay người chơi quần vợt)
 benh,open wound of the eye,Vết thương hở ở mắt
 benh,syphilis,Bệnh giang mai
 benh,diabetic kidney disease,Bệnh thận do đái tháo đường
@@ -692,7 +692,7 @@ benh,fracture of the patella,Gãy xương bánh chè
 benh,kidney failure,Suy thận
 benh,fracture of the neck,Gãy xương cổ
 benh,muscle spasm,Co thắt cơ
-benh,hemophilia,Bệnh máu khó đông (Hemophilia)
+benh,hemophilia,Bệnh máu khó đông
 benh,hyperosmotic hyperketotic state,Tình trạng tăng áp lực thẩm thấu tăng đường huyết
 benh,peritonsillar abscess,Áp-xe quanh amidan
 benh,gastroparesis,Liệt dạ dày
@@ -773,7 +773,7 @@ benh,ganglion cyst,U nang hạch
 benh,dislocation of the knee,Trật khớp gối
 benh,crohn disease,Bệnh Crohn
 benh,postoperative infection,Nhiễm trùng sau phẫu thuật
-benh,folate deficiency,Thiếu folate
+benh,folate deficiency,Thiếu folat
 benh,fluid overload,Quá tải dịch
 benh,atrial flutter,Cuồng nhĩ
 benh,skin disorder,Bệnh lý da
@@ -853,7 +853,7 @@ benh,neurofibromatosis,U sợi thần kinh
 benh,chickenpox,Thủy đậu
 benh,pancreatic cancer,Ung thư tụy
 benh,neuropathy due to drugs,Bệnh thần kinh do thuốc
-benh,croup,Viêm thanh khí phế quản cấp ở trẻ em (Croup)
+benh,croup,Viêm thanh khí phế quản cấp ở trẻ em
 benh,idiopathic excessive menstruation,Rong kinh vô căn
 benh,amblyopia,Nhược thị
 benh,meckel diverticulum,Túi thừa Meckel
@@ -898,7 +898,7 @@ benh,female genitalia infection,Nhiễm trùng cơ quan sinh dục nữ
 benh,pulmonary hypertension,Tăng áp động mạch phổi
 benh,thyroid nodule,Nhân tuyến giáp
 benh,broken tooth,Gãy răng
-benh,dumping syndrome,Hội chứng Dumping (hội chứng dạ dày rỗng nhanh)
+benh,dumping syndrome,Hội chứng dạ dày rỗng nhanh
 benh,lymphadenitis,Viêm hạch bạch huyết
 benh,injury to the face,Chấn thương mặt
 benh,aortic valve disease,Bệnh van động mạch chủ
@@ -908,7 +908,7 @@ benh,impetigo,Chốc lở
 benh,anal fistula,Rò hậu môn
 benh,hypothermia,Hạ thân nhiệt
 benh,oppositional disorder,Rối loạn chống đối
-benh,migraine,Đau nửa đầu (Migraine)
+benh,migraine,Đau nửa đầu
 benh,diabetic peripheral neuropathy,Bệnh thần kinh ngoại biên do đái tháo đường
 benh,testicular disorder,Rối loạn tinh hoàn
 benh,gestational diabetes,Đái tháo đường thai kỳ
@@ -951,11 +951,11 @@ benh,tracheitis,Viêm khí quản
 benh,jaw disorder,Rối loạn xương hàm
 benh,perirectal infection,Nhiễm trùng quanh trực tràng
 benh,breast cyst,Nang vú
-benh,post-traumatic stress disorder (ptsd),Rối loạn stress sau sang chấn (PTSD)
+benh,post-traumatic stress disorder (ptsd),Rối loạn căng thẳng sau sang chấn (PTSD)
 benh,kidney cancer,Ung thư thận
 benh,vulvar cancer,Ung thư âm hộ
 benh,blepharitis,Viêm bờ mi
-benh,celiac disease,Bệnh Celiac (không dung nạp gluten)
+benh,celiac disease,Bệnh không dung nạp gluten (celiac)
 benh,cystitis,Viêm bàng quang
 benh,sickle cell anemia,Thiếu máu hồng cầu hình liềm
 benh,subconjunctival hemorrhage,Xuất huyết dưới kết mạc
@@ -1014,7 +1014,7 @@ benh,dislocation of the vertebra,Trật đốt sống
 benh,phimosis,Hẹp bao quy đầu
 benh,hyperemesis gravidarum,Nôn nghén nặng
 benh,pregnancy,Mang thai
-benh,thalassemia,Bệnh tan máu bẩm sinh (Thalassemia)
+benh,thalassemia,Bệnh tan máu bẩm sinh
 benh,placenta previa,Nhau tiền đạo
 benh,epidural hemorrhage,Xuất huyết ngoài màng cứng
 benh,septic arthritis,Viêm khớp nhiễm khuẩn
@@ -1042,7 +1042,7 @@ benh,dislocation of the finger,Trật khớp ngón tay
 benh,birth trauma,Chấn thương khi sinh
 benh,chronic pancreatitis,Viêm tụy mạn
 benh,hematoma,Tụ máu
-benh,carcinoid syndrome,Hội chứng carcinoid
+benh,carcinoid syndrome,Hội chứng u carcinoid
 benh,open wound of the head,Vết thương hở ở đầu
 benh,seborrheic keratosis,Dày sừng tiết bã
 benh,burn,Bỏng
@@ -1061,7 +1061,7 @@ benh,hpv,Nhiễm virus HPV
 benh,angina,Đau thắt ngực
 benh,injury to the spinal cord,Chấn thương tủy sống
 benh,nasal polyp,Polyp mũi
-benh,lichen simplex,Lichen đơn mạn tính
+benh,lichen simplex,Viêm da dạng lichen mạn tính
 benh,trichiasis,Lông quặm
 benh,acariasis,Bệnh do ve/ghẻ ký sinh
 benh,colorectal cancer,Ung thư đại trực tràng
@@ -1105,7 +1105,7 @@ benh,intestinal cancer,Ung thư ruột
 benh,rocky mountain spotted fever,Sốt phát ban vùng núi Rocky
 benh,stomach cancer,Ung thư dạ dày
 benh,developmental disability,Khuyết tật phát triển
-benh,acute stress reaction,Phản ứng stress cấp tính
+benh,acute stress reaction,Phản ứng căng thẳng cấp tính
 benh,delirium,Sảng
 benh,callus,Chai da
 benh,guillain barre syndrome,Hội chứng Guillain–Barré
@@ -1138,7 +1138,7 @@ benh,diaper rash,Hăm tã
 benh,lichen planus,Lichen phẳng
 benh,gastroduodenal ulcer,Loét dạ dày – tá tràng
 benh,inguinal hernia,Thoát vị bẹn
-benh,eczema,Chàm (eczema)
+benh,eczema,Chàm
 benh,asperger syndrome,Hội chứng Asperger
 benh,mucositis,Viêm niêm mạc
 benh,paronychia,Viêm quanh móng
