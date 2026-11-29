@@ -105,7 +105,7 @@ def _continue(state):
     state["da_hoi"].append(idx)
     state["cau_hoi_dang_cho"] = idx
     state["so_cau_hoi"] += 1
-    return {"loai": "cau_hoi", "tin_nhan": f"Bạn có gặp triệu chứng “{bot.ten_tc(idx)}” không?"}
+    return {"loai": "cau_hoi", "tin_nhan": f"Bạn có gặp triệu chứng “{bot.ten_tc(idx)}” không?", "ly_do_cau_hoi": bot.giai_thich_cau_hoi(ranking, idx)}
 
 
 def _process(state, message):
