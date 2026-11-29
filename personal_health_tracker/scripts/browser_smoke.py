@@ -57,10 +57,12 @@ def main() -> None:
                 page_errors: list[str] = []
                 page.on("pageerror", lambda error: page_errors.append(str(error)))
                 page.goto(BASE_URL, wait_until="networkidle")
+                print("STEP: opened integrated home page", flush=True)
                 assert page.get_by_text("HealthTrack", exact=False).count() > 0
 
                 # Guest symptom analysis must work before login.
                 page.get_by_role("button", name="Phân tích triệu chứng").click()
+                print("STEP: opened guest symptom analysis", flush=True)
                 assert page.locator("#guestSymptoms").is_visible()
                 page.locator("#guestAge").fill("23")
                 page.locator("#guestSex").select_option("nu")
@@ -72,10 +74,12 @@ def main() -> None:
 
                 # Sign in and verify each user navigation target is actually visible.
                 page.locator("#mainNav").get_by_role("button", name="Đăng nhập").click()
+                print("STEP: opened login form", flush=True)
                 page.locator("#username").fill("user_demo")
                 page.locator("#password").fill("UserDemo!2026")
                 page.locator("#login").get_by_role("button", name="Đăng nhập").click()
                 page.wait_for_selector("#workspace", state="visible", timeout=10000)
+                print("STEP: user login completed", flush=True)
                 targets = {
                     "Tổng quan": "workspace",
                     "Hồ sơ cá nhân": "profile",
@@ -95,6 +99,7 @@ def main() -> None:
                     page.get_by_role("button", name=label, exact=True).click()
                     page.locator("#" + target).wait_for(state="visible", timeout=5000)
                     assert page.locator("#" + target).is_visible(), f"Navigation target hidden: {target}"
+                    print(f"STEP: navigation ok - {label} -> {target}", flush=True)
 
                 # The personal assistant is present only in the authenticated workspace.
                 assert page.locator("#personalAssistant").is_visible()
