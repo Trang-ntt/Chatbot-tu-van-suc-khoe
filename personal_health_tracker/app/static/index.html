@@ -9,6 +9,9 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 .chat-line.user{background:#e5f3ed}
 .action-link{display:inline-block;margin:5px;padding:7px 10px;background:#e7f1ed;color:#176b58;border-radius:7px;cursor:pointer}
 @media(max-width:650px){#mainNav{top:0}.row{grid-template-columns:1fr}}
+@keyframes sectionIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-active{animation:sectionIn .22s ease both}
+#mainNav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #83c9b5;outline-offset:2px}
 </style></head><body><header><b>HealthTrack · Theo dõi sức khỏe</b><span id="who">Chưa đăng nhập</span><button onclick="location.reload()" style="width:auto;margin:0">Đăng xuất</button></header>
 <nav id="mainNav" aria-label="Điều hướng chính">
 <button onclick="goPage('login')">Đăng nhập</button>
@@ -24,6 +27,9 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 <button onclick="startGuestChat()">Bắt đầu phân tích</button>
 <div id="guestChatLog" class="chat-log" aria-live="polite"></div>
 <div class="row"><input id="guestChatText" placeholder="Ví dụ: tôi bị sốt, ho, đau họng"><button onclick="sendGuestChat()">Gửi</button></div>
+<div class="row"><input id="guestSymptomPick" list="symptomCatalog" placeholder="Tìm triệu chứng trong danh mục 377 mục"><button onclick="appendSymptom('guestSymptomPick','guestChatText')">Thêm triệu chứng</button></div>
+<datalist id="symptomCatalog"></datalist>
+<p class="muted">Có thể nhập tự nhiên hoặc chọn triệu chứng trong danh mục. NLP ngữ nghĩa chỉ hỗ trợ nhận diện triệu chứng, không tự quyết định bệnh.</p>
 </section>
 <section id="workspace" style="display:none"><p id="status" class="notice"></p><div class="grid">
 <div class="card"><h3>Ghi chỉ số</h3><label>Loại chỉ số</label><select id="metric"><option value="blood_pressure">Huyết áp</option><option value="weight">Cân nặng</option><option value="glucose">Đường huyết</option><option value="heart_rate">Nhịp tim</option><option value="sleep">Giấc ngủ</option></select><div class="row"><div><label>Giá trị</label><input id="value" type="number" step=".1"></div><div><label>Giá trị phụ (tâm trương)</label><input id="secondary" type="number" step=".1"></div></div><label>Đơn vị</label><input id="unit" value="kg"><label>Thời điểm</label><input id="time" type="datetime-local"><label>Ghi chú</label><input id="note"><button onclick="saveMetric()">Lưu số đo</button></div>
@@ -40,6 +46,8 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 <button onclick="startPersonalChat()">Kết nối hồ sơ và bắt đầu</button>
 <div id="personalChatLog" class="chat-log" aria-live="polite"></div>
 <div class="row"><input id="personalChatText" placeholder="Hỏi về chỉ số hoặc mô tả triệu chứng"><button onclick="sendPersonalChat()">Gửi</button></div>
+<div class="row"><input id="personalSymptomPick" list="symptomCatalog" placeholder="Tìm triệu chứng trong danh mục"><button onclick="appendSymptom('personalSymptomPick','personalChatText')">Thêm triệu chứng</button></div>
+<p class="muted">Trợ lý cá nhân chỉ đọc hồ sơ và số đo của tài khoản đang đăng nhập.</p>
 </div>
 <div class="card" id="appointments">
 <h3>Yêu cầu đặt lịch khám</h3>
@@ -71,7 +79,7 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 let token='',chart,role='';const $=x=>document.getElementById(x);const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
 async function api(path,opt={}){opt.headers={...(opt.headers||{}),Authorization:'Bearer '+token};if(opt.body)opt.headers['Content-Type']='application/json';let r=await fetch('/api'+path,opt),d=await r.json().catch(()=>({detail:'Lỗi máy chủ'}));if(!r.ok)throw Error(d.detail||'Lỗi');return d}
 function message(t,bad=false){$('status').className='notice'+(bad?' warn':'');$('status').textContent=t}
-async function signIn(){try{let r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})}),d=await r.json();if(!r.ok)throw Error(d.detail);token=d.access_token;role=d.role;initIntegratedNav();$('login').style.display='none';$('who').textContent=d.username+' · '+d.role;if(role==='user'){$('workspace').style.display='block';await Promise.all([loadProfile(),loadMetrics(),loadAlerts(),loadReminders(),loadShares(),trend(),loadAppointments(),loadMedications()])}else if(role==='viewer'){$('viewerWorkspace').style.display='block';await loadSharedOwners()}else{$('adminWorkspace').style.display='block';await loadAdminUsers()}}catch(e){alert(e.message)}}
+async function signIn(){try{let r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})}),d=await r.json();if(!r.ok)throw Error(d.detail);token=d.access_token;role=d.role;initIntegratedNav();$('login').style.display='none';$('who').textContent=d.username+' · '+d.role;if(role==='user'){await Promise.all([loadProfile(),loadMetrics(),loadAlerts(),loadReminders(),loadShares(),trend(),loadAppointments(),loadMedications()]);goPage('workspace')}else if(role==='viewer'){await loadSharedOwners();goPage('viewerWorkspace')}else{await loadAdminUsers();goPage('adminWorkspace')}}catch(e){alert(e.message)}}
 async function register(){try{let r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})}),d=await r.json();if(!r.ok)throw Error(d.detail);alert('Đăng ký thành công. Bạn có thể đăng nhập.')}catch(e){alert(e.message)}}
 async function loadSharedOwners(){try{let a=await api('/shared/mine');$('sharedOwner').innerHTML=a.map(x=>'<option value="'+x.owner_id+'">'+(x.full_name||'Tài khoản')+' · '+x.scope+'</option>').join('');if(!a.length)$('sharedMetrics').textContent='Chưa có ai chia sẻ dữ liệu với bạn.'}catch(e){message(e.message,true)}}
 async function loadShared(){try{let id=$('sharedOwner').value;if(!id)throw Error('Chưa có dữ liệu được chia sẻ');let a=await api('/shared/'+id+'/metrics');$('sharedMetrics').textContent=JSON.stringify(a,null,2);try{let p=await api('/shared/'+id+'/profile');$('sharedProfile').textContent=JSON.stringify(p,null,2)}catch(e){$('sharedProfile').textContent='Chủ tài khoản chưa chia sẻ hồ sơ.'}}catch(e){message(e.message,true)}}
@@ -98,32 +106,58 @@ $('metric').onchange=()=>{$('unit').value=({blood_pressure:'mmHg',weight:'kg',gl
 <script>
 let guestSession=null, personalSession=null;
 function goPage(id){
- document.querySelectorAll('#workspace .card').forEach(c=>{c.style.display=(id==='workspace'||c.id===id)?'':'none'});
- const el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
- document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active',b.dataset.target===id));
+ const workspace=$('workspace');
+ const cards=Array.from(document.querySelectorAll('#workspace .card'));
+ const isWorkspace=id==='workspace'||cards.some(c=>c.id===id);
+ ['login','guestSymptoms','viewerWorkspace','adminWorkspace'].forEach(section=>{
+   const el=$(section);if(el)el.style.display=section===id?'':'none';
+ });
+ workspace.style.display=isWorkspace?'block':'none';
+ cards.forEach(card=>{card.style.display=(id==='workspace'||card.id===id)?'':'none'});
+ const target=isWorkspace?(id==='workspace'?workspace:$(id)):$(id);
+ document.querySelectorAll('.page-active').forEach(el=>el.classList.remove('page-active'));
+ if(target){target.classList.add('page-active');target.scrollIntoView({behavior:'smooth',block:'start'});}
+ document.querySelectorAll('#mainNav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.target===id));
 }
 function initIntegratedNav(){
- const nav=$('mainNav'); if(!nav)return;
- const items=[['Tổng quan','workspace'],['Hồ sơ','profile'],['Nhập chỉ số','metrics'],['Xu hướng','trends'],['Chatbot cá nhân','personalAssistant'],['Triệu chứng','guestSymptoms'],['Đặt lịch khám','appointments'],['Thuốc','medications'],['Cảnh báo','alerts'],['Báo cáo','history'],['Chia sẻ','shares']];
+ const nav=$('mainNav');if(!nav)return;
+ const userItems=[['Tổng quan','workspace'],['Hồ sơ cá nhân','profile'],['Nhập chỉ số','metrics'],['Xu hướng','trends'],['Chatbot cá nhân','personalAssistant'],['Phân tích triệu chứng','guestSymptoms'],['Đặt lịch khám','appointments'],['Thuốc và nhắc uống','medications'],['Cảnh báo','alerts'],['Báo cáo','history'],['Chia sẻ dữ liệu','shares']];
+ const items=role==='user'?userItems:(role==='viewer'?[['Dữ liệu được chia sẻ','viewerWorkspace'],['Phân tích triệu chứng','guestSymptoms']]:[['Quản trị tài khoản','adminWorkspace'],['Phân tích triệu chứng','guestSymptoms']]);
  nav.innerHTML='';
- items.forEach(([label,id])=>{if(id!=='guestSymptoms'&&role!=='user')return;const b=document.createElement('button');b.textContent=label;b.dataset.target=id;b.onclick=()=>goPage(id);nav.appendChild(b)});
- document.querySelectorAll('#workspace .card h3').forEach(h=>{
-   const t=h.textContent;const map=[['Ghi chỉ số','metrics'],['Hồ sơ cá nhân','profile'],['Xu hướng','trends'],['Ngưỡng cảnh báo','thresholds'],['Nhắc nhở','reminders'],['Cảnh báo','alerts'],['Chia sẻ','shares'],['Lịch sử số đo','history']];
-   const found=map.find(([key])=>t.includes(key));if(found)h.closest('.card').id=found[1];
+ items.forEach(([label,id])=>{const btn=document.createElement('button');btn.textContent=label;btn.dataset.target=id;btn.onclick=()=>goPage(id);nav.appendChild(btn)});
+ document.querySelectorAll('#workspace .card h3').forEach(title=>{
+   const map=[['Ghi chỉ số','metrics'],['Hồ sơ cá nhân','profile'],['Xu hướng','trends'],['Ngưỡng cảnh báo','thresholds'],['Nhắc nhở','reminders'],['Cảnh báo','alerts'],['Chia sẻ','shares'],['Lịch sử số đo','history']];
+   const found=map.find(([key])=>title.textContent.includes(key));if(found)title.closest('.card').id=found[1];
  });
 }
 function appendChat(id,who,text){const log=$(id),p=document.createElement('div');p.className='chat-line '+who;p.textContent=text;log.appendChild(p);log.scrollTop=log.scrollHeight}
 function renderBotResponse(logId,d){
  if(d.tin_nhan)appendChat(logId,'bot',d.tin_nhan);
- if(d.canh_bao_cap_cuu)appendChat(logId,'bot','CẢNH BÁO: '+d.canh_bao_cap_cuu);
+ if(d.canh_bao_cap_cuu)appendChat(logId,'bot','CẢNH BÁO CẤP CỨU: '+d.canh_bao_cap_cuu);
+ if(d.canh_bao_danh_gia_som)appendChat(logId,'bot','LƯU Ý Y TẾ: '+d.canh_bao_danh_gia_som);
+ if(d.ly_do_cau_hoi)appendChat(logId,'bot',d.ly_do_cau_hoi);
  if(d.loai==='ket_qua'){
   appendChat(logId,'bot','Triệu chứng xác nhận: '+(d.trieu_chung_co||[]).join(', '));
-  (d.danh_sach_benh||[]).forEach((x,i)=>appendChat(logId,'bot',(i+1)+'. '+x.ten+' — điểm phù hợp tương đối '+x.diem_phu_hop+'%. '+(x.phu_hop_tuoi||'')));
+  if((d.trieu_chung_khong||[]).length)appendChat(logId,'bot','Triệu chứng đã phủ nhận: '+d.trieu_chung_khong.join(', '));
+  (d.danh_sach_benh||[]).forEach((x,i)=>{
+   appendChat(logId,'bot',(i+1)+'. '+x.ten+' — điểm phù hợp tương đối '+x.diem_phu_hop+'%. '+(x.phu_hop_tuoi||''));
+   if(x.giai_thich)appendChat(logId,'bot','Vì sao được xếp hạng: '+x.giai_thich);
+   if((x.trieu_chung_phu_hop||[]).length)appendChat(logId,'bot','Triệu chứng hỗ trợ trong dữ liệu: '+x.trieu_chung_phu_hop.map(v=>v.ten+' ('+v.tan_suat_trong_du_lieu+'%)').join(', '));
+  });
   appendChat(logId,'bot',d.loi_khuyen||'');
  }
  if(d.health_context)appendChat(logId,'bot','Dữ liệu sức khỏe gần nhất của tài khoản: '+d.health_context);
  if(d.luu_y)appendChat(logId,'bot',d.luu_y);
  (d.goi_y_chuc_nang||[]).forEach(x=>{const a=document.createElement('a');a.className='action-link';a.textContent=x.label;a.href=x.href;a.onclick=e=>{e.preventDefault();goPage(x.href.slice(1))};$(logId).appendChild(a)});
+}
+async function loadSymptomCatalog(){
+ try{const r=await fetch('/api/symptoms/catalog');const items=await r.json();$('symptomCatalog').innerHTML=items.map(x=>'<option value="'+esc(x.name)+'"></option>').join('')}
+ catch(e){console.warn('Không tải được danh mục triệu chứng',e)}
+}
+function appendSymptom(pickerId,targetId){
+ const value=$(pickerId).value.trim();if(!value)return;
+ const target=$(targetId);target.value=(target.value.trim()?target.value.trim()+', ':'')+value;
+ $(pickerId).value='';target.focus();
 }
 async function startGuestChat(){try{const r=await fetch('/api/symptoms/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({age:Number($('guestAge').value),sex:$('guestSex').value})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Không thể bắt đầu');guestSession=d.session_id;$('guestChatLog').innerHTML='';appendChat('guestChatLog','bot',d.tin_nhan)}catch(e){appendChat('guestChatLog','bot',e.message)}}
 async function sendGuestChat(){try{if(!guestSession)throw Error('Hãy bắt đầu phiên phân tích trước.');const text=$('guestChatText').value.trim();if(!text)return;appendChat('guestChatLog','user',text);$('guestChatText').value='';const r=await fetch('/api/symptoms/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:guestSession,message:text})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Lỗi phân tích');renderBotResponse('guestChatLog',d)}catch(e){appendChat('guestChatLog','bot',e.message)}}
@@ -144,6 +178,7 @@ async function checkMedicationNotifications(){
 $('appointmentTime').value=new Date(Date.now()+86400000).toISOString().slice(0,16);
 $('medStart').value=new Date().toISOString().slice(0,10);
 if('Notification'in window&&Notification.permission==='default'){/* Permission is requested only after user clicks the notification area. */}
+loadSymptomCatalog();
 setInterval(checkMedicationNotifications,60000);
 </script>
 </body></html>
