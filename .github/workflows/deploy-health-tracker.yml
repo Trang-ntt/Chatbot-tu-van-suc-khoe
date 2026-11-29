@@ -50,7 +50,7 @@ jobs:
         run: python -c "import sys; sys.path.insert(0, '..'); from main import app; print(app.title)"
       - name: Package complete repository ZIP
         working-directory: .
-        run: git archive --format=zip --output="personal-health-tracker-${GITHUB_SHA::7}.zip" HEAD
+        run: git archive --format=zip --output="personal-health-tracker-${GITHUB_SHA}.zip" HEAD
       - name: Upload tested project ZIP
         uses: actions/upload-artifact@v4
         with:
