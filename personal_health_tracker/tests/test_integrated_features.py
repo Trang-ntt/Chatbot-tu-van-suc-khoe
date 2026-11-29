@@ -157,3 +157,80 @@ def test_personal_chatbot_analyzes_saved_health_metrics(tmp_path, monkeypatch):
         weight = next(item for item in payload["health_insights"] if item["metric"] == "weight")
         assert weight["trend"] == "tăng"
         assert weight["record_count"] == 3
+
+
+def test_emergency_interrupts_pending_followup_question(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "emergency-first.db"))
+    db.init_db()
+    with TestClient(app) as client:
+        started = client.post("/api/symptoms/start", json={"age": 28, "sex": "Nữ"})
+        sid = started.json()["session_id"]
+        with db.connect() as conn:
+            row = conn.execute("SELECT state_json FROM chat_sessions WHERE id=?", (sid,)).fetchone()
+            state = json.loads(row["state_json"])
+            state["cau_hoi_dang_cho"] = 0
+            state["so_cau_hoi"] = 2
+            conn.execute("UPDATE chat_sessions SET state_json=? WHERE id=?",
+                         (json.dumps(state, ensure_ascii=False), sid))
+        response = client.post("/api/symptoms/message", json={
+            "session_id": sid, "message": "Có, tôi khó thở dữ dội"
+        })
+        assert response.status_code == 200, response.text
+        payload = response.json()
+        assert payload["loai"] == "canh_bao_cap_cuu"
+        assert payload["muc_canh_bao"] == "khan_cap"
+        assert "không chờ chatbot" in payload["tin_nhan"]
+
+
+def test_negated_red_flags_do_not_trigger_emergency():
+    from app.symptom_engine import bot
+    assert bot.phan_loai_canh_bao("Tôi không khó thở và không đau ngực") is None
+    assert bot.phan_loai_canh_bao("Tôi không bị khó thở nặng") is None
+
+
+def test_symptom_dictionary_covers_model_and_has_vietnamese_labels():
+    from app.symptom_engine import bot
+    assert set(bot.TCS) == set(bot.VI_TC)
+    assert set(bot.BENH) == set(bot.VI_BENH)
+    assert all(str(bot.VI_TC[key]).strip() and bot.VI_TC[key].casefold() != key.casefold()
+               for key in bot.TCS)
+    assert all(str(bot.VI_BENH[key]).strip() and bot.VI_BENH[key].casefold() != key.casefold()
+               for key in bot.BENH)
+
+
+def test_semantic_nlp_only_adds_symptom_candidates(monkeypatch):
+    from app.symptom_engine import bot
+    symptom_index = bot.TCS.index("shortness of breath")
+    monkeypatch.setattr(bot.semantic_nlp, "extract_semantic",
+                        lambda text, phrases: ({symptom_index}, set()))
+    present, absent = bot.trich("Tôi cảm thấy hụt hơi khi leo cầu thang")
+    assert symptom_index in present
+    assert symptom_index not in absent
+
+
+def test_disease_explanation_uses_confirmed_symptoms():
+    from app.symptom_engine import bot
+    symptom_index = bot.TCS.index("shortness of breath")
+    explanation = bot.giai_thich_benh(0, {symptom_index}, set())
+    assert explanation["trieu_chung_phu_hop"]
+    assert explanation["trieu_chung_phu_hop"][0]["ten"] == bot.ten_tc(symptom_index)
+    assert "dữ liệu huấn luyện" in explanation["giai_thich"]
+
+
+def test_age_and_sex_do_not_invent_disease_score_weights():
+    from app.symptom_engine import bot
+    symptom_index = bot.TCS.index("shortness of breath")
+    adult = bot.tinh({symptom_index}, set(), 25, "nam")
+    older = bot.tinh({symptom_index}, set(), 78, "nu")
+    assert adult == older
+    prostate = bot.thong_tin_tuoi("benign prostatic hyperplasia (bph)", 65, "nu")
+    assert prostate["phu_hop_tuoi"] == "Không áp dụng theo giới tính khai báo"
+
+
+def test_guest_symptom_catalog_exposes_model_vocabulary():
+    with TestClient(app) as client:
+        response = client.get("/api/symptoms/catalog")
+        assert response.status_code == 200
+        assert len(response.json()) == 377
+        assert all(item["name"] for item in response.json())
