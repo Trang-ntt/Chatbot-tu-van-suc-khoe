@@ -23,31 +23,31 @@ trieu_chung,throat feels tight,cảm giác thắt nghẹn cổ họng
 trieu_chung,difficulty in swallowing,khó nuốt
 trieu_chung,skin swelling,sưng da
 trieu_chung,retention of urine,Ứ/giữ lại of nước tiểu
-trieu_chung,groin mass,Groin khối
+trieu_chung,groin mass,khối bất thường vùng bẹn
 trieu_chung,leg pain,Chân đau
 trieu_chung,hip pain,đau hông
-trieu_chung,suprapubic pain,Suprapubic đau
-trieu_chung,blood in stool,đi ngoài ra máu
-trieu_chung,lack of growth,Thiếu of phát triển/khối tăng trưởng
-trieu_chung,emotional symptoms,Emotional triệu chứng
-trieu_chung,elbow weakness,Khuỷu tay yếu
+trieu_chung,suprapubic pain,đau vùng trên xương mu
+trieu_chung,blood in stool,máu trong phân
+trieu_chung,lack of growth,chậm phát triển
+trieu_chung,emotional symptoms,triệu chứng cảm xúc
+trieu_chung,elbow weakness,yếu vùng khuỷu tay
 trieu_chung,back weakness,Lưng yếu
 trieu_chung,pus in sputum,đờm có mủ
-trieu_chung,symptoms of the scrotum and testes,Triệu chứng of the scrotum and testes
-trieu_chung,swelling of scrotum,Sưng of scrotum
+trieu_chung,symptoms of the scrotum and testes,triệu chứng bất thường ở bìu và tinh hoàn
+trieu_chung,swelling of scrotum,sưng bìu
 trieu_chung,pain in testicles,đau tinh hoàn
 trieu_chung,flatulence,đầy hơi
-trieu_chung,pus draining from ear,tai chảy mủ
+trieu_chung,pus draining from ear,chảy mủ tai
 trieu_chung,jaundice,"vàng da, vàng mắt"
-trieu_chung,mass in scrotum,Khối in scrotum
-trieu_chung,white discharge from eye,White dịch tiết from mắt
-trieu_chung,irritable infant,Irritable trẻ sơ sinh
-trieu_chung,abusing alcohol,Abusing alcohol
+trieu_chung,mass in scrotum,khối bất thường ở bìu
+trieu_chung,white discharge from eye,dịch tiết màu trắng ở mắt
+trieu_chung,irritable infant,trẻ sơ sinh dễ cáu gắt
+trieu_chung,abusing alcohol,lạm dụng rượu bia
 trieu_chung,fainting,ngất
-trieu_chung,hostile behavior,Hostile behavior
-trieu_chung,drug abuse,Drug abuse
+trieu_chung,hostile behavior,hành vi gây hấn
+trieu_chung,drug abuse,lạm dụng chất gây nghiện
 trieu_chung,sharp abdominal pain,"đau bụng dữ dội, đau nhói"
-trieu_chung,feeling ill,"cảm thấy khó chịu, mệt trong người"
+trieu_chung,feeling ill,cảm giác mệt mỏi hoặc khó chịu
 trieu_chung,vomiting,nôn
 trieu_chung,headache,đau đầu
 trieu_chung,nausea,buồn nôn
@@ -55,321 +55,321 @@ trieu_chung,diarrhea,tiêu chảy
 trieu_chung,vaginal itching,ngứa âm đạo
 trieu_chung,vaginal dryness,Âm đạo khô
 trieu_chung,painful urination,tiểu buốt
-trieu_chung,involuntary urination,Không tự chủ urination
-trieu_chung,pain during intercourse,Đau trong khi intercourse
+trieu_chung,involuntary urination,tiểu không tự chủ
+trieu_chung,pain during intercourse,đau khi quan hệ tình dục
 trieu_chung,frequent urination,tiểu nhiều lần
 trieu_chung,lower abdominal pain,đau bụng dưới
 trieu_chung,vaginal discharge,"khí hư, dịch âm đạo"
 trieu_chung,blood in urine,tiểu ra máu
 trieu_chung,hot flashes,cơn bốc hỏa
-trieu_chung,intermenstrual bleeding,Intermenstrual chảy máu
-trieu_chung,hand or finger pain,Bàn tay or ngón tay đau
-trieu_chung,wrist pain,Cổ tay đau
-trieu_chung,hand or finger swelling,Bàn tay or ngón tay sưng
-trieu_chung,arm pain,Cánh tay đau
-trieu_chung,wrist swelling,Cổ tay sưng
-trieu_chung,arm stiffness or tightness,Cánh tay cứng or căng tức
-trieu_chung,arm swelling,Cánh tay sưng
-trieu_chung,hand or finger stiffness or tightness,Bàn tay or ngón tay cứng or căng tức
-trieu_chung,wrist stiffness or tightness,Cổ tay cứng or căng tức
-trieu_chung,lip swelling,Lip sưng
+trieu_chung,intermenstrual bleeding,ra máu giữa kỳ kinh
+trieu_chung,hand or finger pain,đau bàn tay hoặc ngón tay
+trieu_chung,wrist pain,đau cổ tay
+trieu_chung,hand or finger swelling,sưng bàn tay hoặc ngón tay
+trieu_chung,arm pain,đau cánh tay
+trieu_chung,wrist swelling,sưng cổ tay
+trieu_chung,arm stiffness or tightness,cứng hoặc căng tức cánh tay
+trieu_chung,arm swelling,sưng cánh tay
+trieu_chung,hand or finger stiffness or tightness,cứng hoặc căng tức bàn tay hoặc ngón tay
+trieu_chung,wrist stiffness or tightness,cứng hoặc căng tức cổ tay
+trieu_chung,lip swelling,sưng môi
 trieu_chung,toothache,đau răng
 trieu_chung,abnormal appearing skin,Bất thường có vẻ da
-trieu_chung,skin lesion,Da lesion
+trieu_chung,skin lesion,tổn thương da
 trieu_chung,acne or pimples,mụn trứng cá
 trieu_chung,dry lips,khô môi
 trieu_chung,facial pain,đau mặt
 trieu_chung,mouth ulcer,loét miệng
-trieu_chung,skin growth,Da phát triển/khối tăng trưởng
-trieu_chung,eye deviation,Mắt deviation
+trieu_chung,skin growth,khối bất thường trên da
+trieu_chung,eye deviation,lệch trục mắt
 trieu_chung,diminished vision,giảm thị lực
 trieu_chung,double vision,nhìn đôi
-trieu_chung,cross-eyed,Cross-eyed
-trieu_chung,symptoms of eye,Triệu chứng of mắt
+trieu_chung,cross-eyed,lác mắt
+trieu_chung,symptoms of eye,triệu chứng bất thường ở mắt
 trieu_chung,pain in eye,đau mắt
-trieu_chung,eye moves abnormally,Mắt moves abnormally
-trieu_chung,abnormal movement of eyelid,Bất thường cử động of eyelid
-trieu_chung,foreign body sensation in eye,Foreign body sensation in mắt
+trieu_chung,eye moves abnormally,vận động mắt bất thường
+trieu_chung,abnormal movement of eyelid,cử động mí mắt bất thường
+trieu_chung,foreign body sensation in eye,cảm giác có dị vật trong mắt
 trieu_chung,irregular appearing scalp,Không đều có vẻ da đầu
 trieu_chung,swollen lymph nodes,sưng hạch bạch huyết
 trieu_chung,back pain,đau lưng
 trieu_chung,neck pain,đau cổ
 trieu_chung,low back pain,đau thắt lưng
-trieu_chung,pain of the anus,Đau of the anus
-trieu_chung,pain during pregnancy,Đau trong khi pregnancy
+trieu_chung,pain of the anus,đau hậu môn
+trieu_chung,pain during pregnancy,đau khi mang thai
 trieu_chung,pelvic pain,đau vùng chậu
-trieu_chung,impotence,Impotence
-trieu_chung,infant spitting up,Trẻ sơ sinh spitting up
+trieu_chung,impotence,rối loạn cương dương
+trieu_chung,infant spitting up,trẻ sơ sinh trớ sữa
 trieu_chung,vomiting blood,nôn ra máu
-trieu_chung,regurgitation,Regurgitation
-trieu_chung,burning abdominal pain,Burning bụng đau
-trieu_chung,restlessness,Restlessness
-trieu_chung,symptoms of infants,Triệu chứng of infants
+trieu_chung,regurgitation,trào ngược thức ăn hoặc ợ trớ
+trieu_chung,burning abdominal pain,đau bụng nóng rát
+trieu_chung,restlessness,"bồn chồn, không yên"
+trieu_chung,symptoms of infants,triệu chứng bất thường ở trẻ sơ sinh
 trieu_chung,wheezing,thở khò khè
-trieu_chung,peripheral edema,Peripheral edema
+trieu_chung,peripheral edema,phù ngoại biên
 trieu_chung,neck mass,Cổ khối
 trieu_chung,ear pain,đau tai
-trieu_chung,jaw swelling,Jaw sưng
+trieu_chung,jaw swelling,sưng hàm
 trieu_chung,mouth dryness,khô miệng
 trieu_chung,neck swelling,Cổ sưng
 trieu_chung,knee pain,đau đầu gối
 trieu_chung,foot or toe pain,đau bàn chân hoặc ngón chân
-trieu_chung,bowlegged or knock-kneed,Bowlegged or knock-kneed
+trieu_chung,bowlegged or knock-kneed,chân vòng kiềng hoặc chân chữ X
 trieu_chung,ankle pain,Mắt cá chân đau
-trieu_chung,bones are painful,Bones are đau
+trieu_chung,bones are painful,đau xương
 trieu_chung,knee weakness,Đầu gối yếu
-trieu_chung,elbow pain,Khuỷu tay đau
+trieu_chung,elbow pain,đau khuỷu tay
 trieu_chung,knee swelling,Đầu gối sưng
-trieu_chung,skin moles,Da moles
+trieu_chung,skin moles,nốt ruồi trên da
 trieu_chung,knee lump or mass,Đầu gối khối u/cục or khối
 trieu_chung,weight gain,tăng cân
-trieu_chung,problems with movement,Vấn đề with cử động
+trieu_chung,problems with movement,khó khăn khi vận động
 trieu_chung,knee stiffness or tightness,Đầu gối cứng or căng tức
 trieu_chung,leg swelling,sưng chân
 trieu_chung,foot or toe swelling,Bàn chân or ngón chân sưng
 trieu_chung,heartburn,ợ nóng
-trieu_chung,smoking problems,Smoking vấn đề
+trieu_chung,smoking problems,vấn đề liên quan đến hút thuốc
 trieu_chung,muscle pain,đau cơ
-trieu_chung,infant feeding problem,Trẻ sơ sinh feeding vấn đề
+trieu_chung,infant feeding problem,khó khăn khi cho trẻ sơ sinh bú hoặc ăn
 trieu_chung,recent weight loss,sụt cân gần đây
-trieu_chung,problems with shape or size of breast,Vấn đề with shape or size of breast
-trieu_chung,underweight,Underweight
+trieu_chung,problems with shape or size of breast,bất thường về hình dạng hoặc kích thước vú
+trieu_chung,underweight,thiếu cân
 trieu_chung,difficulty eating,khó ăn
-trieu_chung,scanty menstrual flow,Scanty menstrual flow
+trieu_chung,scanty menstrual flow,lượng kinh nguyệt ít
 trieu_chung,vaginal pain,Âm đạo đau
 trieu_chung,vaginal redness,Âm đạo đỏ
-trieu_chung,vulvar irritation,Vulvar irritation
+trieu_chung,vulvar irritation,kích ứng âm hộ
 trieu_chung,weakness,yếu sức
-trieu_chung,decreased heart rate,Giảm heart rate
-trieu_chung,increased heart rate,Tăng heart rate
-trieu_chung,bleeding or discharge from nipple,Chảy máu or dịch tiết from nipple
+trieu_chung,decreased heart rate,nhịp tim chậm
+trieu_chung,increased heart rate,nhịp tim nhanh
+trieu_chung,bleeding or discharge from nipple,chảy máu hoặc tiết dịch ở núm vú
 trieu_chung,ringing in ear,ù tai
-trieu_chung,plugged feeling in ear,cảm giác tắc/bí tai
+trieu_chung,plugged feeling in ear,cảm giác tắc hoặc bí tai
 trieu_chung,itchy ear(s),ngứa tai
-trieu_chung,frontal headache,Frontal đau đầu
-trieu_chung,fluid in ear,Dịch in tai
+trieu_chung,frontal headache,đau đầu vùng trán
+trieu_chung,fluid in ear,dịch trong tai
 trieu_chung,neck stiffness or tightness,Cổ cứng or căng tức
-trieu_chung,spots or clouds in vision,Spots or clouds in thị lực
+trieu_chung,spots or clouds in vision,đốm hoặc vùng mờ trong tầm nhìn
 trieu_chung,eye redness,đỏ mắt
 trieu_chung,lacrimation,chảy nước mắt
 trieu_chung,itchiness of eye,ngứa mắt
 trieu_chung,blindness,mù
-trieu_chung,eye burns or stings,Mắt burns or stings
-trieu_chung,itchy eyelid,Ngứa eyelid
+trieu_chung,eye burns or stings,cảm giác nóng rát hoặc châm chích ở mắt
+trieu_chung,itchy eyelid,ngứa mí mắt
 trieu_chung,feeling cold,cảm thấy lạnh
 trieu_chung,decreased appetite,giảm cảm giác thèm ăn
 trieu_chung,excessive appetite,Quá mức cảm giác thèm ăn
-trieu_chung,excessive anger,Quá mức anger
+trieu_chung,excessive anger,tức giận quá mức
 trieu_chung,loss of sensation,mất cảm giác
 trieu_chung,focal weakness,yếu một vùng cơ thể
 trieu_chung,slurring words,"nói líu, nói khó"
-trieu_chung,symptoms of the face,Triệu chứng of the face
-trieu_chung,disturbance of memory,Disturbance of memory
-trieu_chung,paresthesia,Paresthesia
+trieu_chung,symptoms of the face,triệu chứng bất thường ở mặt
+trieu_chung,disturbance of memory,suy giảm trí nhớ
+trieu_chung,paresthesia,dị cảm
 trieu_chung,side pain,đau mạn sườn
 trieu_chung,fever,sốt
 trieu_chung,shoulder pain,đau vai
-trieu_chung,shoulder stiffness or tightness,Vai cứng or căng tức
-trieu_chung,shoulder weakness,Vai yếu
-trieu_chung,arm cramps or spasms,Cánh tay chuột rút or co thắt
-trieu_chung,shoulder swelling,Vai sưng
-trieu_chung,tongue lesions,Tongue lesions
-trieu_chung,leg cramps or spasms,Chân chuột rút or co thắt
-trieu_chung,abnormal appearing tongue,Bất thường có vẻ tongue
+trieu_chung,shoulder stiffness or tightness,cứng hoặc căng tức vai
+trieu_chung,shoulder weakness,yếu vai
+trieu_chung,arm cramps or spasms,chuột rút hoặc co thắt cơ cánh tay
+trieu_chung,shoulder swelling,sưng vai
+trieu_chung,tongue lesions,tổn thương ở lưỡi
+trieu_chung,leg cramps or spasms,chuột rút hoặc co thắt cơ chân
+trieu_chung,abnormal appearing tongue,hình dạng hoặc bề mặt lưỡi bất thường
 trieu_chung,ache all over,đau nhức toàn thân
-trieu_chung,lower body pain,Dưới body đau
-trieu_chung,problems during pregnancy,Vấn đề trong khi pregnancy
-trieu_chung,spotting or bleeding during pregnancy,Spotting or chảy máu trong khi pregnancy
-trieu_chung,cramps and spasms,Chuột rút and co thắt
+trieu_chung,lower body pain,đau nửa dưới cơ thể
+trieu_chung,problems during pregnancy,vấn đề trong thai kỳ
+trieu_chung,spotting or bleeding during pregnancy,ra huyết hoặc chảy máu khi mang thai
+trieu_chung,cramps and spasms,chuột rút và co thắt cơ
 trieu_chung,upper abdominal pain,đau bụng trên
 trieu_chung,stomach bloating,đầy bụng
-trieu_chung,changes in stool appearance,Changes in phân hình dạng
-trieu_chung,unusual color or odor to urine,Unusual color or odor to nước tiểu
-trieu_chung,kidney mass,Kidney khối
+trieu_chung,changes in stool appearance,thay đổi hình dạng hoặc đặc điểm phân
+trieu_chung,unusual color or odor to urine,nước tiểu đổi màu hoặc có mùi bất thường
+trieu_chung,kidney mass,khối bất thường ở thận
 trieu_chung,swollen abdomen,bụng chướng
-trieu_chung,symptoms of prostate,Triệu chứng of prostate
+trieu_chung,symptoms of prostate,triệu chứng bất thường ở tuyến tiền liệt
 trieu_chung,leg stiffness or tightness,Chân cứng or căng tức
 trieu_chung,difficulty breathing,khó thở
 trieu_chung,rib pain,đau xương sườn
 trieu_chung,joint pain,đau khớp
 trieu_chung,muscle stiffness or tightness,Cơ cứng or căng tức
 trieu_chung,pallor,da xanh xao
-trieu_chung,hand or finger lump or mass,Bàn tay or ngón tay khối u/cục or khối
+trieu_chung,hand or finger lump or mass,khối bất thường ở bàn tay hoặc ngón tay
 trieu_chung,chills,ớn lạnh
-trieu_chung,groin pain,Groin đau
+trieu_chung,groin pain,đau vùng bẹn
 trieu_chung,fatigue,mệt mỏi
-trieu_chung,abdominal distention,Bụng distention
-trieu_chung,regurgitation.1,Regurgitation.1
-trieu_chung,symptoms of the kidneys,Triệu chứng of the kidneys
+trieu_chung,abdominal distention,chướng bụng
+trieu_chung,regurgitation.1,ợ trớ
+trieu_chung,symptoms of the kidneys,triệu chứng bất thường ở thận
 trieu_chung,melena,đi ngoài phân đen
-trieu_chung,flushing,Flushing
+trieu_chung,flushing,đỏ bừng da
 trieu_chung,coughing up sputum,ho khạc đờm
 trieu_chung,seizures,co giật
-trieu_chung,delusions or hallucinations,Delusions or hallucinations
-trieu_chung,shoulder cramps or spasms,Vai chuột rút or co thắt
+trieu_chung,delusions or hallucinations,hoang tưởng hoặc ảo giác
+trieu_chung,shoulder cramps or spasms,chuột rút hoặc co thắt cơ vai
 trieu_chung,joint stiffness or tightness,Khớp cứng or căng tức
-trieu_chung,pain or soreness of breast,Đau or soreness of breast
-trieu_chung,excessive urination at night,Quá mức urination at đêm
-trieu_chung,bleeding from eye,Chảy máu from mắt
+trieu_chung,pain or soreness of breast,đau hoặc căng tức vú
+trieu_chung,excessive urination at night,tiểu đêm nhiều
+trieu_chung,bleeding from eye,chảy máu ở mắt
 trieu_chung,rectal bleeding,chảy máu trực tràng
 trieu_chung,constipation,táo bón
-trieu_chung,temper problems,Temper vấn đề
-trieu_chung,coryza,"viêm long đường hô hấp, sổ mũi"
-trieu_chung,wrist weakness,Cổ tay yếu
-trieu_chung,eye strain,Mắt strain
+trieu_chung,temper problems,khó kiểm soát tính khí
+trieu_chung,coryza,viêm long mũi hoặc sổ mũi
+trieu_chung,wrist weakness,yếu cổ tay
+trieu_chung,eye strain,mỏi mắt
 trieu_chung,hemoptysis,ho ra máu
-trieu_chung,lymphedema,Lymphedema
-trieu_chung,skin on leg or foot looks infected,Da on chân or bàn chân looks infected
+trieu_chung,lymphedema,phù bạch huyết
+trieu_chung,skin on leg or foot looks infected,da chân hoặc bàn chân có dấu hiệu nhiễm trùng
 trieu_chung,allergic reaction,phản ứng dị ứng
-trieu_chung,congestion in chest,tức nghẽn ngực
+trieu_chung,congestion in chest,cảm giác nghẹt hoặc nặng tức ngực
 trieu_chung,muscle swelling,Cơ sưng
 trieu_chung,pus in urine,nước tiểu có mủ
-trieu_chung,abnormal size or shape of ear,Bất thường size or shape of tai
+trieu_chung,abnormal size or shape of ear,kích thước hoặc hình dạng tai bất thường
 trieu_chung,low back weakness,Dưới/thắt lưng yếu
 trieu_chung,sleepiness,buồn ngủ
 trieu_chung,apnea,ngưng thở
 trieu_chung,abnormal breathing sounds,tiếng thở bất thường
-trieu_chung,excessive growth,Quá mức phát triển/khối tăng trưởng
-trieu_chung,elbow cramps or spasms,Khuỷu tay chuột rút or co thắt
+trieu_chung,excessive growth,tăng trưởng quá mức
+trieu_chung,elbow cramps or spasms,chuột rút hoặc co thắt cơ vùng khuỷu tay
 trieu_chung,feeling hot and cold,lúc nóng lúc lạnh
-trieu_chung,blood clots during menstrual periods,có cục máu đông khi hành kinh
-trieu_chung,absence of menstruation,mất kinh
-trieu_chung,pulling at ears,Pulling at ears
+trieu_chung,blood clots during menstrual periods,có cục máu đông trong kỳ kinh
+trieu_chung,absence of menstruation,vô kinh
+trieu_chung,pulling at ears,thường xuyên kéo hoặc giật tai
 trieu_chung,gum pain,đau lợi
-trieu_chung,redness in ear,Đỏ in tai
+trieu_chung,redness in ear,đỏ tai
 trieu_chung,fluid retention,Dịch ứ/giữ lại
-trieu_chung,flu-like syndrome,triệu chứng giống cúm
+trieu_chung,flu-like syndrome,hội chứng giống cúm
 trieu_chung,sinus congestion,nghẹt xoang
-trieu_chung,painful sinuses,Đau sinuses
-trieu_chung,fears and phobias,Fears and phobias
-trieu_chung,recent pregnancy,Gần đây pregnancy
-trieu_chung,uterine contractions,Uterine contractions
-trieu_chung,burning chest pain,Burning ngực đau
-trieu_chung,back cramps or spasms,Lưng chuột rút or co thắt
+trieu_chung,painful sinuses,đau vùng xoang
+trieu_chung,fears and phobias,nỗi sợ và ám ảnh sợ
+trieu_chung,recent pregnancy,mới mang thai hoặc vừa trải qua thai kỳ
+trieu_chung,uterine contractions,cơn co tử cung
+trieu_chung,burning chest pain,đau rát ngực
+trieu_chung,back cramps or spasms,chuột rút hoặc co thắt cơ lưng
 trieu_chung,stiffness all over,Cứng toàn thân khắp
-trieu_chung,"muscle cramps, contractures, or spasms","Cơ cramps, contractures, or co thắt"
-trieu_chung,low back cramps or spasms,Dưới/thắt lưng chuột rút or co thắt
+trieu_chung,"muscle cramps, contractures, or spasms","chuột rút, co cứng hoặc co thắt cơ"
+trieu_chung,low back cramps or spasms,chuột rút hoặc co thắt cơ vùng thắt lưng
 trieu_chung,back mass or lump,Lưng khối or khối u/cục
 trieu_chung,nosebleed,chảy máu cam
-trieu_chung,long menstrual periods,Long menstrual periods
+trieu_chung,long menstrual periods,kỳ kinh kéo dài
 trieu_chung,heavy menstrual flow,kinh nguyệt ra nhiều
-trieu_chung,unpredictable menstruation,Unpredictable menstruation
+trieu_chung,unpredictable menstruation,kinh nguyệt không đều
 trieu_chung,painful menstruation,đau bụng kinh
-trieu_chung,infertility,Infertility
-trieu_chung,frequent menstruation,Thường xuyên menstruation
+trieu_chung,infertility,vô sinh
+trieu_chung,frequent menstruation,kinh nguyệt xuất hiện thường xuyên
 trieu_chung,sweating,đổ mồ hôi
-trieu_chung,mass on eyelid,Khối on eyelid
+trieu_chung,mass on eyelid,khối bất thường ở mí mắt
 trieu_chung,swollen eye,Sưng mắt
-trieu_chung,eyelid swelling,Eyelid sưng
-trieu_chung,eyelid lesion or rash,Eyelid lesion or rash
-trieu_chung,unwanted hair,Unwanted hair
-trieu_chung,symptoms of bladder,Triệu chứng of bladder
-trieu_chung,irregular appearing nails,Không đều có vẻ nails
+trieu_chung,eyelid swelling,sưng mí mắt
+trieu_chung,eyelid lesion or rash,tổn thương hoặc phát ban ở mí mắt
+trieu_chung,unwanted hair,rậm lông không mong muốn
+trieu_chung,symptoms of bladder,triệu chứng bất thường ở bàng quang
+trieu_chung,irregular appearing nails,"móng tay hoặc móng chân biến dạng, bất thường"
 trieu_chung,itching of skin,ngứa da
 trieu_chung,hurts to breath,đau khi hít thở
-trieu_chung,nailbiting,Nailbiting
-trieu_chung,"skin dryness, peeling, scaliness, or roughness","da khô, bong tróc hoặc sần sùi"
-trieu_chung,skin on arm or hand looks infected,Da on cánh tay or bàn tay looks infected
-trieu_chung,skin irritation,Da irritation
+trieu_chung,nailbiting,cắn móng tay
+trieu_chung,"skin dryness, peeling, scaliness, or roughness","da khô, bong tróc, có vảy hoặc sần sùi"
+trieu_chung,skin on arm or hand looks infected,da cánh tay hoặc bàn tay có dấu hiệu nhiễm trùng
+trieu_chung,skin irritation,kích ứng da
 trieu_chung,itchy scalp,Ngứa da đầu
 trieu_chung,hip swelling,Hông sưng
 trieu_chung,incontinence of stool,đại tiện không tự chủ
-trieu_chung,foot or toe cramps or spasms,Bàn chân or ngón chân chuột rút or co thắt
-trieu_chung,warts,Warts
-trieu_chung,bumps on penis,Bumps on penis
-trieu_chung,too little hair,Too little hair
+trieu_chung,foot or toe cramps or spasms,chuột rút hoặc co thắt cơ bàn chân hoặc ngón chân
+trieu_chung,warts,mụn cóc
+trieu_chung,bumps on penis,nốt hoặc sẩn bất thường ở dương vật
+trieu_chung,too little hair,thưa tóc hoặc lông
 trieu_chung,foot or toe lump or mass,Bàn chân or ngón chân khối u/cục or khối
 trieu_chung,skin rash,phát ban
-trieu_chung,mass or swelling around the anus,Khối or sưng around the anus
+trieu_chung,mass or swelling around the anus,khối bất thường hoặc sưng quanh hậu môn
 trieu_chung,low back swelling,Dưới/thắt lưng sưng
 trieu_chung,ankle swelling,sưng mắt cá chân
 trieu_chung,hip lump or mass,Hông khối u/cục or khối
-trieu_chung,drainage in throat,Drainage in họng
+trieu_chung,drainage in throat,dịch tiết hoặc chảy dịch ở họng
 trieu_chung,dry or flaky scalp,da đầu khô hoặc bong vảy
-trieu_chung,premenstrual tension or irritability,Premenstrual tension or irritability
+trieu_chung,premenstrual tension or irritability,căng thẳng hoặc dễ cáu gắt trước kỳ kinh
 trieu_chung,feeling hot,cảm thấy nóng
-trieu_chung,feet turned in,Feet turned in
+trieu_chung,feet turned in,bàn chân xoay vào trong
 trieu_chung,foot or toe stiffness or tightness,Bàn chân or ngón chân cứng or căng tức
-trieu_chung,pelvic pressure,Vùng chậu pressure
-trieu_chung,elbow swelling,Khuỷu tay sưng
-trieu_chung,elbow stiffness or tightness,Khuỷu tay cứng or căng tức
-trieu_chung,early or late onset of menopause,Early or late onset of menopause
-trieu_chung,mass on ear,Khối on tai
-trieu_chung,bleeding from ear,Chảy máu from tai
-trieu_chung,hand or finger weakness,Bàn tay or ngón tay yếu
-trieu_chung,low self-esteem,Dưới/thắt self-esteem
+trieu_chung,pelvic pressure,cảm giác nặng tức vùng chậu
+trieu_chung,elbow swelling,sưng khuỷu tay
+trieu_chung,elbow stiffness or tightness,cứng hoặc căng tức khuỷu tay
+trieu_chung,early or late onset of menopause,mãn kinh sớm hoặc muộn
+trieu_chung,mass on ear,khối bất thường ở tai
+trieu_chung,bleeding from ear,chảy máu tai
+trieu_chung,hand or finger weakness,yếu bàn tay hoặc ngón tay
+trieu_chung,low self-esteem,lòng tự trọng thấp
 trieu_chung,throat irritation,kích ứng họng
-trieu_chung,itching of the anus,Ngứa of the anus
+trieu_chung,itching of the anus,ngứa hậu môn
 trieu_chung,swollen or red tonsils,amidan sưng hoặc đỏ
-trieu_chung,irregular belly button,Không đều belly button
+trieu_chung,irregular belly button,rốn có hình dạng bất thường
 trieu_chung,swollen tongue,sưng lưỡi
-trieu_chung,lip sore,Lip đau/loét
-trieu_chung,vulvar sore,Vulvar đau/loét
+trieu_chung,lip sore,tổn thương hoặc loét môi
+trieu_chung,vulvar sore,tổn thương hoặc loét âm hộ
 trieu_chung,hip stiffness or tightness,Hông cứng or căng tức
 trieu_chung,mouth pain,Miệng đau
-trieu_chung,arm weakness,yếu tay
+trieu_chung,arm weakness,yếu cánh tay
 trieu_chung,leg lump or mass,Chân khối u/cục or khối
-trieu_chung,disturbance of smell or taste,Disturbance of smell or taste
-trieu_chung,discharge in stools,Dịch tiết in stools
+trieu_chung,disturbance of smell or taste,rối loạn khứu giác hoặc vị giác
+trieu_chung,discharge in stools,dịch nhầy hoặc dịch bất thường trong phân
 trieu_chung,penis pain,đau dương vật
 trieu_chung,loss of sex drive,giảm ham muốn tình dục
-trieu_chung,obsessions and compulsions,Obsessions and compulsions
-trieu_chung,antisocial behavior,Antisocial behavior
-trieu_chung,neck cramps or spasms,Cổ chuột rút or co thắt
-trieu_chung,pupils unequal,Pupils unequal
+trieu_chung,obsessions and compulsions,ám ảnh và hành vi cưỡng chế
+trieu_chung,antisocial behavior,hành vi chống đối xã hội
+trieu_chung,neck cramps or spasms,chuột rút hoặc co thắt cơ cổ
+trieu_chung,pupils unequal,đồng tử hai bên không đều
 trieu_chung,poor circulation,tuần hoàn máu kém
 trieu_chung,thirst,khát nước
-trieu_chung,sleepwalking,Sleepwalking
-trieu_chung,skin oiliness,Da oiliness
+trieu_chung,sleepwalking,mộng du
+trieu_chung,skin oiliness,da nhờn
 trieu_chung,sneezing,hắt hơi
-trieu_chung,bladder mass,Bladder khối
-trieu_chung,knee cramps or spasms,Đầu gối chuột rút or co thắt
-trieu_chung,premature ejaculation,Premature ejaculation
+trieu_chung,bladder mass,khối bất thường ở bàng quang
+trieu_chung,knee cramps or spasms,chuột rút hoặc co thắt cơ vùng đầu gối
+trieu_chung,premature ejaculation,xuất tinh sớm
 trieu_chung,leg weakness,yếu chân
-trieu_chung,posture problems,Posture vấn đề
+trieu_chung,posture problems,vấn đề về tư thế
 trieu_chung,bleeding in mouth,Chảy máu in miệng
-trieu_chung,tongue bleeding,Tongue chảy máu
-trieu_chung,change in skin mole size or color,Change in da mole size or color
-trieu_chung,penis redness,Penis đỏ
-trieu_chung,penile discharge,Penile dịch tiết
-trieu_chung,shoulder lump or mass,Vai khối u/cục or khối
-trieu_chung,polyuria,Polyuria
-trieu_chung,cloudy eye,Cloudy mắt
-trieu_chung,hysterical behavior,Hysterical behavior
-trieu_chung,arm lump or mass,Cánh tay khối u/cục or khối
-trieu_chung,nightmares,Nightmares
+trieu_chung,tongue bleeding,chảy máu lưỡi
+trieu_chung,change in skin mole size or color,thay đổi kích thước hoặc màu sắc nốt ruồi
+trieu_chung,penis redness,đỏ dương vật
+trieu_chung,penile discharge,tiết dịch ở dương vật
+trieu_chung,shoulder lump or mass,khối bất thường ở vai
+trieu_chung,polyuria,đa niệu
+trieu_chung,cloudy eye,mắt đục hoặc nhìn mờ
+trieu_chung,hysterical behavior,hành vi kích động hoặc mất kiểm soát cảm xúc
+trieu_chung,arm lump or mass,khối bất thường ở cánh tay
+trieu_chung,nightmares,ác mộng
 trieu_chung,bleeding gums,chảy máu chân răng
-trieu_chung,pain in gums,Đau in gums
-trieu_chung,bedwetting,Bedwetting
-trieu_chung,diaper rash,Diaper rash
-trieu_chung,lump or mass of breast,Khối u/cục or khối of breast
-trieu_chung,vaginal bleeding after menopause,Âm đạo chảy máu sau menopause
-trieu_chung,infrequent menstruation,Infrequent menstruation
-trieu_chung,mass on vulva,Khối on vulva
-trieu_chung,jaw pain,Jaw đau
-trieu_chung,itching of scrotum,Ngứa of scrotum
-trieu_chung,postpartum problems of the breast,Postpartum vấn đề of the breast
-trieu_chung,eyelid retracted,Eyelid retracted
-trieu_chung,hesitancy,Hesitancy
-trieu_chung,elbow lump or mass,Khuỷu tay khối u/cục or khối
+trieu_chung,pain in gums,đau nướu (lợi)
+trieu_chung,bedwetting,đái dầm
+trieu_chung,diaper rash,hăm tã
+trieu_chung,lump or mass of breast,khối bất thường ở vú
+trieu_chung,vaginal bleeding after menopause,chảy máu âm đạo sau mãn kinh
+trieu_chung,infrequent menstruation,kinh thưa
+trieu_chung,mass on vulva,khối bất thường ở âm hộ
+trieu_chung,jaw pain,đau hàm
+trieu_chung,itching of scrotum,ngứa bìu
+trieu_chung,postpartum problems of the breast,vấn đề ở vú sau sinh
+trieu_chung,eyelid retracted,co rút mi mắt
+trieu_chung,hesitancy,khó bắt đầu tiểu
+trieu_chung,elbow lump or mass,khối bất thường ở khuỷu tay
 trieu_chung,muscle weakness,yếu cơ
 trieu_chung,throat redness,đỏ họng
 trieu_chung,joint swelling,Khớp sưng
-trieu_chung,tongue pain,Tongue đau
-trieu_chung,redness in or around nose,Đỏ in or around mũi
-trieu_chung,wrinkles on skin,Wrinkles on da
+trieu_chung,tongue pain,đau lưỡi
+trieu_chung,redness in or around nose,đỏ ở mũi hoặc vùng quanh mũi
+trieu_chung,wrinkles on skin,nếp nhăn trên da
 trieu_chung,foot or toe weakness,Bàn chân or ngón chân yếu
-trieu_chung,hand or finger cramps or spasms,Bàn tay or ngón tay chuột rút or co thắt
+trieu_chung,hand or finger cramps or spasms,chuột rút hoặc co thắt cơ bàn tay hoặc ngón tay
 trieu_chung,back stiffness or tightness,Lưng cứng or căng tức
-trieu_chung,wrist lump or mass,Cổ tay khối u/cục or khối
+trieu_chung,wrist lump or mass,khối bất thường ở cổ tay
 trieu_chung,skin pain,Da đau
 trieu_chung,low back stiffness or tightness,Dưới/thắt lưng cứng or căng tức
 trieu_chung,low urine output,lượng nước tiểu ít
-trieu_chung,skin on head or neck looks infected,Da on đầu or cổ looks infected
-trieu_chung,stuttering or stammering,Stuttering or stammering
-trieu_chung,problems with orgasm,Vấn đề with orgasm
-trieu_chung,nose deformity,Mũi deformity
-trieu_chung,lump over jaw,Khối u/cục khắp jaw
+trieu_chung,skin on head or neck looks infected,da đầu hoặc vùng cổ có dấu hiệu nhiễm trùng
+trieu_chung,stuttering or stammering,nói lắp
+trieu_chung,problems with orgasm,khó đạt cực khoái
+trieu_chung,nose deformity,dị dạng mũi
+trieu_chung,lump over jaw,khối bất thường vùng hàm
 trieu_chung,sore in nose,Đau/loét in mũi
 trieu_chung,hip weakness,Hông yếu
 trieu_chung,back swelling,Lưng sưng
