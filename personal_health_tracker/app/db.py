@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS chat_sessions (
 CREATE TABLE IF NOT EXISTS appointments (
  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  specialty TEXT NOT NULL, preferred_at TEXT NOT NULL, reason TEXT NOT NULL, note TEXT DEFAULT '',
+ doctor_name TEXT DEFAULT '', location TEXT DEFAULT '', remind_before_minutes INTEGER NOT NULL DEFAULT 60,
  status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS medications (
@@ -92,6 +93,14 @@ def init_db():
             conn.execute("ALTER TABLE thresholds ADD COLUMN min_secondary REAL")
         if "max_secondary" not in columns:
             conn.execute("ALTER TABLE thresholds ADD COLUMN max_secondary REAL")
+        appointment_columns = {row["name"] for row in conn.execute("PRAGMA table_info(appointments)")}
+        for column, declaration in (
+            ("doctor_name", "TEXT DEFAULT ''"),
+            ("location", "TEXT DEFAULT ''"),
+            ("remind_before_minutes", "INTEGER NOT NULL DEFAULT 60"),
+        ):
+            if column not in appointment_columns:
+                conn.execute(f"ALTER TABLE appointments ADD COLUMN {column} {declaration}")
 
 def rowdict(row):
     return dict(row) if row else None
