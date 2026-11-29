@@ -249,6 +249,7 @@ def test_appointment_provider_and_browser_reminder_fields(tmp_path, monkeypatch)
     db.init_db()
     with db.connect() as conn:
         make_user(conn, "apptuser")
+        make_user(conn, "apptother")
     with TestClient(app) as client:
         headers = auth(client, "apptuser")
         now = datetime.now(timezone.utc)
@@ -266,7 +267,7 @@ def test_appointment_provider_and_browser_reminder_fields(tmp_path, monkeypatch)
         due = client.get("/api/appointments/due?local_time=" + now.isoformat(), headers=headers)
         assert due.status_code == 200, due.text
         assert len(due.json()) == 1
-        other = auth(client, "user_demo")
+        other = auth(client, "apptother")
         assert client.get("/api/appointments/due?local_time=" + now.isoformat(), headers=other).json() == []
 
 
@@ -275,6 +276,7 @@ def test_medication_intake_log_is_user_scoped(tmp_path, monkeypatch):
     db.init_db()
     with db.connect() as conn:
         make_user(conn, "medloguser")
+        make_user(conn, "othermedlog")
     with TestClient(app) as client:
         headers = auth(client, "medloguser")
         created = client.post("/api/medications", headers=headers, json={
@@ -289,6 +291,6 @@ def test_medication_intake_log_is_user_scoped(tmp_path, monkeypatch):
         logs = client.get(f"/api/medications/{medication_id}/logs", headers=headers)
         assert logs.status_code == 200
         assert len(logs.json()) == 1
-        other = auth(client, "viewer_demo")
+        other = auth(client, "othermedlog")
         denied = client.get(f"/api/medications/{medication_id}/logs", headers=other)
         assert denied.status_code == 404
