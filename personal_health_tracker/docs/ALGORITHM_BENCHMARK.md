@@ -13,9 +13,9 @@
 
 | Thuật toán | Top-1 | Top-3 | Top-5 | Macro-F1 |
 |---|---:|---:|---:|---:|
-| Naive Bayes gốc của dự án (chỉ cộng triệu chứng có, không tự coi mọi triệu chứng không được nhắc là phủ định) | **86,70%** | **96,05%** | **98,25%** | **0,8457** |
-| Bernoulli Naive Bayes (có tính cả đặc trưng vắng mặt) | 86,50% | 95,95% | 97,75% | 0,8424 |
-| Multinomial Naive Bayes | 85,90% | 95,15% | 97,45% | 0,8325 |
+| Naive Bayes gốc của dự án (chỉ cộng triệu chứng có, không tự coi mọi triệu chứng không được nhắc là phủ định) | **87,035%** | **96,394%** | **98,206%** | **0,82993** |
+| Bernoulli Naive Bayes (có tính cả đặc trưng vắng mặt) | 86,717% | 95,985% | 97,799% | 0,70910 |
+| Multinomial Naive Bayes | 85,063% | 95,005% | 97,273% | 0,72306 |
 
 **Quyết định:** giữ mô hình Naive Bayes gốc làm bộ xếp hạng bệnh vì đạt kết quả cao nhất trên cùng tập test này. Không tăng điểm bằng hệ số tự đặt. Kết quả chỉ phản ánh khả năng khớp lại ma trận dữ liệu, không phải độ chính xác chẩn đoán lâm sàng.
 
@@ -33,7 +33,7 @@ Giải nén tệp dữ liệu gốc và chạy:
 python scripts/benchmark_algorithms.py --data "D:\du_lieu\data_en.csv" --sample-size 2000 --seed 42 --output benchmark.json
 ```
 
-Script không ghi đè dữ liệu và không tự thay mô hình đang chạy. Để công bố kết quả cuối cùng, nhóm nên chạy thêm trên toàn bộ hold-out và giữ nguyên seed, tập test giữa các thuật toán.
+Script không ghi đè dữ liệu và không tự thay mô hình đang chạy. Mặc định script chạy toàn bộ hold-out; có thể thêm `--sample-size 2000` để kiểm tra nhanh, nhưng số liệu báo cáo chính thức nên dùng toàn bộ test.
 
 ## Giới hạn
 
