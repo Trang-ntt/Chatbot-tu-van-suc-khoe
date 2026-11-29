@@ -6,7 +6,7 @@
 - Kích thước của phiên bản được dùng trong lần chạy này: **246.945 bản ghi × 378 cột** (1 cột bệnh + 377 triệu chứng), **773 nhóm bệnh**.
 - SHA-256 của `data_en.zip`: `75050587b12c781dd01a281313549324e3ea70545d5a41ba5b2c0cf4e7bd6aac`.
 - Chia train/test phân tầng theo bệnh có ít nhất 2 mẫu, `random_state=42`; các lớp chỉ có 1 mẫu được giữ trong train vì không thể phân tầng.
-- Tập hold-out có 49.386 mẫu. Để đánh giá nhanh và tái lập, lấy cùng 2.000 mẫu test cố định (seed 42) cho tất cả thuật toán.
+- Tập hold-out có 49.386 mẫu. Dùng toàn bộ 49.386 mẫu cho cả ba thuật toán; không lấy mẫu phụ.
 - Chỉ số: Top-1, Top-3, Top-5 accuracy và macro-F1.
 
 ## Kết quả đã chạy
@@ -30,7 +30,7 @@ pip install -r requirements-evaluation.txt
 Giải nén tệp dữ liệu gốc và chạy:
 
 ```powershell
-python scripts/benchmark_algorithms.py --data "D:\du_lieu\data_en.csv" --sample-size 2000 --seed 42 --output benchmark.json
+python scripts/benchmark_algorithms.py --data "D:\du_lieu\data_en.csv" --seed 42 --output benchmark.json
 ```
 
 Script không ghi đè dữ liệu và không tự thay mô hình đang chạy. Mặc định script chạy toàn bộ hold-out; có thể thêm `--sample-size 2000` để kiểm tra nhanh, nhưng số liệu báo cáo chính thức nên dùng toàn bộ test.
