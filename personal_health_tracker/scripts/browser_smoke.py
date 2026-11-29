@@ -71,10 +71,10 @@ def main() -> None:
                 )
 
                 # Sign in and verify each user navigation target is actually visible.
-                page.get_by_role("button", name="Đăng nhập").click()
+                page.locator("#mainNav").get_by_role("button", name="Đăng nhập").click()
                 page.locator("#username").fill("user_demo")
                 page.locator("#password").fill("UserDemo!2026")
-                page.get_by_role("button", name="Đăng nhập").click()
+                page.locator("#login").get_by_role("button", name="Đăng nhập").click()
                 page.wait_for_selector("#workspace", state="visible", timeout=10000)
                 targets = {
                     "Tổng quan": "workspace",
