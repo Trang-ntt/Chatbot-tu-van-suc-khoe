@@ -77,7 +77,7 @@ def _segments(text):
     for part in parts:
         part = re.sub(r"\b(?:toi|em|minh|chau|anh|chi|co|bi|dang|cam thay|hien tai)\b", " ", part)
         part = re.sub(r"\s+", " ", part).strip()
-        if len(part) >= 3:
+        if len(part) >= 2:
             cleaned.append(part)
     return cleaned
 
