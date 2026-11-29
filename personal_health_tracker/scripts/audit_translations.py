@@ -1,5 +1,9 @@
 """Audit all model disease/symptom labels against Vietnamese dictionary values."""
 import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.symptom_engine import bot
 
 ALLOWED_SYMPTOM_LOANWORDS = set("""
