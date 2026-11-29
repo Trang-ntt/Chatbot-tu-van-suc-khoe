@@ -51,7 +51,17 @@ jobs:
       - name: Install Chromium for browser smoke test
         run: python -m playwright install --with-deps chromium
       - name: Verify integrated website navigation in Chromium
-        run: python scripts/browser_smoke.py
+        run: |
+          set -o pipefail
+          python scripts/browser_smoke.py 2>&1 | tee /tmp/health-tracker-browser-smoke.log
+      - name: Upload browser smoke-test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-smoke-diagnostics-${{ github.sha }}
+          path: /tmp/health-tracker-browser-smoke.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify root ASGI entry point
         run: python -c "import sys; sys.path.insert(0, '..'); from main import app; print(app.title)"
       - name: Package complete repository ZIP
