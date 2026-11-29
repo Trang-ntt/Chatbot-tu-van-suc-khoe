@@ -31,6 +31,9 @@ class AppointmentRequest(BaseModel):
     preferred_at: str
     reason: str = Field(min_length=3, max_length=1000)
     note: str = Field(default="", max_length=1000)
+    doctor_name: str = Field(default="", max_length=160)
+    location: str = Field(default="", max_length=240)
+    remind_before_minutes: int = Field(default=60, ge=0, le=10080)
 
 
 class MedicationRequest(BaseModel):
@@ -346,11 +349,42 @@ def request_appointment(x: AppointmentRequest, u=Depends(only_user)):
         raise HTTPException(400, "Hãy chọn thời gian trong tương lai.")
     with connect() as db:
         cur = db.execute(
-            "INSERT INTO appointments(user_id,specialty,preferred_at,reason,note,status) VALUES(?,?,?,?,?,'pending')",
-            (u["id"], x.specialty, x.preferred_at, x.reason, x.note)
+            """INSERT INTO appointments(
+                user_id,specialty,preferred_at,reason,note,doctor_name,location,remind_before_minutes,status
+            ) VALUES(?,?,?,?,?,?,?,?, 'pending')""",
+            (u["id"], x.specialty, x.preferred_at, x.reason, x.note,
+             x.doctor_name.strip(), x.location.strip(), x.remind_before_minutes)
         )
     return {"id": cur.lastrowid, "status": "pending",
             "message": "Đã lưu yêu cầu khám mô phỏng. Đây chưa phải lịch hẹn được bệnh viện xác nhận."}
+
+
+@router.get("/api/appointments/due")
+def due_appointments(local_time: Optional[str] = None, u=Depends(only_user)):
+    try:
+        now = datetime.fromisoformat(local_time.replace("Z", "+00:00")) if local_time else datetime.now(timezone.utc)
+    except ValueError:
+        raise HTTPException(400, "Thời gian thiết bị phải theo định dạng ISO.")
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    with connect() as db:
+        rows = db.execute(
+            "SELECT id,specialty,preferred_at,doctor_name,location,remind_before_minutes "
+            "FROM appointments WHERE user_id=? AND status='pending'",
+            (u["id"],)
+        ).fetchall()
+    due = []
+    for row in rows:
+        try:
+            scheduled = datetime.fromisoformat(row["preferred_at"].replace("Z", "+00:00"))
+            if scheduled.tzinfo is None:
+                scheduled = scheduled.replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        minutes = (scheduled - now).total_seconds() / 60
+        if 0 <= minutes <= row["remind_before_minutes"]:
+            due.append(dict(row))
+    return due
 
 
 @router.delete("/api/appointments/{appointment_id}")
@@ -438,10 +472,23 @@ def due_medications(local_time: Optional[str] = None, u=Depends(only_user)):
             start_day = date.fromisoformat(row["start_date"])
             valid_day = (row["repeat_rule"] != "weekly" or now.weekday() == start_day.weekday())
             valid_day = valid_day and (row["repeat_rule"] != "once" or row["start_date"] == today)
-            if minutes_apart <= 1 and valid_day:
+            if minutes_apart <= 2 and valid_day:
                 due.append({"id": row["id"], "name": row["name"], "time": scheduled,
                             "instructions": row["instructions"]})
     return due
+
+
+@router.get("/api/medications/{medication_id}/logs")
+def medication_logs(medication_id: int, u=Depends(only_user)):
+    with connect() as db:
+        med = db.execute("SELECT id FROM medications WHERE id=? AND user_id=?",
+                         (medication_id, u["id"])).fetchone()
+        if not med:
+            raise HTTPException(404, "Không tìm thấy lịch thuốc.")
+        return [dict(row) for row in db.execute(
+            "SELECT id,taken_at FROM medication_logs WHERE medication_id=? AND user_id=? ORDER BY taken_at DESC LIMIT 100",
+            (medication_id, u["id"])
+        ).fetchall()]
 
 
 @router.post("/api/medications/{medication_id}/taken")
