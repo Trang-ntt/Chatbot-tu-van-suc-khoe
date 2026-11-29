@@ -106,7 +106,7 @@ PHOBERT_SIMILARITY_THRESHOLD=0.78
 PHOBERT_SIMILARITY_MARGIN=0.04
 ```
 
-Mô hình chỉ so khớp câu tiếng Việt với tên/biến thể triệu chứng. Nó không đưa ra bệnh. Nếu không tải được mô hình, API `/api/symptoms/nlp-status` cho biết trạng thái và ứng dụng tự dùng từ điển. Ngưỡng tương đồng là tham số kỹ thuật ban đầu, cần hiệu chỉnh trên tập câu tiếng Việt được gán nhãn; không coi là độ chính xác y khoa.
+Mô hình chỉ so khớp câu tiếng Việt với tên/biến thể triệu chứng. Nó không đưa ra bệnh. Trọng số có khoảng 135 triệu tham số, vì vậy nên bật trên máy có đủ RAM; không nên ép tải trên gói máy chủ miễn phí ít bộ nhớ. Nếu không tải được mô hình, API `/api/symptoms/nlp-status` cho biết trạng thái và ứng dụng tự dùng từ điển. Ngưỡng tương đồng là tham số kỹ thuật ban đầu, cần hiệu chỉnh trên tập câu tiếng Việt được gán nhãn; không coi là độ chính xác y khoa.
 
 ## Đánh giá thuật toán
 
