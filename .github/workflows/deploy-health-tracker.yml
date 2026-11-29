@@ -48,6 +48,16 @@ jobs:
           for file in /tmp/health-tracker-dashboard-*.js; do node --check "$file"; done
       - name: Verify root ASGI entry point
         run: python -c "import sys; sys.path.insert(0, '..'); from main import app; print(app.title)"
+      - name: Package complete repository ZIP
+        working-directory: .
+        run: git archive --format=zip --output="personal-health-tracker-${GITHUB_SHA::7}.zip" HEAD
+      - name: Upload tested project ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: personal-health-tracker-${{ github.sha }}
+          path: personal-health-tracker-${{ github.sha }}.zip
+          if-no-files-found: error
+          retention-days: 14
   deploy:
     needs: test
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
