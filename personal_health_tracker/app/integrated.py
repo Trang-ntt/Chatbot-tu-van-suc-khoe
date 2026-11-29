@@ -66,7 +66,9 @@ def _new_session(owner_id: Optional[int], age: int, sex: str) -> str:
 
 
 def _result(state):
-    kq = bot.tinh(set(state["co"]), set(state["khong"]), state["tuoi"], state["gioi"])
+    confirmed = set(state["co"])
+    denied = set(state["khong"])
+    kq = bot.tinh(confirmed, denied, state["tuoi"], state["gioi"])
     diseases = []
     for score, idx in kq[:5]:
         original = bot.BENH[idx]
@@ -74,22 +76,23 @@ def _result(state):
             "ten": bot.VI_BENH.get(original, original),
             "ten_goc": original,
             "diem_phu_hop": round(score * 100, 2),
-            **bot.thong_tin_tuoi(original, state["tuoi"], state["gioi"])
+            **bot.thong_tin_tuoi(original, state["tuoi"], state["gioi"]),
+            **bot.giai_thich_benh(idx, confirmed, denied)
         })
     return {
         "loai": "ket_qua",
-        "trieu_chung_co": [bot.ten_tc(i) for i in sorted(state["co"])],
-        "trieu_chung_khong": [bot.ten_tc(i) for i in sorted(state["khong"])],
+        "trieu_chung_co": [bot.ten_tc(i) for i in sorted(confirmed)],
+        "trieu_chung_khong": [bot.ten_tc(i) for i in sorted(denied)],
         "danh_sach_benh": diseases,
         "nhom_tuoi_nguoi_dung": bot.nhom_tuoi(state["tuoi"]),
         "canh_bao": state["canh_bao"],
         "muc_canh_bao": state["muc_canh_bao"],
         "loi_khuyen": (
-            "Điểm phù hợp là điểm tương đối trong nhóm bệnh của mô hình, không phải xác suất mắc bệnh "
-            "thực tế hay chẩn đoán. Không tự dùng thuốc dựa trên kết quả; hãy liên hệ cơ sở y tế để được đánh giá."
+            "Điểm phù hợp là điểm xếp hạng tương đối của mô hình, không phải xác suất mắc bệnh "
+            "thực tế hay chẩn đoán. Tần suất triệu chứng trong phần giải thích là tần suất có điều kiện "
+            "trong dữ liệu huấn luyện, không chứng minh quan hệ nhân quả. Không tự dùng thuốc dựa trên kết quả."
         )
     }
-
 
 def _continue(state):
     ranking = bot.tinh(set(state["co"]), set(state["khong"]), state["tuoi"], state["gioi"])
@@ -135,6 +138,26 @@ def _message(session_id, owner_id, message):
     text = message.strip()
     if not text:
         raise HTTPException(400, "Bạn hãy nhập nội dung trước khi gửi.")
+
+    # Emergency screening runs before interpreting a pending yes/no question.
+    warning = bot.phan_loai_canh_bao(text)
+    if warning == "khan_cap":
+        state["canh_bao"] = True
+        state["muc_canh_bao"] = "khan_cap"
+        state["cau_hoi_dang_cho"] = None
+        with connect() as db:
+            db.execute("UPDATE chat_sessions SET state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",
+                       (json.dumps(state, ensure_ascii=False), session_id))
+        return {
+            "loai": "canh_bao_cap_cuu",
+            "muc_canh_bao": "khan_cap",
+            "tin_nhan": "Mình phát hiện dấu hiệu có thể nguy hiểm. Hãy gọi cấp cứu hoặc đến cơ sở y tế gần nhất ngay; không chờ chatbot hỏi tiếp hay hoàn tất phân tích.",
+            "canh_bao_cap_cuu": "Ưu tiên an toàn: gọi cấp cứu tại địa phương hoặc nhờ người bên cạnh đưa đến cơ sở y tế ngay. Không tự lái xe nếu đang choáng, ngất hoặc khó thở nặng."
+        }
+
+    if warning == "can_danh_gia_som":
+        state["muc_canh_bao"] = "can_danh_gia_som"
+
     waiting = state.get("cau_hoi_dang_cho")
     if waiting is not None:
         answer = bot.tra_loi_co_khong(text)
@@ -149,16 +172,16 @@ def _message(session_id, owner_id, message):
             response = _process(state, text)
     else:
         response = _process(state, text)
+
     with connect() as db:
         db.execute("UPDATE chat_sessions SET state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",
                    (json.dumps(state, ensure_ascii=False), session_id))
-    if state["muc_canh_bao"] == "khan_cap":
-        response["canh_bao_cap_cuu"] = (
-            "Có dấu hiệu có thể nguy hiểm. Hãy gọi cấp cứu hoặc đến cơ sở y tế gần nhất ngay; "
-            "không chờ chatbot tiếp tục phân tích."
+    if warning == "can_danh_gia_som":
+        response["canh_bao_danh_gia_som"] = (
+            "Bạn mô tả dấu hiệu cần được nhân viên y tế đánh giá sớm. Nếu triệu chứng nặng lên, "
+            "xuất hiện khó thở dữ dội, đau ngực dữ dội, ngất hoặc dấu hiệu đột quỵ, hãy gọi cấp cứu ngay."
         )
     return response
-
 
 def _personal_context(user_id):
     with connect() as db:
@@ -228,6 +251,17 @@ def _personal_context(user_id):
         "summary": profile_summary + (" ".join(notes) if notes else "Chưa có chỉ số sức khỏe được ghi nhận.")
     }
 
+
+
+
+@router.get("/api/symptoms/catalog")
+def symptom_catalog():
+    return [{"id": i, "name": bot.ten_tc(i)} for i in range(len(bot.TCS))]
+
+
+@router.get("/api/symptoms/nlp-status")
+def symptom_nlp_status():
+    return bot.semantic_nlp.semantic_status()
 
 @router.post("/api/symptoms/start")
 def start_guest_symptom(x: SymptomStart):
