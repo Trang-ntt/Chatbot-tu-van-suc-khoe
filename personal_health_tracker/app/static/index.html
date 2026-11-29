@@ -53,7 +53,10 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 <h3>Yêu cầu đặt lịch khám</h3>
 <p class="muted">Chức năng mô phỏng gửi yêu cầu trong ứng dụng; không phải lịch hẹn bệnh viện đã xác nhận.</p>
 <label>Chuyên khoa</label><select id="appointmentSpecialty"><option>Nội tổng quát</option><option>Tim mạch</option><option>Nội tiết</option><option>Hô hấp</option><option>Da liễu</option><option>Nhi khoa</option><option>Khác</option></select>
+<label>Bác sĩ (nếu đã có thông tin)</label><input id="appointmentDoctor" placeholder="Tên bác sĩ">
+<label>Cơ sở/địa điểm mong muốn</label><input id="appointmentLocation" placeholder="Tên cơ sở hoặc địa chỉ">
 <label>Thời gian mong muốn</label><input id="appointmentTime" type="datetime-local">
+<label>Nhắc trước</label><select id="appointmentRemind"><option value="0">Không nhắc</option><option value="15">15 phút</option><option value="30">30 phút</option><option value="60" selected>1 giờ</option><option value="1440">1 ngày</option></select>
 <label>Lý do khám</label><textarea id="appointmentReason"></textarea>
 <label>Ghi chú</label><textarea id="appointmentNote"></textarea>
 <button onclick="sendAppointment()">Gửi yêu cầu</button><div id="appointmentList"></div>
@@ -65,10 +68,10 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 <label>Hướng dẫn từ đơn thuốc</label><input id="medInstructions" placeholder="Nhập nguyên văn hướng dẫn đã được kê">
 <label>Giờ nhắc (HH:MM, cách nhau bằng dấu phẩy)</label><input id="medTimes" placeholder="08:00, 20:00">
 <div class="row"><div><label>Ngày bắt đầu</label><input id="medStart" type="date"></div><div><label>Ngày kết thúc (nếu có)</label><input id="medEnd" type="date"></div></div>
-<label>Lặp lại</label><select id="medRepeat"><option value="daily">Hằng ngày</option><option value="weekly">Hằng tuần (thứ Hai)</option><option value="once">Một lần</option></select>
+<label>Lặp lại</label><select id="medRepeat"><option value="daily">Hằng ngày</option><option value="weekly">Hằng tuần (theo thứ của ngày bắt đầu)</option><option value="once">Một lần</option></select>
 <label>Ghi chú</label><input id="medNotes">
 <button onclick="saveMedication()">Lưu lịch nhắc thuốc</button><div id="medicationList"></div>
-<button onclick="enableMedicationNotifications()">Bật thông báo trên trình duyệt</button>
+<button onclick="enableMedicationNotifications()">Bật thông báo nhắc thuốc và lịch khám</button>
 <p class="muted">Thông báo trình duyệt chỉ hoạt động khi trang đang mở và bạn đã cấp quyền thông báo.</p>
 </div>
 </section>
@@ -163,18 +166,26 @@ async function startGuestChat(){try{const r=await fetch('/api/symptoms/start',{m
 async function sendGuestChat(){try{if(!guestSession)throw Error('Hãy bắt đầu phiên phân tích trước.');const text=$('guestChatText').value.trim();if(!text)return;appendChat('guestChatLog','user',text);$('guestChatText').value='';const r=await fetch('/api/symptoms/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:guestSession,message:text})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Lỗi phân tích');renderBotResponse('guestChatLog',d)}catch(e){appendChat('guestChatLog','bot',e.message)}}
 async function startPersonalChat(){try{const d=await api('/assistant/start',{method:'POST'});personalSession=d.session_id;$('personalChatLog').innerHTML='';appendChat('personalChatLog','bot',d.tin_nhan);appendChat('personalChatLog','bot','Chỉ số hiện có: '+d.health_context)}catch(e){appendChat('personalChatLog','bot',e.message)}}
 async function sendPersonalChat(){try{if(!personalSession)throw Error('Hãy bấm “Kết nối hồ sơ và bắt đầu” trước.');const text=$('personalChatText').value.trim();if(!text)return;appendChat('personalChatLog','user',text);$('personalChatText').value='';const d=await api('/assistant/message',{method:'POST',body:JSON.stringify({session_id:personalSession,message:text})});renderBotResponse('personalChatLog',d)}catch(e){appendChat('personalChatLog','bot',e.message)}}
-async function sendAppointment(){try{const preferred=new Date($('appointmentTime').value);if(!Number.isFinite(preferred.getTime()))throw Error('Chọn ngày giờ khám.');const d=await api('/appointments',{method:'POST',body:JSON.stringify({specialty:$('appointmentSpecialty').value,preferred_at:preferred.toISOString(),reason:$('appointmentReason').value,note:$('appointmentNote').value})});appendChat('personalChatLog','bot',d.message);await loadAppointments()}catch(e){alert(e.message)}}
-async function loadAppointments(){try{const a=await api('/appointments');$('appointmentList').innerHTML=a.map(x=>'<p>'+esc(x.specialty)+' · '+esc(x.preferred_at)+' · '+esc(x.status)+(x.status==='pending'?' <button onclick="cancelAppointment('+x.id+')">Hủy</button>':'')+'</p>').join('')||'Chưa có yêu cầu khám.'}catch(e){}}
+async function sendAppointment(){try{const preferred=new Date($('appointmentTime').value);if(!Number.isFinite(preferred.getTime()))throw Error('Chọn ngày giờ khám.');const d=await api('/appointments',{method:'POST',body:JSON.stringify({specialty:$('appointmentSpecialty').value,preferred_at:preferred.toISOString(),reason:$('appointmentReason').value,note:$('appointmentNote').value,doctor_name:$('appointmentDoctor').value,location:$('appointmentLocation').value,remind_before_minutes:Number($('appointmentRemind').value)})});appendChat('personalChatLog','bot',d.message);await loadAppointments()}catch(e){alert(e.message)}}
+async function loadAppointments(){try{const a=await api('/appointments');$('appointmentList').innerHTML=a.map(x=>'<p>'+esc(x.specialty)+' · '+esc(x.preferred_at)+' · '+esc(x.doctor_name||'Chưa chọn bác sĩ')+' · '+esc(x.location||'Chưa chọn địa điểm')+' · '+esc(x.status)+(x.status==='pending'?' <button onclick="cancelAppointment('+x.id+')">Hủy</button>':'')+'</p>').join('')||'Chưa có yêu cầu khám.'}catch(e){}}
 async function cancelAppointment(id){try{await api('/appointments/'+id,{method:'DELETE'});await loadAppointments()}catch(e){alert(e.message)}}
 async function saveMedication(){try{const times=$('medTimes').value.split(',').map(x=>x.trim()).filter(Boolean);const d=await api('/medications',{method:'POST',body:JSON.stringify({name:$('medName').value,instructions:$('medInstructions').value,schedule_times:times,start_date:$('medStart').value,end_date:$('medEnd').value,repeat_rule:$('medRepeat').value,notes:$('medNotes').value})});alert(d.message);await loadMedications()}catch(e){alert(e.message)}}
-async function loadMedications(){try{const a=await api('/medications');$('medicationList').innerHTML=a.map(x=>'<p>'+esc(x.name)+' · '+esc(JSON.parse(x.schedule_times).join(', '))+' · '+esc(x.repeat_rule)+' <button onclick="markMedicationTaken('+x.id+')">Đã uống</button> <button onclick="disableMedication('+x.id+')">Tắt</button></p>').join('')||'Chưa có lịch thuốc.'}catch(e){}}
+async function loadMedications(){try{const a=await api('/medications');$('medicationList').innerHTML=a.map(x=>'<p>'+esc(x.name)+' · '+esc(JSON.parse(x.schedule_times).join(', '))+' · '+esc(x.repeat_rule)+' <button onclick="markMedicationTaken('+x.id+')">Đã uống</button> <button onclick="loadMedicationLogs('+x.id+')">Lịch sử</button> <button onclick="disableMedication('+x.id+')">Tắt</button></p><div id="medlogs-'+x.id+'" class="muted"></div>').join('')||'Chưa có lịch thuốc.'}catch(e){}}
+async function loadMedicationLogs(id){try{const a=await api('/medications/'+id+'/logs');const box=$('medlogs-'+id);if(box)box.textContent=a.length?'Lần ghi nhận gần nhất: '+a.map(x=>x.taken_at).join(' · '):'Chưa có lần ghi nhận đã uống.'}catch(e){alert(e.message)}}
 async function disableMedication(id){try{await api('/medications/'+id,{method:'DELETE'});await loadMedications()}catch(e){alert(e.message)}}
 async function markMedicationTaken(id){try{const d=await api('/medications/'+id+'/taken',{method:'POST'});alert(d.message)}catch(e){alert(e.message)}}
 async function enableMedicationNotifications(){if(!('Notification'in window)){alert('Trình duyệt không hỗ trợ thông báo.');return}const permission=await Notification.requestPermission();alert(permission==='granted'?'Đã bật thông báo khi trang đang mở.':'Bạn chưa cấp quyền thông báo.');checkMedicationNotifications()}
 async function checkMedicationNotifications(){
  if(role!=='user'||!('Notification'in window)||Notification.permission!=='granted')return;
- try{const n=new Date(),localTime=[n.getFullYear(),String(n.getMonth()+1).padStart(2,'0'),String(n.getDate()).padStart(2,'0')].join('-')+'T'+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');const due=await api('/medications/due?local_time='+encodeURIComponent(localTime));for(const m of due){const key='med-notice-'+m.id+'-'+new Date().toISOString().slice(0,10)+'-'+m.time;if(sessionStorage.getItem(key))continue;new Notification('Nhắc lịch thuốc: '+m.name,{body:'Đến giờ nhắc theo lịch bạn đã nhập. Làm theo đơn/chỉ dẫn y tế.'});sessionStorage.setItem(key,'1')}}catch(e){}
+ try{
+  const n=new Date(),localTime=[n.getFullYear(),String(n.getMonth()+1).padStart(2,'0'),String(n.getDate()).padStart(2,'0')].join('-')+'T'+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  const due=await api('/medications/due?local_time='+encodeURIComponent(localTime));
+  for(const m of due){const key='med-notice-'+m.id+'-'+localTime.slice(0,10)+'-'+m.time;if(sessionStorage.getItem(key))continue;new Notification('Nhắc lịch thuốc: '+m.name,{body:'Đến giờ nhắc theo lịch bạn đã nhập. Làm theo đơn/chỉ dẫn y tế.'});sessionStorage.setItem(key,'1')}
+  const appointments=await api('/appointments/due?local_time='+encodeURIComponent(new Date().toISOString()));
+  for(const a of appointments){const key='appt-notice-'+a.id;if(sessionStorage.getItem(key))continue;new Notification('Nhắc lịch khám: '+a.specialty,{body:'Thời gian: '+a.preferred_at+(a.location?' · '+a.location:'')});sessionStorage.setItem(key,'1')}
+ }catch(e){}
 }
+
 $('appointmentTime').value=new Date(Date.now()+86400000).toISOString().slice(0,16);
 $('medStart').value=new Date().toISOString().slice(0,10);
 if('Notification'in window&&Notification.permission==='default'){/* Permission is requested only after user clicks the notification area. */}
