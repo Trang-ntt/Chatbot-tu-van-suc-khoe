@@ -275,11 +275,12 @@ def test_appointment_provider_and_browser_reminder_fields(tmp_path, monkeypatch)
         assert listed.status_code == 200
         assert listed.json()[0]["doctor_name"] == "Bác sĩ thử nghiệm"
         assert listed.json()[0]["location"] == "Cơ sở mô phỏng"
-        due = client.get("/api/appointments/due?local_time=" + now.isoformat(), headers=headers)
+        local_clock = now.strftime("%Y-%m-%dT%H:%M")
+        due = client.get("/api/appointments/due?local_time=" + local_clock, headers=headers)
         assert due.status_code == 200, due.text
         assert len(due.json()) == 1
         other = auth(client, "apptother")
-        assert client.get("/api/appointments/due?local_time=" + now.isoformat(), headers=other).json() == []
+        assert client.get("/api/appointments/due?local_time=" + local_clock, headers=other).json() == []
 
 
 def test_medication_intake_log_is_user_scoped(tmp_path, monkeypatch):
