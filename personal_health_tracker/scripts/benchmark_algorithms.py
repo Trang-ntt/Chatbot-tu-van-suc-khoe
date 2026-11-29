@@ -29,7 +29,7 @@ def score_metrics(scores, truth):
     }
 
 
-def run(data_path, sample_size=2000, seed=42):
+def run(data_path, sample_size=0, seed=42):
     data = pd.read_csv(data_path)
     if data.shape[1] != 378 or data.columns[0] != "diseases":
         raise ValueError("Cần data_en.csv có cột diseases và đúng 377 cột triệu chứng.")
@@ -49,10 +49,15 @@ def run(data_path, sample_size=2000, seed=42):
     X_test = csr_matrix(X[test_idx], dtype=np.float64)
 
     rng = np.random.default_rng(seed)
-    n = min(sample_size, len(test_idx))
-    sample_idx = np.sort(rng.choice(len(test_idx), size=n, replace=False))
-    X_eval = X_test[sample_idx]
-    y_eval = y_test_all[sample_idx]
+    if sample_size and sample_size > 0:
+        n = min(sample_size, len(test_idx))
+        sample_idx = np.sort(rng.choice(len(test_idx), size=n, replace=False))
+        X_eval = X_test[sample_idx]
+        y_eval = y_test_all[sample_idx]
+    else:
+        n = len(test_idx)
+        X_eval = X_test
+        y_eval = y_test_all
 
     class_count = len(encoder.classes_)
     feature_count = X.shape[1]
@@ -99,7 +104,7 @@ def run(data_path, sample_size=2000, seed=42):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", required=True, help="Đường dẫn đến data_en.csv gốc")
-    parser.add_argument("--sample-size", type=int, default=2000)
+    parser.add_argument("--sample-size", type=int, default=0, help="0 = dùng toàn bộ hold-out; số dương = lấy mẫu nhanh")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", default="")
     args = parser.parse_args()
