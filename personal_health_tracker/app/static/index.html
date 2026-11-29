@@ -124,7 +124,7 @@ function goPage(id){
 }
 function initIntegratedNav(){
  const nav=$('mainNav');if(!nav)return;
- const userItems=[['Tổng quan','workspace'],['Hồ sơ cá nhân','profile'],['Nhập chỉ số','metrics'],['Xu hướng','trends'],['Chatbot cá nhân','personalAssistant'],['Phân tích triệu chứng','guestSymptoms'],['Đặt lịch khám','appointments'],['Thuốc và nhắc uống','medications'],['Cảnh báo','alerts'],['Báo cáo','history'],['Chia sẻ dữ liệu','shares']];
+ const userItems=[['Tổng quan','workspace'],['Hồ sơ cá nhân','profile'],['Nhập chỉ số','metrics'],['Xu hướng','trends'],['Chatbot cá nhân','personalAssistant'],['Phân tích triệu chứng','guestSymptoms'],['Đặt lịch khám','appointments'],['Ngưỡng cảnh báo','thresholds'],['Nhắc đo/vận động','reminders'],['Thuốc và nhắc uống','medications'],['Cảnh báo','alerts'],['Báo cáo','history'],['Chia sẻ dữ liệu','shares']];
  const items=role==='user'?userItems:(role==='viewer'?[['Dữ liệu được chia sẻ','viewerWorkspace'],['Phân tích triệu chứng','guestSymptoms']]:[['Quản trị tài khoản','adminWorkspace'],['Phân tích triệu chứng','guestSymptoms']]);
  nav.innerHTML='';
  items.forEach(([label,id])=>{const btn=document.createElement('button');btn.textContent=label;btn.dataset.target=id;btn.onclick=()=>goPage(id);nav.appendChild(btn)});
