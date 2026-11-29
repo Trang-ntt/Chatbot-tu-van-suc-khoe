@@ -45,8 +45,8 @@ def run(data_path, sample_size=0, seed=42):
     encoder = LabelEncoder().fit(y[train_idx])
     y_train = encoder.transform(y[train_idx])
     y_test_all = encoder.transform(y[test_idx])
-    X_train = csr_matrix(X[train_idx], dtype=np.float64)
-    X_test = csr_matrix(X[test_idx], dtype=np.float64)
+    X_train = csr_matrix(X[train_idx], dtype=np.float32)
+    X_test = csr_matrix(X[test_idx], dtype=np.float32)
 
     rng = np.random.default_rng(seed)
     if sample_size and sample_size > 0:
@@ -62,32 +62,14 @@ def run(data_path, sample_size=0, seed=42):
     class_count = len(encoder.classes_)
     feature_count = X.shape[1]
     one_hot = csr_matrix(
-        (np.ones(len(y_train)), (y_train, np.arange(len(y_train)))),
+        (np.ones(len(y_train), dtype=np.float32), (y_train, np.arange(len(y_train)))),
         shape=(class_count, len(y_train))
     )
     feature_by_class = (one_hot @ X_train).toarray()
-    row_count = np.bincount(y_train, minlength=class_count).astype(float)
+    row_count = np.bincount(y_train, minlength=class_count).astype(np.float32)
     alpha = 0.5
 
-    # Baseline used by bot.py: positive symptoms only, no class prior.
-    p_base = (feature_by_class + alpha) / (row_count[:, None] + 1.0)
-    baseline = X_eval @ np.log(np.clip(p_base, 1e-12, 1)).T
-
-    # Alternative 1: Bernoulli NB also models absent symptoms.
-    p_bern = (feature_by_class + alpha) / (row_count[:, None] + 2 * alpha)
-    log_p = np.log(np.clip(p_bern, 1e-12, 1))
-    log_not_p = np.log(np.clip(1 - p_bern, 1e-12, 1))
-    bernoulli = (X_eval @ (log_p - log_not_p).T) + log_not_p.sum(axis=1)[None, :]
-
-    # Alternative 2: Multinomial NB with class prior and normalized feature counts.
-    p_multi = (feature_by_class + alpha) / (
-        feature_by_class.sum(axis=1, keepdims=True) + alpha * feature_count
-    )
-    multinomial = (X_eval @ np.log(np.clip(p_multi, 1e-12, 1)).T) + np.log(
-        row_count / row_count.sum()
-    )[None, :]
-
-    return {
+    results = {
         "dataset_rows": int(len(data)),
         "symptom_features": int(feature_count),
         "disease_classes": int(class_count),
@@ -95,10 +77,31 @@ def run(data_path, sample_size=0, seed=42):
         "holdout_rows": int(len(test_idx)),
         "evaluated_holdout_sample": int(n),
         "seed": int(seed),
-        "baseline_current_positive_only": score_metrics(baseline, y_eval),
-        "bernoulli_naive_bayes": score_metrics(bernoulli, y_eval),
-        "multinomial_naive_bayes": score_metrics(multinomial, y_eval),
     }
+
+    # Baseline used by bot.py: positive symptoms only, no class prior.
+    p_base = (feature_by_class + alpha) / (row_count[:, None] + 1.0)
+    scores = X_eval @ np.log(np.clip(p_base, 1e-12, 1)).T
+    results["baseline_current_positive_only"] = score_metrics(scores, y_eval)
+    del scores, p_base
+
+    # Alternative 1: Bernoulli NB also models absent symptoms.
+    p_bern = (feature_by_class + alpha) / (row_count[:, None] + 2 * alpha)
+    log_p = np.log(np.clip(p_bern, 1e-12, 1))
+    log_not_p = np.log(np.clip(1 - p_bern, 1e-12, 1))
+    scores = (X_eval @ (log_p - log_not_p).T) + log_not_p.sum(axis=1)[None, :]
+    results["bernoulli_naive_bayes"] = score_metrics(scores, y_eval)
+    del scores, p_bern, log_p, log_not_p
+
+    # Alternative 2: Multinomial NB with class prior and normalized feature counts.
+    p_multi = (feature_by_class + alpha) / (
+        feature_by_class.sum(axis=1, keepdims=True) + alpha * feature_count
+    )
+    scores = (X_eval @ np.log(np.clip(p_multi, 1e-12, 1)).T) + np.log(
+        row_count / row_count.sum()
+    )[None, :]
+    results["multinomial_naive_bayes"] = score_metrics(scores, y_eval)
+    return results
 
 
 if __name__ == "__main__":
