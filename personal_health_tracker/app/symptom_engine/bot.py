@@ -135,6 +135,21 @@ def cau_hoi_tiep(kq,da_hoi):
     i=int(var.argmax())
     return i if var[i]>0.008 else None
 
+
+def giai_thich_cau_hoi(kq, symptom_index):
+    """Explain why a follow-up symptom separates the leading candidate diseases."""
+    top = kq[:6]
+    if len(top) < 2:
+        return "Câu hỏi tiếp theo giúp xác nhận thêm triệu chứng."
+    values = [(idx, float(P[idx, symptom_index])) for _, idx in top]
+    high = sorted(values, key=lambda item: item[1], reverse=True)[:2]
+    low = sorted(values, key=lambda item: item[1])[:2]
+    high_names = ", ".join(VI_BENH.get(BENH[idx], BENH[idx]) for idx, _ in high)
+    low_names = ", ".join(VI_BENH.get(BENH[idx], BENH[idx]) for idx, _ in low)
+    return ("Câu hỏi này được chọn vì triệu chứng có mức xuất hiện khác nhau giữa các nhóm bệnh đang đứng đầu "
+            "trong dữ liệu; ví dụ thường gặp hơn ở: " + high_names +
+            "; ít gặp hơn ở: " + low_names + ". Câu trả lời giúp phân biệt, không tự xác nhận bệnh.")
+
 def tra_loi_co_khong(text):
     t=norm(text)
     if re.match(r'^(co|vang|dung|roi|yes|y|ok|uh)\b',t):return True
