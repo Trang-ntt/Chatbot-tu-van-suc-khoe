@@ -162,7 +162,7 @@ async function loadNlpStatus(){
   ['nlpStatusGuest','nlpStatusPersonal'].forEach(id=>{if($(id))$(id).textContent=message});
  }catch(e){}
 }
-async function loadSymptomCatalog(){
+async async function loadSymptomCatalog(){
  try{const r=await fetch('/api/symptoms/catalog');const items=await r.json();const options=items.map(x=>'<option value="'+esc(x.name)+'"></option>').join('');$('symptomCatalog').innerHTML=options;if($('symptomCatalogPersonal'))$('symptomCatalogPersonal').innerHTML=options;await loadNlpStatus()}
  catch(e){console.warn('Không tải được danh mục triệu chứng',e)}
 }
