@@ -197,6 +197,17 @@ def test_symptom_dictionary_covers_model_and_has_vietnamese_labels():
                for key in bot.TCS)
     assert all(str(bot.VI_BENH[key]).strip() and bot.VI_BENH[key].casefold() != key.casefold()
                for key in bot.BENH)
+    import re
+    allowed_symptom_terms = set("protein vitamin insulin cocaine heroin methamphetamine hiv aids hpv covid virus bacterial viral fungal fungus parasite polyp sarcoma lichen herpes herpangina cholesteatoma achalasia tic stress folate glucocorticoid hormone hormones dopamine serotonin cholesterol creatinine bilirubin hemoglobin hematocrit".split())
+    for english, vietnamese in bot.VI_TC.items():
+        source_words = set(re.findall(r"[a-z]{3,}", english.casefold()))
+        translated_words = set(re.findall(r"[a-z]{3,}", vietnamese.casefold()))
+        assert not ((source_words & translated_words) - allowed_symptom_terms), (english, vietnamese)
+    english_function_words = set("and or the of with due to after before from in on at for by as is are was were".split())
+    for english, vietnamese in bot.VI_BENH.items():
+        source_words = set(re.findall(r"[a-z]{2,}", english.casefold()))
+        translated_words = set(re.findall(r"[a-z]{2,}", vietnamese.casefold()))
+        assert not ((source_words & translated_words) & english_function_words), (english, vietnamese)
 
 
 def test_semantic_nlp_only_adds_symptom_candidates(monkeypatch):
@@ -294,3 +305,12 @@ def test_medication_intake_log_is_user_scoped(tmp_path, monkeypatch):
         other = auth(client, "othermedlog")
         denied = client.get(f"/api/medications/{medication_id}/logs", headers=other)
         assert denied.status_code == 404
+
+
+def test_symptom_nlp_status_endpoint_is_public_and_non_diagnostic():
+    with TestClient(app) as client:
+        response = client.get("/api/symptoms/nlp-status")
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["role"] == "Trích xuất/ngữ nghĩa triệu chứng; không quyết định bệnh"
+        assert "model" in payload and "enabled" in payload
