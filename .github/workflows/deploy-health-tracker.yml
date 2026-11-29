@@ -46,6 +46,12 @@ jobs:
               Path(f'/tmp/health-tracker-dashboard-{index}.js').write_text(script, encoding='utf-8')
           PY
           for file in /tmp/health-tracker-dashboard-*.js; do node --check "$file"; done
+      - name: Install headless browser test dependency
+        run: pip install playwright
+      - name: Install Chromium for browser smoke test
+        run: python -m playwright install --with-deps chromium
+      - name: Verify integrated website navigation in Chromium
+        run: python scripts/browser_smoke.py
       - name: Verify root ASGI entry point
         run: python -c "import sys; sys.path.insert(0, '..'); from main import app; print(app.title)"
       - name: Package complete repository ZIP
