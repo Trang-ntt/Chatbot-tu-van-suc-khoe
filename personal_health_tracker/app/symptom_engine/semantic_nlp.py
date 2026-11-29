@@ -49,11 +49,17 @@ def _load_model():
 
 
 def semantic_status():
+    fallback = None
+    if _attempted and _model is None:
+        if _load_error and "ModuleNotFoundError" in _load_error:
+            fallback = "Chưa cài thư viện NLP tùy chọn; ứng dụng đang dùng từ điển. Cài requirements-phobert.txt để bật PhoBERT-SimCSE."
+        else:
+            fallback = "Không tải được trọng số PhoBERT-SimCSE; ứng dụng đang dùng từ điển dự phòng. Kiểm tra kết nối và dung lượng bộ nhớ."
     return {
         "enabled": _enabled(),
         "loaded": _model is not None,
         "model": os.getenv("PHOBERT_MODEL", DEFAULT_MODEL),
-        "fallback_reason": _load_error if _attempted and _model is None else None,
+        "fallback_reason": fallback,
         "role": "Trích xuất/ngữ nghĩa triệu chứng; không quyết định bệnh"
     }
 
