@@ -2,7 +2,7 @@
 
 | # | Yêu cầu | Cách triển khai | Kiểm chứng / giới hạn |
 |---|---|---|---|
-| 1 | Bản dịch y khoa | Dùng từ điển 773 bệnh + 377 triệu chứng; sửa các bản dịch triệu chứng bị sót tiếng Anh, chuẩn hóa thuật ngữ ngắn gọn. | Test khóa từ điển khớp toàn bộ nhãn mô hình, không rỗng và không để nguyên nhãn tiếng Anh. Tên riêng y khoa và chữ viết tắt chuẩn như Parkinson, Turner, COPD, HIV được giữ khi cần thiết. |
+| 1 | Bản dịch y khoa | Dùng từ điển 773 bệnh + 377 triệu chứng; chuẩn hóa 224 nhãn triệu chứng và 23 nhãn bệnh có thuật ngữ/dịch chưa phù hợp; giữ tên riêng y khoa và chữ viết tắt chuẩn khi cần. | Test khóa từ điển khớp toàn bộ nhãn mô hình, không rỗng/không để nguyên nhãn tiếng Anh; CI chạy `scripts/audit_translations.py`. Tên riêng y khoa và chữ viết tắt chuẩn như Parkinson, Turner, COPD, HIV được giữ khi cần thiết. |
 | 2 | Nhận diện tiếng Việt tự nhiên | Bộ trích xuất lai: khớp từ điển/biến thể trước, tùy chọn PhoBERT-SimCSE để so khớp ngữ nghĩa câu với triệu chứng. | NLP chỉ trả mã triệu chứng; Naive Bayes mới xếp hạng bệnh. Cần cài `requirements-phobert.txt`; nếu thiếu mô hình thì dùng từ điển. Chưa tuyên bố chất lượng NLP lâm sàng nếu chưa có bộ câu tiếng Việt gán nhãn. |
 | 3 | So sánh thuật toán | Giữ Naive Bayes gốc; so sánh Bernoulli NB và Multinomial NB trên cùng phép chia train/test và cùng mẫu hold-out. | Kết quả chi tiết ở `ALGORITHM_BENCHMARK.md`; mô hình gốc tốt nhất trên lần chạy hiện tại nên được giữ. |
 | 4 | Tuổi, giới và yếu tố liên quan | Tuổi/giới được hiển thị như thông tin tham khảo; chỉ dùng điều kiện giới khi bảng nguồn có chỉ định (ví dụ bệnh tuyến tiền liệt). | Ma trận triệu chứng–bệnh không có AGE/SEX, vì vậy không tự thêm hệ số vào điểm. Không dùng tuổi để loại trừ bệnh. |
