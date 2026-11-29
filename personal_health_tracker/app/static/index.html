@@ -29,7 +29,7 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 <div class="row"><input id="guestChatText" placeholder="Ví dụ: tôi bị sốt, ho, đau họng"><button onclick="sendGuestChat()">Gửi</button></div>
 <div class="row"><input id="guestSymptomPick" list="symptomCatalog" placeholder="Tìm triệu chứng trong danh mục 377 mục"><button onclick="appendSymptom('guestSymptomPick','guestChatText')">Thêm triệu chứng</button></div>
 <datalist id="symptomCatalog"></datalist>
-<p class="muted">Có thể nhập tự nhiên hoặc chọn triệu chứng trong danh mục. NLP ngữ nghĩa chỉ hỗ trợ nhận diện triệu chứng, không tự quyết định bệnh.</p>
+<p class="muted">Có thể nhập tự nhiên hoặc chọn triệu chứng trong danh mục. NLP ngữ nghĩa chỉ hỗ trợ nhận diện triệu chứng, không tự quyết định bệnh.</p><p id="nlpStatusGuest" class="muted">Đang kiểm tra mô hình ngôn ngữ...</p>
 </section>
 <section id="workspace" style="display:none"><p id="status" class="notice"></p><div class="grid">
 <div class="card"><h3>Ghi chỉ số</h3><label>Loại chỉ số</label><select id="metric"><option value="blood_pressure">Huyết áp</option><option value="weight">Cân nặng</option><option value="glucose">Đường huyết</option><option value="heart_rate">Nhịp tim</option><option value="sleep">Giấc ngủ</option></select><div class="row"><div><label>Giá trị</label><input id="value" type="number" step=".1"></div><div><label>Giá trị phụ (tâm trương)</label><input id="secondary" type="number" step=".1"></div></div><label>Đơn vị</label><input id="unit" value="kg"><label>Thời điểm</label><input id="time" type="datetime-local"><label>Ghi chú</label><input id="note"><button onclick="saveMetric()">Lưu số đo</button></div>
@@ -47,7 +47,7 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 <div id="personalChatLog" class="chat-log" aria-live="polite"></div>
 <div class="row"><input id="personalChatText" placeholder="Hỏi về chỉ số hoặc mô tả triệu chứng"><button onclick="sendPersonalChat()">Gửi</button></div>
 <div class="row"><input id="personalSymptomPick" list="symptomCatalogPersonal" placeholder="Tìm triệu chứng trong danh mục"><button onclick="appendSymptom('personalSymptomPick','personalChatText')">Thêm triệu chứng</button></div><datalist id="symptomCatalogPersonal"></datalist>
-<p class="muted">Trợ lý cá nhân chỉ đọc hồ sơ và số đo của tài khoản đang đăng nhập.</p>
+<p class="muted">Trợ lý cá nhân chỉ đọc hồ sơ và số đo của tài khoản đang đăng nhập.</p><p id="nlpStatusPersonal" class="muted">Đang kiểm tra mô hình ngôn ngữ...</p>
 </div>
 <div class="card" id="appointments">
 <h3>Yêu cầu đặt lịch khám</h3>
@@ -152,10 +152,18 @@ function renderBotResponse(logId,d){
  if(d.health_context)appendChat(logId,'bot','Dữ liệu sức khỏe gần nhất của tài khoản: '+d.health_context);
  if((d.health_insights||[]).length){appendChat(logId,'bot','Phân tích xu hướng từ số đo đã lưu:');d.health_insights.forEach(x=>appendChat(logId,'bot',x.label+': '+x.latest_value+' '+x.unit+'; xu hướng '+x.trend+'; '+x.explanation+(x.outside_personal_threshold?' Cảnh báo: ngoài ngưỡng cá nhân đã cấu hình.':'')))}
  if(d.luu_y)appendChat(logId,'bot',d.luu_y);
+ loadNlpStatus();
  (d.goi_y_chuc_nang||[]).forEach(x=>{const a=document.createElement('a');a.className='action-link';a.textContent=x.label;a.href=x.href;a.onclick=e=>{e.preventDefault();goPage(x.href.slice(1))};$(logId).appendChild(a)});
 }
+async function loadNlpStatus(){
+ try{
+  const s=await fetch('/api/symptoms/nlp-status').then(r=>r.json());
+  const message=s.loaded?'PhoBERT-SimCSE đang hoạt động để hỗ trợ nhận diện triệu chứng.':(s.enabled?(s.fallback_reason?'Đang dùng từ điển dự phòng vì PhoBERT chưa tải được: '+s.fallback_reason:'PhoBERT được bật theo cấu hình; mô hình sẽ tải khi xử lý câu đầu tiên.'): 'Đang dùng nhận diện theo từ điển tiếng Việt.');
+  ['nlpStatusGuest','nlpStatusPersonal'].forEach(id=>{if($(id))$(id).textContent=message});
+ }catch(e){}
+}
 async function loadSymptomCatalog(){
- try{const r=await fetch('/api/symptoms/catalog');const items=await r.json();const options=items.map(x=>'<option value="'+esc(x.name)+'"></option>').join('');$('symptomCatalog').innerHTML=options;if($('symptomCatalogPersonal'))$('symptomCatalogPersonal').innerHTML=options}
+ try{const r=await fetch('/api/symptoms/catalog');const items=await r.json();const options=items.map(x=>'<option value="'+esc(x.name)+'"></option>').join('');$('symptomCatalog').innerHTML=options;if($('symptomCatalogPersonal'))$('symptomCatalogPersonal').innerHTML=options;await loadNlpStatus()}
  catch(e){console.warn('Không tải được danh mục triệu chứng',e)}
 }
 function appendSymptom(pickerId,targetId){
