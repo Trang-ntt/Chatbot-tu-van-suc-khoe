@@ -46,7 +46,7 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 <button onclick="startPersonalChat()">Kết nối hồ sơ và bắt đầu</button>
 <div id="personalChatLog" class="chat-log" aria-live="polite"></div>
 <div class="row"><input id="personalChatText" placeholder="Hỏi về chỉ số hoặc mô tả triệu chứng"><button onclick="sendPersonalChat()">Gửi</button></div>
-<div class="row"><input id="personalSymptomPick" list="symptomCatalog" placeholder="Tìm triệu chứng trong danh mục"><button onclick="appendSymptom('personalSymptomPick','personalChatText')">Thêm triệu chứng</button></div>
+<div class="row"><input id="personalSymptomPick" list="symptomCatalogPersonal" placeholder="Tìm triệu chứng trong danh mục"><button onclick="appendSymptom('personalSymptomPick','personalChatText')">Thêm triệu chứng</button></div><datalist id="symptomCatalogPersonal"></datalist>
 <p class="muted">Trợ lý cá nhân chỉ đọc hồ sơ và số đo của tài khoản đang đăng nhập.</p>
 </div>
 <div class="card" id="appointments">
@@ -154,7 +154,7 @@ function renderBotResponse(logId,d){
  (d.goi_y_chuc_nang||[]).forEach(x=>{const a=document.createElement('a');a.className='action-link';a.textContent=x.label;a.href=x.href;a.onclick=e=>{e.preventDefault();goPage(x.href.slice(1))};$(logId).appendChild(a)});
 }
 async function loadSymptomCatalog(){
- try{const r=await fetch('/api/symptoms/catalog');const items=await r.json();$('symptomCatalog').innerHTML=items.map(x=>'<option value="'+esc(x.name)+'"></option>').join('')}
+ try{const r=await fetch('/api/symptoms/catalog');const items=await r.json();const options=items.map(x=>'<option value="'+esc(x.name)+'"></option>').join('');$('symptomCatalog').innerHTML=options;if($('symptomCatalogPersonal'))$('symptomCatalogPersonal').innerHTML=options}
  catch(e){console.warn('Không tải được danh mục triệu chứng',e)}
 }
 function appendSymptom(pickerId,targetId){
