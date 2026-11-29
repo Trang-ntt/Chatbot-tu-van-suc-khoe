@@ -1,5 +1,5 @@
 import bcrypt
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from fastapi.testclient import TestClient
 from app import db
 from app.main import app
@@ -234,3 +234,61 @@ def test_guest_symptom_catalog_exposes_model_vocabulary():
         assert response.status_code == 200
         assert len(response.json()) == 377
         assert all(item["name"] for item in response.json())
+
+
+def test_emergency_screening_does_not_misread_nasal_congestion():
+    from app.symptom_engine import bot
+    assert bot.phan_loai_canh_bao("Tôi bị sốt, ho và ngạt mũi") is None
+    assert bot.phan_loai_canh_bao("Tôi không có cảm giác khó thở") is None
+    assert bot.phan_loai_canh_bao("Tôi khó thở nhẹ") == "can_danh_gia_som"
+    assert bot.phan_loai_canh_bao("Tôi bị méo miệng đột ngột") == "khan_cap"
+
+
+def test_appointment_provider_and_browser_reminder_fields(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "appointment-reminder.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "apptuser")
+    with TestClient(app) as client:
+        headers = auth(client, "apptuser")
+        now = datetime.now(timezone.utc)
+        preferred = (now + timedelta(minutes=30)).isoformat()
+        created = client.post("/api/appointments", headers=headers, json={
+            "specialty": "Tim mạch", "preferred_at": preferred,
+            "reason": "Tái khám huyết áp", "doctor_name": "Bác sĩ thử nghiệm",
+            "location": "Cơ sở mô phỏng", "remind_before_minutes": 60
+        })
+        assert created.status_code == 200, created.text
+        listed = client.get("/api/appointments", headers=headers)
+        assert listed.status_code == 200
+        assert listed.json()[0]["doctor_name"] == "Bác sĩ thử nghiệm"
+        assert listed.json()[0]["location"] == "Cơ sở mô phỏng"
+        due = client.get("/api/appointments/due?local_time=" + now.isoformat(), headers=headers)
+        assert due.status_code == 200, due.text
+        assert len(due.json()) == 1
+        other = auth(client, "user_demo")
+        assert client.get("/api/appointments/due?local_time=" + now.isoformat(), headers=other).json() == []
+
+
+def test_medication_intake_log_is_user_scoped(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "medication-log.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "medloguser")
+    with TestClient(app) as client:
+        headers = auth(client, "medloguser")
+        created = client.post("/api/medications", headers=headers, json={
+            "name": "Thuốc theo đơn", "instructions": "Theo hướng dẫn bác sĩ",
+            "schedule_times": ["08:00"], "start_date": date.today().isoformat(),
+            "repeat_rule": "daily"
+        })
+        assert created.status_code == 200, created.text
+        medication_id = created.json()["id"]
+        taken = client.post(f"/api/medications/{medication_id}/taken", headers=headers)
+        assert taken.status_code == 200, taken.text
+        logs = client.get(f"/api/medications/{medication_id}/logs", headers=headers)
+        assert logs.status_code == 200
+        assert len(logs.json()) == 1
+        other = auth(client, "viewer_demo")
+        denied = client.get(f"/api/medications/{medication_id}/logs", headers=other)
+        assert denied.status_code == 404
