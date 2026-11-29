@@ -1,6 +1,7 @@
 import csv, re, os, math, unicodedata
 from pathlib import Path
 import numpy as np
+from . import semantic_nlp
 try:
     from .du_lieu import nap_csv
 except ImportError:
@@ -104,9 +105,12 @@ def trich(text):
         pat=r'(?<![a-z0-9])'+re.escape(phrase)+r'(?![a-z0-9])'
         for m in list(re.finditer(pat,t)):
             before=t[max(0,m.start()-28):m.start()]
-            neg=bool(re.search(r'(?:\bkhong\b|\bko\b|\bchua\b)(?:\s+\w+){0,2}\s*$',before))
+            neg=bool(re.search(r'(?:\\bkhong\\b|\\bko\\b|\\bchua\\b)(?:\\s+\\w+){0,2}\\s*$',before))
             (khong if neg else co).add(i)
         t=re.sub(pat,lambda m:' '*len(m.group()),t)
+    # Semantic NLP only extracts symptom candidates; Naive Bayes still ranks diseases.
+    sem_co,sem_khong=semantic_nlp.extract_semantic(text,CUM)
+    co.update(sem_co); khong.update(sem_khong)
     co-=khong
     return co,khong
 
@@ -138,18 +142,28 @@ def tra_loi_co_khong(text):
     return None
 
 def phan_loai_canh_bao(text):
-    # Phân biệt triệu chứng cần được đánh giá sớm với dấu hiệu cấp cứu rõ rệt.
+    # Ưu tiên dấu hiệu cấp cứu trước mọi câu hỏi phân biệt bệnh.
     t=norm(text)
-    # Loại các cụm bị phủ định để không cảnh báo nhầm khi người dùng nói 'không khó thở'.
-    t=re.sub(r'\b(?:khong|ko|chua)\s+(?:bi\s+|co\s+)?(?:kho tho|hut hoi|dau nguc|ho ra mau|non ra mau)\b', ' ', t)
+    negated = ('kho tho','hut hoi','dau nguc','ho ra mau','non ra mau',
+               'te yeu nua nguoi','sung moi','sung luoi','sung hong')
+    for phrase in negated:
+        t=re.sub(
+            r'\\b(?:khong|ko|chua)(?:\\s+(?:bi|co|gap|thay|cam giac))?\\s+'
+            + re.escape(phrase) + r'(?:\\s+(?:nang|du doi|rat nhieu))?\\b',
+            ' ', t
+        )
     khan_cap = (
-        'kho tho nang', 'rat kho tho', 'khong the tho',
-        'khong noi duoc thanh cau', 'tim tai', 'bat tinh', 'ngat',
-        'co giat', 'liet nua nguoi', 'meo mieng dot ngot',
-        'noi kho dot ngot', 'dau dau du doi dot ngot',
-        'dau nguc du doi', 'ho ra mau nhieu'
+        'kho tho nang','rat kho tho','kho tho du doi','khong the tho',
+        'khong tho duoc','khong lay duoc hoi','khong noi duoc thanh cau',
+        'tim tai','bat tinh','mat y thuc','ngat xiu','ngat','co giat',
+        'liet nua nguoi','yeu liet dot ngot mot ben','te yeu nua nguoi dot ngot',
+        'meo mieng dot ngot','noi kho dot ngot','mat thi luc dot ngot',
+        'dau dau du doi dot ngot','dau nguc du doi','dau nguc nhu bi de ep',
+        'ho ra mau nhieu','non ra mau nhieu','chay mau khong cam',
+        'sung luoi va kho tho','sung hong va kho tho','di ung nang kho tho','phan ve'
     )
-    can_danh_gia_som = ('kho tho', 'hut hoi', 'dau nguc', 'ho ra mau', 'non ra mau')
+    can_danh_gia_som = ('kho tho','hut hoi','dau nguc','ho ra mau','non ra mau',
+                        'sung moi','sung luoi','sung hong')
     if any(x in t for x in khan_cap): return 'khan_cap'
     if any(x in t for x in can_danh_gia_som): return 'can_danh_gia_som'
     return None
@@ -159,3 +173,24 @@ def canh_bao(co,text):
     return phan_loai_canh_bao(text) == 'khan_cap'
 
 def ten_tc(i):return VI_TC.get(TCS[i],TCS[i])
+
+
+def giai_thich_benh(benh_index, trieu_chung_co, trieu_chung_khong):
+    """Explain ranking evidence with conditional symptom frequencies in the training data."""
+    present = sorted(set(trieu_chung_co), key=lambda i: P[benh_index, i], reverse=True)
+    absent = sorted(set(trieu_chung_khong), key=lambda i: P[benh_index, i], reverse=True)
+    supporting = [
+        {"ten": ten_tc(i), "tan_suat_trong_du_lieu": round(float(P[benh_index, i]) * 100, 1)}
+        for i in present[:5]
+    ]
+    conflicting = [
+        {"ten": ten_tc(i), "tan_suat_trong_du_lieu": round(float(P[benh_index, i]) * 100, 1)}
+        for i in absent[:3]
+    ]
+    if supporting:
+        reason = "Các triệu chứng đã xác nhận có xuất hiện trong dữ liệu huấn luyện của nhóm bệnh này: " + ", ".join(x["ten"] for x in supporting) + "."
+    else:
+        reason = "Chưa có triệu chứng xác nhận để giải thích kết quả."
+    if conflicting:
+        reason += " Các triệu chứng bạn phủ nhận cũng được mô hình đối chiếu: " + ", ".join(x["ten"] for x in conflicting) + "."
+    return {"trieu_chung_phu_hop": supporting, "trieu_chung_vang_mat": conflicting, "giai_thich": reason}
