@@ -163,24 +163,33 @@ def phan_loai_canh_bao(text):
                'te yeu nua nguoi','sung moi','sung luoi','sung hong')
     for phrase in negated:
         t=re.sub(
-            r'\\b(?:khong|ko|chua)(?:\\s+(?:bi|co|gap|thay|cam giac))?\\s+'
+            r'\\b(?:khong|ko|chua)(?:\\s+(?:bi|co|gap|thay|he))?(?:\\s+(?:cam giac|cam thay))?\\s+'
             + re.escape(phrase) + r'(?:\\s+(?:nang|du doi|rat nhieu))?\\b',
             ' ', t
         )
+    def has(phrase):
+        return bool(re.search(r'(?<![a-z0-9])' + re.escape(phrase) + r'(?![a-z0-9])', t))
     khan_cap = (
         'kho tho nang','rat kho tho','kho tho du doi','khong the tho',
         'khong tho duoc','khong lay duoc hoi','khong noi duoc thanh cau',
-        'tim tai','bat tinh','mat y thuc','ngat xiu','ngat','co giat',
+        'tim tai','bat tinh','mat y thuc','ngat xiu','co giat',
         'liet nua nguoi','yeu liet dot ngot mot ben','te yeu nua nguoi dot ngot',
         'meo mieng dot ngot','noi kho dot ngot','mat thi luc dot ngot',
         'dau dau du doi dot ngot','dau nguc du doi','dau nguc nhu bi de ep',
         'ho ra mau nhieu','non ra mau nhieu','chay mau khong cam',
-        'sung luoi va kho tho','sung hong va kho tho','di ung nang kho tho','phan ve'
+        'phan ve','muon tu tu','y dinh tu sat','tu lam hai ban than'
     )
+    if any(has(x) for x in khan_cap):
+        return 'khan_cap'
+    if (has('sung luoi') or has('sung hong') or has('sung moi')) and (has('kho tho') or has('kho nuot')):
+        return 'khan_cap'
+    # Ngất xỉu là dấu hiệu cấp cứu; không dùng chuỗi con "ngat" vì dễ nhầm "ngạt mũi".
+    if re.search(r'(?<![a-z0-9])ngat(?![a-z0-9])', t) and not has('ngat mui'):
+        return 'khan_cap'
     can_danh_gia_som = ('kho tho','hut hoi','dau nguc','ho ra mau','non ra mau',
                         'sung moi','sung luoi','sung hong')
-    if any(x in t for x in khan_cap): return 'khan_cap'
-    if any(x in t for x in can_danh_gia_som): return 'can_danh_gia_som'
+    if any(has(x) for x in can_danh_gia_som):
+        return 'can_danh_gia_som'
     return None
 
 def canh_bao(co,text):
