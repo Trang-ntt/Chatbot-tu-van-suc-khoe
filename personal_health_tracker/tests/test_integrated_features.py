@@ -327,3 +327,22 @@ def test_one_page_navigation_exposes_all_user_functions():
     assert "loadSymptomCatalog()" in html
     assert "health_insights" in html
     assert "trieu_chung_phu_hop" in html
+
+
+def test_followup_question_selects_unasked_discriminative_symptom(monkeypatch):
+    import numpy as np
+    from app.symptom_engine import bot
+    synthetic = np.array([
+        [0.90, 0.10, 0.50, 0.40],
+        [0.10, 0.90, 0.50, 0.40],
+        [0.50, 0.50, 0.50, 0.40],
+    ])
+    monkeypatch.setattr(bot, "P", synthetic)
+    ranking = [(0.5, 0), (0.3, 1), (0.2, 2)]
+    first = bot.cau_hoi_tiep(ranking, set())
+    assert first in {0, 1}
+    second = bot.cau_hoi_tiep(ranking, {first})
+    assert second in {0, 1}
+    assert second != first
+    explanation = bot.giai_thich_cau_hoi(ranking, first)
+    assert "được chọn" in explanation and "phân biệt" in explanation
