@@ -101,8 +101,10 @@ def main() -> None:
                     assert page.locator("#" + target).is_visible(), f"Navigation target hidden: {target}"
                     print(f"STEP: navigation ok - {label} -> {target}", flush=True)
 
-                # The personal assistant is present only in the authenticated workspace.
+                # Return to the personal assistant and verify its authenticated card is visible.
+                page.get_by_role("button", name="Chatbot cá nhân", exact=True).click()
                 assert page.locator("#personalAssistant").is_visible()
+                print("STEP: authenticated personal assistant navigation ok", flush=True)
                 assert not page_errors, "Browser JavaScript errors: " + " | ".join(page_errors)
                 browser.close()
                 print("Browser smoke test passed: guest analysis, login, and 13 user navigation targets.")
