@@ -315,3 +315,15 @@ def test_symptom_nlp_status_endpoint_is_public_and_non_diagnostic():
         payload = response.json()
         assert payload["role"] == "Trích xuất/ngữ nghĩa triệu chứng; không quyết định bệnh"
         assert "model" in payload and "enabled" in payload
+
+
+def test_one_page_navigation_exposes_all_user_functions():
+    from pathlib import Path
+    html = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    for section in ("profile", "metrics", "trends", "personalAssistant", "guestSymptoms",
+                    "appointments", "medications", "thresholds", "reminders", "alerts", "history", "shares"):
+        assert section in html
+    assert "scrollIntoView({behavior:'smooth'" in html
+    assert "loadSymptomCatalog()" in html
+    assert "health_insights" in html
+    assert "trieu_chung_phu_hop" in html
