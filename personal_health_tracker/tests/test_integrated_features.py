@@ -346,3 +346,27 @@ def test_followup_question_selects_unasked_discriminative_symptom(monkeypatch):
     assert second != first
     explanation = bot.giai_thich_cau_hoi(ranking, first)
     assert "được chọn" in explanation and "phân biệt" in explanation
+
+
+def test_semantic_similarity_extractor_handles_multiple_and_negated_symptoms(monkeypatch):
+    import numpy as np
+    from app.symptom_engine import semantic_nlp
+    class FakeSentenceEncoder:
+        def encode(self, sentences, **kwargs):
+            vectors = []
+            for sentence in sentences:
+                value = str(sentence)
+                vectors.append([1.0, 0.0] if "ho" in value else [0.0, 1.0])
+            return np.asarray(vectors, dtype=float)
+    monkeypatch.setenv("PHOBERT_SEMANTIC", "1")
+    monkeypatch.setenv("PHOBERT_SIMILARITY_THRESHOLD", "0.78")
+    monkeypatch.setenv("PHOBERT_SIMILARITY_MARGIN", "0.04")
+    monkeypatch.setattr(semantic_nlp, "_load_model", lambda: FakeSentenceEncoder())
+    monkeypatch.setattr(semantic_nlp, "_tokenize", lambda value: value)
+    monkeypatch.setattr(semantic_nlp, "_phrase_cache_key", None)
+    present, absent = semantic_nlp.extract_semantic("Tôi bị ho và sốt", [("ho", 0), ("sot", 1)])
+    assert present == {0, 1}
+    assert absent == set()
+    present, absent = semantic_nlp.extract_semantic("Tôi không bị ho", [("ho", 0), ("sot", 1)])
+    assert present == set()
+    assert absent == {0}
