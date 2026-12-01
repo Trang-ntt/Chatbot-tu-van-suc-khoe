@@ -151,6 +151,37 @@ def main() -> None:
                     timeout=10000,
                 )
                 print("STEP: authenticated personal assistant chat and history flow ok", flush=True)
+
+                # Viewer must see only explicitly shared data, never user-only pages.
+                page.locator("#logoutButton").click()
+                page.wait_for_load_state("networkidle")
+                page.locator("#mainNav").get_by_role("button", name="Đăng nhập").click()
+                page.locator("#username").fill("viewer_demo")
+                page.locator("#password").fill("ViewerDemo!2026")
+                page.locator("#login").get_by_role("button", name="Đăng nhập").click()
+                page.wait_for_selector("#viewerWorkspace", state="visible", timeout=10000)
+                assert not page.locator("#workspace").is_visible()
+                assert page.locator("#mainNav").get_by_role("button", name="Dữ liệu được chia sẻ").is_visible()
+                assert page.locator("#viewerWorkspace").inner_text().includes("Chưa có ai chia sẻ dữ liệu với bạn.")
+                page.wait_for_timeout(350)
+                page.screenshot(path=str(screenshots / "07-khong-gian-viewer.png"), full_page=True)
+                print("STEP: viewer role is isolated to shared-data workspace", flush=True)
+
+                # Admin manages accounts only; no health profile or metric screens.
+                page.locator("#logoutButton").click()
+                page.wait_for_load_state("networkidle")
+                page.locator("#mainNav").get_by_role("button", name="Đăng nhập").click()
+                page.locator("#username").fill("admin_demo")
+                page.locator("#password").fill("AdminDemo!2026")
+                page.locator("#login").get_by_role("button", name="Đăng nhập").click()
+                page.wait_for_selector("#adminWorkspace", state="visible", timeout=10000)
+                assert not page.locator("#workspace").is_visible()
+                assert page.locator("#mainNav").get_by_role("button", name="Quản trị tài khoản").is_visible()
+                assert page.locator("#mainNav").get_by_role("button", name="Hồ sơ cá nhân").count() == 0
+                page.wait_for_timeout(350)
+                page.screenshot(path=str(screenshots / "08-khong-gian-admin.png"), full_page=True)
+                print("STEP: admin role is limited to account and role management", flush=True)
+
                 assert not page_errors, "Browser JavaScript errors: " + " | ".join(page_errors)
                 mobile = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1)
                 mobile.goto(BASE_URL, wait_until="networkidle")
@@ -160,7 +191,7 @@ def main() -> None:
                 assert dimensions["scrollWidth"] <= dimensions["clientWidth"], f"Mobile layout overflows horizontally: {dimensions}"
                 print("STEP: mobile viewport 390px has no horizontal page overflow", flush=True)
                 browser.close()
-                print("Browser smoke test passed: guest analysis, login, 13 user navigation targets, and mobile viewport.")
+                print("Browser smoke test passed: guest analysis, user/viewer/admin roles, 13 user navigation targets, and mobile viewport.")
                 print("SCREENSHOTS: " + str(screenshots), flush=True)
         finally:
             process.terminate()
