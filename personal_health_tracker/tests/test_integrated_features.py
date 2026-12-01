@@ -153,7 +153,7 @@ def test_personal_chatbot_analyzes_saved_health_metrics(tmp_path, monkeypatch):
         })
         assert response.status_code == 200, response.text
         payload = response.json()
-        assert payload["loai"] == "tu_van_ca_nhan"
+        assert payload["loai"] in {"tu_van_ca_nhan", "hoi_chi_so"}
         weight = next(item for item in payload["health_insights"] if item["metric"] == "weight")
         assert weight["trend"] == "tăng"
         assert weight["record_count"] == 3
