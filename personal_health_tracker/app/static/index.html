@@ -5,6 +5,34 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 #mainNav button{white-space:nowrap;width:auto;margin:0;background:#e7f1ed;color:#176b58;padding:9px 12px}
 #mainNav button.active{background:#176b58;color:#fff}
 .chat-log{min-height:90px;max-height:300px;overflow:auto;background:#f5f8f7;border-radius:8px;padding:10px;white-space:pre-wrap}
+.chat-page{padding:0!important;overflow:hidden}
+.chat-shell{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:calc(100vh - 190px);background:#fff}
+.chat-sidebar{background:#f6f8f7;border-right:1px solid #e1e9e5;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chat-sidebar button{margin:0}
+.chat-sidebar .new-chat{background:#176b58;color:#fff;text-align:left}
+.chat-history{display:flex;flex-direction:column;gap:5px;overflow:auto;max-height:45vh}
+.chat-history button{background:transparent;color:#33463f;text-align:left;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-history button:hover,.chat-history button.active{background:#e4eee9}
+.chat-sidebar-note{margin-top:auto;font-size:12px;line-height:1.5;color:#65736e}
+.chat-main{min-width:0;display:flex;flex-direction:column;min-height:calc(100vh - 190px)}
+.chat-topbar{padding:16px 22px;border-bottom:1px solid #e7ece9;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chat-topbar h2,.chat-topbar h3{margin:0;font-size:18px}
+.chat-context{padding:12px 22px;background:#fbfcfb;border-bottom:1px solid #edf1ef}
+.chat-log{flex:1;min-height:360px;max-height:none;overflow-y:auto;background:#fff;border-radius:0;padding:24px clamp(16px,5vw,64px);white-space:normal}
+.chat-line{max-width:min(760px,92%);padding:13px 16px;margin:12px auto;border-radius:16px;line-height:1.6;white-space:pre-wrap}
+.chat-line.user{margin-right:0;margin-left:auto;background:#e6f1eb}
+.chat-line.bot{margin-left:0;margin-right:auto;background:#f5f7f6}
+.chat-composer{padding:12px clamp(12px,4vw,48px) 18px;border-top:1px solid #e7ece9;background:#fff}
+.chat-composer-inner{max-width:820px;margin:auto;display:flex;align-items:flex-end;gap:8px;padding:8px 10px;border:1px solid #cbd8d1;border-radius:18px;background:#fff;box-shadow:0 2px 8px #0000000a}
+.chat-composer textarea{border:0;resize:vertical;min-height:44px;max-height:150px;box-shadow:none;outline:none;padding:10px;background:transparent}
+.chat-composer button{width:46px;height:42px;flex:0 0 46px;margin:0;border-radius:13px}
+.chat-start-fields{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chat-start-fields input,.chat-start-fields select{width:auto;min-width:110px}
+.chat-meta{font-size:12px;color:#65736e;line-height:1.5}
+.chat-answer-list{max-width:min(760px,92%);margin:10px auto;padding:14px 16px;border:1px solid #e1e9e5;border-radius:14px;background:#fff;line-height:1.6}
+.chat-answer-list h4{margin:0 0 8px;color:#176b58}
+.chat-answer-list ul{margin:6px 0;padding-left:22px}
+@media(max-width:760px){.chat-shell{grid-template-columns:1fr}.chat-sidebar{border-right:0;border-bottom:1px solid #e1e9e5;padding:10px}.chat-history{max-height:110px}.chat-sidebar-note{display:none}.chat-log{min-height:50vh;padding:16px 12px}.chat-main{min-height:calc(100vh - 150px)}}
 .chat-line{padding:7px 9px;margin:6px 0;border-radius:8px;background:white}
 .chat-line.user{background:#e5f3ed}
 .action-link{display:inline-block;margin:5px;padding:7px 10px;background:#e7f1ed;color:#176b58;border-radius:7px;cursor:pointer}
@@ -19,17 +47,25 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 </nav><main>
 <section class="card" id="login"><h2>Đăng nhập</h2><div class="row"><input id="username" placeholder="Tên đăng nhập"><input id="password" type="password" placeholder="Mật khẩu"></div><button onclick="signIn()">Đăng nhập</button><button onclick="register()">Tạo tài khoản người dùng</button><p class="muted">Tài khoản demo: user_demo / UserDemo!2026 · viewer_demo / ViewerDemo!2026 · admin_demo / AdminDemo!2026</p><p class="muted">Tài khoản demo được tạo bằng lệnh python -m app.seed_demo.</p></section>
 
-<section class="card" id="guestSymptoms">
-<h2>Phân tích triệu chứng độc lập</h2>
-<p class="muted">Có thể sử dụng khi chưa đăng nhập. Phiên này không đọc hồ sơ hoặc chỉ số cá nhân.</p>
-<div class="row"><div><label>Tuổi</label><input id="guestAge" type="number" min="1" max="119" placeholder="Nhập tuổi"></div>
-<div><label>Giới tính</label><select id="guestSex"><option value="">Chọn giới tính</option><option value="nam">Nam</option><option value="nu">Nữ</option></select></div></div>
-<button onclick="startGuestChat()">Bắt đầu phân tích</button>
-<div id="guestChatLog" class="chat-log" aria-live="polite"></div>
-<div class="row"><input id="guestChatText" placeholder="Ví dụ: tôi bị sốt, ho, đau họng"><button onclick="sendGuestChat()">Gửi</button></div>
-<div class="row"><input id="guestSymptomPick" list="symptomCatalog" placeholder="Tìm triệu chứng trong danh mục 377 mục"><button onclick="appendSymptom('guestSymptomPick','guestChatText')">Thêm triệu chứng</button></div>
-<datalist id="symptomCatalog"></datalist>
-<p class="muted">Có thể nhập tự nhiên hoặc chọn triệu chứng trong danh mục. NLP ngữ nghĩa chỉ hỗ trợ nhận diện triệu chứng, không tự quyết định bệnh.</p><p id="nlpStatusGuest" class="muted">Đang kiểm tra mô hình ngôn ngữ...</p>
+<section class="card chat-page" id="guestSymptoms">
+<div class="chat-shell">
+ <aside class="chat-sidebar">
+  <b>Trợ lý sức khỏe</b>
+  <button class="new-chat" onclick="startGuestChat()">＋ Cuộc trò chuyện mới</button>
+  <div class="chat-history" id="guestChatHistory"></div>
+  <div class="chat-sidebar-note">Phiên khách không đọc hồ sơ hay số đo cá nhân. Thông tin chỉ phục vụ tham khảo, không thay thế bác sĩ.</div>
+ </aside>
+ <div class="chat-main">
+  <div class="chat-topbar"><div><h2>Trợ lý sức khỏe</h2><span class="chat-meta">Phân tích triệu chứng và tư vấn an toàn</span></div><span class="chat-meta">Khách</span></div>
+  <div class="chat-context">
+   <div class="chat-start-fields"><label for="guestAge">Tuổi</label><input id="guestAge" type="number" min="1" max="119" placeholder="Ví dụ 22"><label for="guestSex">Giới tính (không bắt buộc)</label><select id="guestSex"><option value="">Chưa khai báo</option><option value="nam">Nam</option><option value="nu">Nữ</option></select><button style="width:auto;margin:0" onclick="startGuestChat()">Bắt đầu</button></div>
+   <p class="chat-meta">Bạn có thể nhắn tự nhiên, bổ sung hoặc phủ nhận triệu chứng trong cùng cuộc trò chuyện. Không cần chọn bệnh từ danh sách.</p>
+  </div>
+  <div id="guestChatLog" class="chat-log" aria-live="polite"><div class="chat-answer-list"><h4>Xin chào! Mình có thể giúp gì cho sức khỏe của bạn?</h4>Hãy kể điều bạn đang gặp phải, ví dụ: “Mấy hôm nay tôi sốt, ho, đau họng và hơi mệt”. Mình sẽ hỏi thêm khi cần.</div></div>
+  <div class="chat-composer"><div class="chat-composer-inner"><textarea id="guestChatText" rows="1" placeholder="Nhắn tin cho Trợ lý sức khỏe..." aria-label="Tin nhắn"></textarea><button onclick="sendGuestChat()" aria-label="Gửi tin nhắn">➤</button></div><div class="chat-meta">Không nhập thông tin định danh hoặc dữ liệu nhạy cảm. <span id="nlpStatusGuest"></span></div></div>
+  <datalist id="symptomCatalog"></datalist>
+ </div>
+</div>
 </section>
 <section id="workspace" style="display:none"><p id="status" class="notice"></p><div class="grid">
 <div class="card"><h3>Ghi chỉ số</h3><label>Loại chỉ số</label><select id="metric"><option value="blood_pressure">Huyết áp</option><option value="weight">Cân nặng</option><option value="glucose">Đường huyết</option><option value="heart_rate">Nhịp tim</option><option value="sleep">Giấc ngủ</option></select><div class="row"><div><label>Giá trị</label><input id="value" type="number" step=".1"></div><div><label>Giá trị phụ (tâm trương)</label><input id="secondary" type="number" step=".1"></div></div><label>Đơn vị</label><input id="unit" value="kg"><label>Thời điểm</label><input id="time" type="datetime-local"><label>Ghi chú</label><input id="note"><button onclick="saveMetric()">Lưu số đo</button></div>
@@ -40,14 +76,21 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 <div class="grid"><div class="card"><h3>Cảnh báo</h3><div id="alerts"></div></div><div class="card"><h3>Chia sẻ có đồng ý</h3><input id="viewer" placeholder="Tài khoản viewer"><select id="shareScope"><option value="metrics">Chỉ số sức khỏe</option><option value="profile_and_metrics">Hồ sơ và chỉ số sức khỏe</option></select><label><input id="consent" type="checkbox" style="width:auto"> Tôi đồng ý chia sẻ chỉ số cho tài khoản này</label><button onclick="share()">Chia sẻ</button><div id="shares"></div></div></div>
 <div class="card"><h3>Lịch sử số đo</h3><button onclick="loadMetrics()">Tải lại</button><div style="overflow:auto"><table><thead><tr><th>Thời điểm</th><th>Loại</th><th>Giá trị</th><th>Đơn vị</th></tr></thead><tbody id="history"></tbody></table></div><button onclick="downloadReport('xlsx')">Xuất Excel</button><button onclick="downloadReport('pdf')">Xuất PDF</button><label>Nhập dữ liệu CSV</label><input id="csvfile" type="file" accept=".csv"><button onclick="uploadCsv()">Nhập CSV</button></div>
 
-<div class="card" id="personalAssistant">
-<h3>Chatbot tư vấn sức khỏe cá nhân</h3>
-<p class="muted">Chỉ người dùng đã đăng nhập mới dùng được. Chatbot đọc các số đo gần nhất của chính tài khoản này.</p>
-<button onclick="startPersonalChat()">Kết nối hồ sơ và bắt đầu</button>
-<div id="personalChatLog" class="chat-log" aria-live="polite"></div>
-<div class="row"><input id="personalChatText" placeholder="Hỏi về chỉ số hoặc mô tả triệu chứng"><button onclick="sendPersonalChat()">Gửi</button></div>
-<div class="row"><input id="personalSymptomPick" list="symptomCatalogPersonal" placeholder="Tìm triệu chứng trong danh mục"><button onclick="appendSymptom('personalSymptomPick','personalChatText')">Thêm triệu chứng</button></div><datalist id="symptomCatalogPersonal"></datalist>
-<p class="muted">Trợ lý cá nhân chỉ đọc hồ sơ và số đo của tài khoản đang đăng nhập.</p><p id="nlpStatusPersonal" class="muted">Đang kiểm tra mô hình ngôn ngữ...</p>
+<div class="card chat-page" id="personalAssistant">
+<div class="chat-shell">
+ <aside class="chat-sidebar">
+  <b>Trợ lý sức khỏe cá nhân</b>
+  <button class="new-chat" onclick="startPersonalChat()">＋ Cuộc trò chuyện mới</button>
+  <div class="chat-history" id="personalChatHistory"></div>
+  <div class="chat-sidebar-note">Chỉ tài khoản của bạn được truy cập các cuộc trò chuyện và chỉ số cá nhân. Không chia sẻ cho người khác nếu chưa đồng ý.</div>
+ </aside>
+ <div class="chat-main">
+  <div class="chat-topbar"><div><h3>Trợ lý sức khỏe cá nhân</h3><span class="chat-meta">Đã kết nối với hồ sơ và các chỉ số của bạn</span></div><span class="chat-meta">Riêng tư</span></div>
+  <div id="personalChatLog" class="chat-log" aria-live="polite"><div class="chat-answer-list"><h4>Chào bạn! Mình đã sẵn sàng hỗ trợ.</h4>Bạn có thể mô tả triệu chứng, hỏi về xu hướng sức khỏe hoặc nhờ mình giải thích các số đo đã lưu.</div></div>
+  <div class="chat-composer"><div class="chat-composer-inner"><textarea id="personalChatText" rows="1" placeholder="Nhắn tin về triệu chứng hoặc chỉ số sức khỏe..." aria-label="Tin nhắn"></textarea><button onclick="sendPersonalChat()" aria-label="Gửi tin nhắn">➤</button></div><div class="chat-meta">Số đo được dùng để theo dõi xu hướng và ngưỡng cá nhân; không tự xác nhận chẩn đoán. <span id="nlpStatusPersonal"></span></div></div>
+  <datalist id="symptomCatalogPersonal"></datalist>
+ </div>
+</div>
 </div>
 <div class="card" id="appointments">
 <h3>Yêu cầu đặt lịch khám</h3>
