@@ -311,6 +311,37 @@ def start_personal_assistant(u=Depends(only_user)):
             "health_context": context["summary"], "che_do": "personal"}
 
 
+@router.get("/api/assistant/sessions")
+def list_personal_chat_sessions(u=Depends(only_user)):
+    with connect() as db:
+        rows = db.execute(
+            "SELECT id,state_json,created_at,updated_at FROM chat_sessions "
+            "WHERE owner_id=? AND created_at >= datetime('now','-12 hours') "
+            "ORDER BY updated_at DESC LIMIT 30", (u["id"],)
+        ).fetchall()
+    sessions = []
+    for row in rows:
+        state = json.loads(row["state_json"])
+        sessions.append({
+            "session_id": row["id"],
+            "title": state.get("title", "Cuộc trò chuyện mới"),
+            "updated_at": row["updated_at"],
+            "message_count": len(state.get("messages", []))
+        })
+    return sessions
+
+
+@router.get("/api/assistant/sessions/{session_id}")
+def get_personal_chat_session(session_id: str, u=Depends(only_user)):
+    state = _load_session(session_id, u["id"])
+    return {
+        "session_id": session_id,
+        "title": state.get("title", "Cuộc trò chuyện"),
+        "age_group": bot.nhom_tuoi(state["tuoi"]),
+        "messages": state.get("messages", [])
+    }
+
+
 @router.post("/api/assistant/message")
 def personal_assistant_message(x: ChatMessage, u=Depends(only_user)):
     response = _message(x.session_id, u["id"], x.message)
