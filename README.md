@@ -48,10 +48,11 @@ Chỉ dùng dữ liệu giả lập và tài khoản demo để kiểm thử.
 - Đăng ký, đăng nhập và phân quyền quản trị viên / người dùng / người xem.
 - Hồ sơ cá nhân; ghi nhận huyết áp, cân nặng, đường huyết, nhịp tim và giấc ngủ.
 - Biểu đồ xu hướng, mục tiêu, ngưỡng cá nhân và cảnh báo.
-- Phân tích triệu chứng cho khách không đăng nhập.
-- Chatbot cá nhân sau đăng nhập, chỉ đọc dữ liệu của tài khoản hiện tại.
-- Danh mục triệu chứng, nhận diện từ điển và tùy chọn PhoBERT-SimCSE.
+- Chatbot hội thoại nhiều lượt kiểu ChatGPT cho khách không đăng nhập và người dùng đã đăng nhập; hỗ trợ chào hỏi, mô tả triệu chứng tự nhiên, hỏi phân biệt, hỏi lời khuyên và khôi phục lịch sử cá nhân.
+- Chatbot cá nhân sau đăng nhập, chỉ đọc hồ sơ và số đo của tài khoản hiện tại; số đo dùng để phân tích xu hướng/ngưỡng cá nhân, không tự biến thành kết luận bệnh.
+- Danh mục triệu chứng, nhận diện từ điển/đồng nghĩa và tùy chọn PhoBERT-SimCSE; giữ nguyên mô hình Naive Bayes và bộ dữ liệu bệnh–triệu chứng.
 - Lịch thuốc, ghi nhận đã uống, yêu cầu tái khám mô phỏng và nhắc trình duyệt.
+- Lịch sử chatbot cá nhân được lưu riêng theo tài khoản tối đa 90 ngày; phiên khách hết hạn sau 12 giờ.
 - Chia sẻ dữ liệu có đồng ý, xem dữ liệu được chia sẻ, xuất Excel/PDF.
 
 Các mục chức năng được điều hướng trong cùng trang; sau khi đăng nhập, thanh điều hướng sẽ hiện theo vai trò.
@@ -71,14 +72,17 @@ python personal_health_tracker/scripts/audit_translations.py
 pip install -r personal_health_tracker/requirements-phobert.txt
 ```
 
-Mô hình ngữ nghĩa chỉ hỗ trợ nhận diện cụm triệu chứng; thuật toán xếp hạng bệnh vẫn là mô hình Naive Bayes hiện có. Điểm phù hợp không phải xác suất mắc bệnh hay chẩn đoán.
+Mô hình ngữ nghĩa chỉ hỗ trợ nhận diện cụm triệu chứng; thuật toán xếp hạng bệnh vẫn là Naive Bayes hiện có. Ma trận huấn luyện không có tuổi/giới hoặc chỉ số sinh hiệu; tuổi/giới chỉ hiển thị theo nguồn tham khảo, còn số đo chỉ dùng để theo dõi xu hướng/ngưỡng cá nhân, không tự suy ra bệnh. Điểm xếp hạng không phải xác suất mắc bệnh đã hiệu chuẩn.
 
 ## Cấu trúc chính
 
 - `main.py`: entry point duy nhất cho website tích hợp.
 - `personal_health_tracker/app/main.py`: FastAPI, xác thực, hồ sơ, chỉ số, báo cáo.
 - `personal_health_tracker/app/integrated.py`: chatbot, phân tích triệu chứng, thuốc, tái khám và chia sẻ.
-- `personal_health_tracker/app/static/index.html`: giao diện một trang.
+- `personal_health_tracker/app/static/index.html`: giao diện một trang và chatbot hai cột kiểu ChatGPT.
+- `personal_health_tracker/app/symptom_engine/conversation.py`: lớp điều phối hội thoại tự nhiên và lời khuyên chăm sóc hỗ trợ.
+- `personal_health_tracker/docs/CHATBOT_CONVERSATIONAL_DESIGN.md`: phân tích và thiết kế hội thoại.
+- `personal_health_tracker/docs/CHATBOT_COMPARISON_RESEARCH.md`: so sánh tài liệu y tế công khai.
 - `personal_health_tracker/app/symptom_engine/`: mô hình và dữ liệu chatbot.
 - `personal_health_tracker/tests/`: kiểm thử API, bảo mật và tính năng.
 

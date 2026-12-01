@@ -66,14 +66,14 @@ def main() -> None:
                 assert page.locator("#guestSymptoms").is_visible()
                 page.locator("#guestAge").fill("23")
                 page.locator("#guestSex").select_option("nu")
-                page.get_by_role("button", name="Bắt đầu phân tích").click()
+                page.get_by_role("button", name="Bắt đầu", exact=True).click()
                 page.wait_for_function(
                     "() => document.querySelector('#guestChatLog').innerText.trim().length > 0",
                     timeout=10000,
                 )
                 print("STEP: guest analysis session started", flush=True)
                 page.locator("#guestChatText").fill("Tôi bị sốt, ho và đau họng")
-                page.locator("#guestSymptoms").get_by_role("button", name="Gửi").click()
+                page.locator("#guestSymptoms").get_by_role("button", name="Gửi tin nhắn").click()
                 page.wait_for_function(
                     "() => document.querySelectorAll('#guestChatLog .chat-line').length >= 2",
                     timeout=15000,
@@ -112,7 +112,18 @@ def main() -> None:
                 # Return to the personal assistant and verify its authenticated card is visible.
                 page.get_by_role("button", name="Chatbot cá nhân", exact=True).click()
                 assert page.locator("#personalAssistant").is_visible()
-                print("STEP: authenticated personal assistant navigation ok", flush=True)
+                page.locator("#personalAssistant").get_by_role("button", name="＋ Cuộc trò chuyện mới").click()
+                page.wait_for_function(
+                    "() => document.querySelector('#personalChatLog').innerText.includes('đã kết nối')",
+                    timeout=10000,
+                )
+                page.locator("#personalChatText").fill("Xin chào, bạn có thể giúp gì?")
+                page.locator("#personalAssistant").get_by_role("button", name="Gửi tin nhắn").click()
+                page.wait_for_function(
+                    "() => document.querySelector('#personalChatLog').innerText.includes('Chào bạn')",
+                    timeout=10000,
+                )
+                print("STEP: authenticated personal assistant chat and history flow ok", flush=True)
                 assert not page_errors, "Browser JavaScript errors: " + " | ".join(page_errors)
                 browser.close()
                 print("Browser smoke test passed: guest analysis, login, and 13 user navigation targets.")

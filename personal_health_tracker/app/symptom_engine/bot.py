@@ -151,9 +151,16 @@ def giai_thich_cau_hoi(kq, symptom_index):
             "; ít gặp hơn ở: " + low_names + ". Câu trả lời giúp phân biệt, không tự xác nhận bệnh.")
 
 def tra_loi_co_khong(text):
-    t=norm(text)
-    if re.match(r'^(co|vang|dung|roi|yes|y|ok|uh)\b',t):return True
-    if re.match(r'^(khong|ko|chua|no|n|hok)\b',t):return False
+    t = norm(text)
+    # Accept short, natural Vietnamese replies while avoiding treating a new symptom
+    # statement such as "mình có đau đầu" as an answer to an unrelated yes/no question.
+    speaker = r"(?:(?:da|vang|minh|toi|em|anh|chi)\s+)?"
+    positive = speaker + r"(?:co|dung|roi|yes|y|ok|uh)(?:\s+(?:nhe|a|roi))?"
+    negative = speaker + r"(?:khong|ko|chua|no|n|hok)(?:\s+(?:co|nhe|a|dau|he))?"
+    if re.fullmatch(positive, t):
+        return True
+    if re.fullmatch(negative, t):
+        return False
     return None
 
 def phan_loai_canh_bao(text):

@@ -34,6 +34,12 @@ Chỉ dùng dữ liệu giả lập. Chạy tại thư mục dự án: `pytest -
 | T28 | Lịch khám | Lưu bác sĩ/địa điểm/nhắc trước, chỉ user sở hữu đọc được |
 | T29 | Menu một trang | Chuyển khu vực mượt, không mở tab mới |
 | T30 | JS và ASGI | Node syntax check và import ứng dụng thành công |
+| T31 | Chat tự nhiên | Chào hỏi và hỏi chức năng không bị trả về lỗi chưa nhận diện triệu chứng |
+| T32 | Tư vấn sau triệu chứng | Có gợi ý chăm sóc hỗ trợ theo triệu chứng và nhóm tuổi; không kê đơn |
+| T33 | Giới tính không khai báo | Khách và tài khoản cá nhân vẫn mở được chatbot nếu đã có ngày sinh |
+| T34 | Lịch sử hội thoại | Phiên cá nhân được lưu/khôi phục và không đọc chéo giữa hai user |
+| T35 | Chỉ số sức khỏe | API nói rõ chỉ số không phải biến của mô hình bệnh; chỉ dùng xu hướng/ngưỡng cá nhân |
+| T36 | Giao diện chatbot | Bố cục hai cột, gửi bằng Enter, khôi phục phiên và không có lỗi JavaScript |
 
 Kiểm thử bảo mật: token sai/hết hạn phải bị từ chối; mọi truy vấn riêng tư lọc theo ID lấy từ JWT; viewer cần consent còn hiệu lực; admin không mặc nhiên được xem số đo riêng tư.
 
