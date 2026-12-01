@@ -482,3 +482,26 @@ def test_user_can_ask_for_advice_without_answering_pending_yes_no(tmp_path, monk
         payload = advice.json()
         assert payload["loai"] == "tu_van"
         assert payload["tu_van"]["goi_y_cham_soc"]
+
+
+def test_personal_chat_history_lasts_longer_than_guest_session(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "history-expiry.db"))
+    db.init_db()
+    with db.connect() as conn:
+        uid = make_user(conn, "expiryuser")
+        conn.execute("INSERT INTO profiles(user_id,birth_date,sex) VALUES(?,?,?)",
+                     (uid, "2000-01-01", ""))
+    with TestClient(app) as client:
+        headers = auth(client, "expiryuser")
+        personal = client.post("/api/assistant/start", headers=headers).json()["session_id"]
+        guest = client.post("/api/symptoms/start", json={"age": 26}).json()["session_id"]
+        old = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%d %H:%M:%S")
+        with db.connect() as conn:
+            conn.execute("UPDATE chat_sessions SET created_at=? WHERE id IN (?,?)",
+                         (old, personal, guest))
+        assert client.get(f"/api/assistant/sessions/{personal}", headers=headers).status_code == 200
+        expired = client.post("/api/symptoms/message", json={
+            "session_id": guest, "message": "Tôi bị ho"
+        })
+        assert expired.status_code == 410
