@@ -34,12 +34,12 @@ def symptom_advice(symptom_names: list[str], age: int) -> dict:
     advice = []
     if any(x in names for x in ("sot", "fever", "nong nguoi")):
         advice += [
-            "Nghỉ ngơi, uống đủ nước và theo dõi nhiệt độ cũng như diễn biến triệu chứng.",
+            "Nghỉ ngơi, duy trì uống nước phù hợp nếu bạn không được nhân viên y tế dặn hạn chế dịch, và theo dõi nhiệt độ cũng như diễn biến triệu chứng.",
             "Ghi lại thời điểm bắt đầu sốt và các triệu chứng đi kèm để trao đổi với nhân viên y tế."
         ]
     if any(x in names for x in ("ho", "dau hong", "nghet mui", "chay mui", "kho tho", "hut hoi")):
         advice += [
-            "Nghỉ ngơi, uống nước phù hợp và tránh khói thuốc, bụi hoặc tác nhân làm kích ứng đường hô hấp.",
+            "Nghỉ ngơi, uống nước phù hợp nếu không bị dặn hạn chế dịch, và tránh khói thuốc, bụi hoặc tác nhân làm kích ứng đường hô hấp.",
             "Theo dõi nhịp thở, mức độ ho và khả năng ăn uống, sinh hoạt."
         ]
     if any(x in names for x in ("tieu chay", "non", "buon non", "dau bung")):
