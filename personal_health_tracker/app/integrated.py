@@ -153,7 +153,12 @@ def _load_session(session_id, owner_id):
         row = db.execute("SELECT * FROM chat_sessions WHERE id=?", (session_id,)).fetchone()
     if not row or row["owner_id"] != owner_id:
         raise HTTPException(404, "Không tìm thấy phiên trò chuyện hoặc bạn không có quyền truy cập.")
-    if datetime.now(timezone.utc) - datetime.fromisoformat(row["created_at"].replace(" ", "T") + "+00:00") > timedelta(hours=12):
+    session_age = datetime.now(timezone.utc) - datetime.fromisoformat(
+        row["created_at"].replace(" ", "T") + "+00:00"
+    )
+    # Guest sessions expire sooner; authenticated history remains available for 90 days.
+    expiry = timedelta(hours=12) if owner_id is None else timedelta(days=90)
+    if session_age > expiry:
         raise HTTPException(410, "Phiên trò chuyện đã hết hạn. Hãy bắt đầu phiên mới.")
     return json.loads(row["state_json"])
 
@@ -333,7 +338,7 @@ def list_personal_chat_sessions(u=Depends(only_user)):
     with connect() as db:
         rows = db.execute(
             "SELECT id,state_json,created_at,updated_at FROM chat_sessions "
-            "WHERE owner_id=? AND created_at >= datetime('now','-12 hours') "
+            "WHERE owner_id=? AND created_at >= datetime('now','-90 days') "
             "ORDER BY updated_at DESC LIMIT 30", (u["id"],)
         ).fetchall()
     sessions = []
