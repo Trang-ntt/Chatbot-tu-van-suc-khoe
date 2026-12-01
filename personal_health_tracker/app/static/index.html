@@ -188,8 +188,8 @@ function renderBotResponse(logId,d){
  // A follow-up turn contains one thing only: the question the user needs to answer next.
  // Long rationale, personal metrics, age notes and links are deliberately withheld here.
  if(d.loai==='cau_hoi'){
-  if(d.tin_nhan)appendChat(logId,'bot',d.tin_nhan);
   if(d.ly_do_cau_hoi)appendChatDetails(logId,'Vì sao mình hỏi câu này?',d.ly_do_cau_hoi);
+  if(d.tin_nhan)appendChat(logId,'bot',d.tin_nhan);
   return;
  }
  if(d.loai==='canh_bao_cap_cuu'){
