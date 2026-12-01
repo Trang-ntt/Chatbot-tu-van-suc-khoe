@@ -461,3 +461,24 @@ def test_personal_chat_explains_metric_data_is_not_disease_input(tmp_path, monke
         payload = response.json()
         assert "không chứa" in payload["boi_canh_chi_so"]
         assert "không thể dùng riêng" in payload["tin_nhan"] or payload["health_insights"]
+
+
+def test_user_can_ask_for_advice_without_answering_pending_yes_no(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "advice-followup.db"))
+    db.init_db()
+    with TestClient(app) as client:
+        started = client.post("/api/symptoms/start", json={"age": 30})
+        sid = started.json()["session_id"]
+        first = client.post("/api/symptoms/message", json={
+            "session_id": sid, "message": "Tôi bị sốt và ho"
+        }).json()
+        if first.get("loai") != "cau_hoi":
+            # Keep the test independent of the exact top discriminating question.
+            assert first.get("loai") in {"ket_qua", "ket_qua_tham_khao_tam_thoi"}
+        advice = client.post("/api/symptoms/message", json={
+            "session_id": sid, "message": "Vậy tôi nên làm gì?"
+        })
+        assert advice.status_code == 200, advice.text
+        payload = advice.json()
+        assert payload["loai"] == "tu_van"
+        assert payload["tu_van"]["goi_y_cham_soc"]
