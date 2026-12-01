@@ -125,7 +125,7 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 let token='',chart,role='';const $=x=>document.getElementById(x);const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
 async function api(path,opt={}){opt.headers={...(opt.headers||{}),Authorization:'Bearer '+token};if(opt.body)opt.headers['Content-Type']='application/json';let r=await fetch('/api'+path,opt),d=await r.json().catch(()=>({detail:'Lỗi máy chủ'}));if(!r.ok)throw Error(d.detail||'Lỗi');return d}
 function message(t,bad=false){$('status').className='notice'+(bad?' warn':'');$('status').textContent=t}
-async function signIn(){try{let r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})}),d=await r.json();if(!r.ok)throw Error(d.detail);token=d.access_token;role=d.role;initIntegratedNav();$('login').style.display='none';$('who').textContent=d.username+' · '+d.role;if(role==='user'){await Promise.all([loadProfile(),loadMetrics(),loadAlerts(),loadReminders(),loadShares(),trend(),loadAppointments(),loadMedications()]);goPage('workspace')}else if(role==='viewer'){await loadSharedOwners();goPage('viewerWorkspace')}else{await loadAdminUsers();goPage('adminWorkspace')}}catch(e){alert(e.message)}}
+async function signIn(){try{let r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})}),d=await r.json();if(!r.ok)throw Error(d.detail);token=d.access_token;role=d.role;initIntegratedNav();$('login').style.display='none';$('who').textContent=d.username+' · '+d.role;if(role==='user'){await Promise.all([loadProfile(),loadMetrics(),loadAlerts(),loadReminders(),loadShares(),trend(),loadAppointments(),loadMedications(),loadPersonalChatHistory()]);goPage('workspace')}else if(role==='viewer'){await loadSharedOwners();goPage('viewerWorkspace')}else{await loadAdminUsers();goPage('adminWorkspace')}}catch(e){alert(e.message)}}
 async function register(){try{let r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})}),d=await r.json();if(!r.ok)throw Error(d.detail);alert('Đăng ký thành công. Bạn có thể đăng nhập.')}catch(e){alert(e.message)}}
 async function loadSharedOwners(){try{let a=await api('/shared/mine');$('sharedOwner').innerHTML=a.map(x=>'<option value="'+x.owner_id+'">'+(x.full_name||'Tài khoản')+' · '+x.scope+'</option>').join('');if(!a.length)$('sharedMetrics').textContent='Chưa có ai chia sẻ dữ liệu với bạn.'}catch(e){message(e.message,true)}}
 async function loadShared(){try{let id=$('sharedOwner').value;if(!id)throw Error('Chưa có dữ liệu được chia sẻ');let a=await api('/shared/'+id+'/metrics');$('sharedMetrics').textContent=JSON.stringify(a,null,2);try{let p=await api('/shared/'+id+'/profile');$('sharedProfile').textContent=JSON.stringify(p,null,2)}catch(e){$('sharedProfile').textContent='Chủ tài khoản chưa chia sẻ hồ sơ.'}}catch(e){message(e.message,true)}}
@@ -177,23 +177,33 @@ function initIntegratedNav(){
  });
 }
 function appendChat(id,who,text){const log=$(id),p=document.createElement('div');p.className='chat-line '+who;p.textContent=text;log.appendChild(p);log.scrollTop=log.scrollHeight}
+function appendChatCard(id,title,items,note=''){const log=$(id),card=document.createElement('section');card.className='chat-answer-list';const h=document.createElement('h4');h.textContent=title;card.appendChild(h);const ul=document.createElement('ul');(items||[]).forEach(value=>{const li=document.createElement('li');li.textContent=value;ul.appendChild(li)});card.appendChild(ul);if(note){const p=document.createElement('p');p.className='chat-meta';p.textContent=note;card.appendChild(p)}log.appendChild(card);log.scrollTop=log.scrollHeight}
 function renderBotResponse(logId,d){
  if(d.tin_nhan)appendChat(logId,'bot',d.tin_nhan);
+ if(d.nhom_tuoi_nguoi_dung)appendChat(logId,'bot','Nhóm tuổi tham khảo: '+d.nhom_tuoi_nguoi_dung);
  if(d.canh_bao_cap_cuu)appendChat(logId,'bot','CẢNH BÁO CẤP CỨU: '+d.canh_bao_cap_cuu);
  if(d.canh_bao_danh_gia_som)appendChat(logId,'bot','LƯU Ý Y TẾ: '+d.canh_bao_danh_gia_som);
  if(d.ly_do_cau_hoi)appendChat(logId,'bot',d.ly_do_cau_hoi);
  if(d.loai==='ket_qua'){
-  appendChat(logId,'bot','Triệu chứng xác nhận: '+(d.trieu_chung_co||[]).join(', '));
-  if((d.trieu_chung_khong||[]).length)appendChat(logId,'bot','Triệu chứng đã phủ nhận: '+d.trieu_chung_khong.join(', '));
+  appendChat(logId,'bot','Các triệu chứng mình đã ghi nhận: '+(d.trieu_chung_co||[]).join(', '));
+  if((d.trieu_chung_khong||[]).length)appendChat(logId,'bot','Các triệu chứng bạn đã phủ nhận: '+d.trieu_chung_khong.join(', '));
   (d.danh_sach_benh||[]).forEach((x,i)=>{
-   appendChat(logId,'bot',(i+1)+'. '+x.ten+' — điểm phù hợp tương đối '+x.diem_phu_hop+'%. '+(x.phu_hop_tuoi||''));
-   if(x.giai_thich)appendChat(logId,'bot','Vì sao được xếp hạng: '+x.giai_thich);
-   if((x.trieu_chung_phu_hop||[]).length)appendChat(logId,'bot','Triệu chứng hỗ trợ trong dữ liệu: '+x.trieu_chung_phu_hop.map(v=>v.ten+' ('+v.tan_suat_trong_du_lieu+'%)').join(', '));
+   const evidence=(x.trieu_chung_phu_hop||[]).map(v=>v.ten+' ('+v.tan_suat_trong_du_lieu+'% trong dữ liệu huấn luyện)').join(', ');
+   appendChat(logId,'bot',(i+1)+'. '+x.ten+' — điểm xếp hạng tương đối '+x.diem_phu_hop+' điểm. '+(x.phu_hop_tuoi||''));
+   if(x.giai_thich)appendChat(logId,'bot','Vì sao mô hình đưa vào danh sách: '+x.giai_thich);
+   if(evidence)appendChat(logId,'bot','Dữ liệu hỗ trợ: '+evidence);
   });
   appendChat(logId,'bot',d.loi_khuyen||'');
+  if(d.tu_van){
+   appendChat(logId,'bot',d.tu_van.tom_tat||'Gợi ý chăm sóc tham khảo:');
+   appendChatCard(logId,'Gợi ý chăm sóc chung',d.tu_van.goi_y_cham_soc,d.tu_van.luu_y_nhom_tuoi);
+   appendChat(logId,'bot',d.tu_van.dau_hieu_can_kham||'');
+  }
  }
- if(d.health_context)appendChat(logId,'bot','Dữ liệu sức khỏe gần nhất của tài khoản: '+d.health_context);
- if((d.health_insights||[]).length){appendChat(logId,'bot','Phân tích xu hướng từ số đo đã lưu:');d.health_insights.forEach(x=>appendChat(logId,'bot',x.label+': '+x.latest_value+' '+x.unit+'; xu hướng '+x.trend+'; '+x.explanation+(x.outside_personal_threshold?' Cảnh báo: ngoài ngưỡng cá nhân đã cấu hình.':'')))}
+ if(d.loai==='hoi_chi_so'&&d.tin_nhan)appendChat(logId,'bot',d.tin_nhan);
+ if(d.health_context)appendChat(logId,'bot','Bối cảnh số đo đã lưu: '+d.health_context);
+ if((d.health_insights||[]).length){appendChat(logId,'bot','Xu hướng từ các số đo cá nhân:');d.health_insights.forEach(x=>appendChat(logId,'bot',x.label+': '+x.latest_value+' '+x.unit+'; xu hướng '+x.trend+'; '+x.explanation+(x.outside_personal_threshold?' Số đo ngoài ngưỡng cá nhân bạn đã cài đặt.':'')))}
+ if(d.boi_canh_chi_so)appendChat(logId,'bot',d.boi_canh_chi_so);
  if(d.luu_y)appendChat(logId,'bot',d.luu_y);
  loadNlpStatus();
  (d.goi_y_chuc_nang||[]).forEach(x=>{const a=document.createElement('a');a.className='action-link';a.textContent=x.label;a.href=x.href;a.onclick=e=>{e.preventDefault();goPage(x.href.slice(1))};$(logId).appendChild(a)});
@@ -214,10 +224,57 @@ function appendSymptom(pickerId,targetId){
  const target=$(targetId);target.value=(target.value.trim()?target.value.trim()+', ':'')+value;
  $(pickerId).value='';target.focus();
 }
-async function startGuestChat(){try{const r=await fetch('/api/symptoms/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({age:Number($('guestAge').value),sex:$('guestSex').value})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Không thể bắt đầu');guestSession=d.session_id;$('guestChatLog').innerHTML='';appendChat('guestChatLog','bot',d.tin_nhan)}catch(e){appendChat('guestChatLog','bot',e.message)}}
-async function sendGuestChat(){try{if(!guestSession)throw Error('Hãy bắt đầu phiên phân tích trước.');const text=$('guestChatText').value.trim();if(!text)return;appendChat('guestChatLog','user',text);$('guestChatText').value='';const r=await fetch('/api/symptoms/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:guestSession,message:text})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Lỗi phân tích');renderBotResponse('guestChatLog',d)}catch(e){appendChat('guestChatLog','bot',e.message)}}
-async function startPersonalChat(){try{const d=await api('/assistant/start',{method:'POST'});personalSession=d.session_id;$('personalChatLog').innerHTML='';appendChat('personalChatLog','bot',d.tin_nhan);appendChat('personalChatLog','bot','Chỉ số hiện có: '+d.health_context)}catch(e){appendChat('personalChatLog','bot',e.message)}}
-async function sendPersonalChat(){try{if(!personalSession)throw Error('Hãy bấm “Kết nối hồ sơ và bắt đầu” trước.');const text=$('personalChatText').value.trim();if(!text)return;appendChat('personalChatLog','user',text);$('personalChatText').value='';const d=await api('/assistant/message',{method:'POST',body:JSON.stringify({session_id:personalSession,message:text})});renderBotResponse('personalChatLog',d)}catch(e){appendChat('personalChatLog','bot',e.message)}}
+async function startGuestChat(){
+ try{
+  const age=Number($('guestAge').value);
+  if(!Number.isInteger(age)||age<1||age>119)throw Error('Bạn nhập tuổi từ 1 đến 119 để mình phân loại nhóm tuổi nhé.');
+  const r=await fetch('/api/symptoms/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({age,sex:$('guestSex').value})});
+  const d=await r.json();if(!r.ok)throw Error(d.detail||'Không thể bắt đầu');
+  guestSession=d.session_id;$('guestChatLog').innerHTML='';appendChat('guestChatLog','bot',d.tin_nhan);
+ }catch(e){appendChat('guestChatLog','bot',e.message)}
+}
+async function sendGuestChat(){
+ try{
+  if(!guestSession)await startGuestChat();
+  if(!guestSession)return;
+  const text=$('guestChatText').value.trim();if(!text)return;
+  appendChat('guestChatLog','user',text);$('guestChatText').value='';
+  const r=await fetch('/api/symptoms/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:guestSession,message:text})});
+  const d=await r.json();if(!r.ok)throw Error(d.detail||'Lỗi phân tích');renderBotResponse('guestChatLog',d);
+ }catch(e){appendChat('guestChatLog','bot',e.message)}
+}
+async function loadPersonalChatHistory(){
+ try{
+  const sessions=await api('/assistant/sessions');const box=$('personalChatHistory');box.innerHTML='';
+  sessions.forEach(item=>{const btn=document.createElement('button');btn.textContent=item.title||'Cuộc trò chuyện';btn.title=item.title||'';btn.dataset.session=item.session_id;btn.classList.toggle('active',item.session_id===personalSession);btn.onclick=()=>openPersonalChatSession(item.session_id);box.appendChild(btn)});
+ }catch(e){}
+}
+async function openPersonalChatSession(id){
+ try{
+  const data=await api('/assistant/sessions/'+encodeURIComponent(id));personalSession=data.session_id;$('personalChatLog').innerHTML='';
+  (data.messages||[]).forEach(item=>{if(item.role==='user')appendChat('personalChatLog','user',item.content);else if(item.response)renderBotResponse('personalChatLog',item.response)});
+  if(!$('personalChatLog').children.length)appendChat('personalChatLog','bot','Cuộc trò chuyện đã được khôi phục.');
+  await loadPersonalChatHistory();
+ }catch(e){appendChat('personalChatLog','bot',e.message)}
+}
+async function startPersonalChat(){
+ try{
+  const d=await api('/assistant/start',{method:'POST'});personalSession=d.session_id;$('personalChatLog').innerHTML='';
+  appendChat('personalChatLog','bot',d.tin_nhan);
+  appendChat('personalChatLog','bot','Bối cảnh sức khỏe đã kết nối: '+d.health_context);
+  await loadPersonalChatHistory();
+ }catch(e){appendChat('personalChatLog','bot',e.message)}
+}
+async function sendPersonalChat(){
+ try{
+  if(!personalSession)await startPersonalChat();
+  if(!personalSession)return;
+  const text=$('personalChatText').value.trim();if(!text)return;
+  appendChat('personalChatLog','user',text);$('personalChatText').value='';
+  const d=await api('/assistant/message',{method:'POST',body:JSON.stringify({session_id:personalSession,message:text})});
+  renderBotResponse('personalChatLog',d);await loadPersonalChatHistory();
+ }catch(e){appendChat('personalChatLog','bot',e.message)}
+}
 async function sendAppointment(){try{const preferred=new Date($('appointmentTime').value);if(!Number.isFinite(preferred.getTime()))throw Error('Chọn ngày giờ khám.');const d=await api('/appointments',{method:'POST',body:JSON.stringify({specialty:$('appointmentSpecialty').value,preferred_at:preferred.toISOString(),reason:$('appointmentReason').value,note:$('appointmentNote').value,doctor_name:$('appointmentDoctor').value,location:$('appointmentLocation').value,remind_before_minutes:Number($('appointmentRemind').value)})});appendChat('personalChatLog','bot',d.message);await loadAppointments()}catch(e){alert(e.message)}}
 async function loadAppointments(){try{const a=await api('/appointments');$('appointmentList').innerHTML=a.map(x=>'<p>'+esc(x.specialty)+' · '+esc(x.preferred_at)+' · '+esc(x.doctor_name||'Chưa chọn bác sĩ')+' · '+esc(x.location||'Chưa chọn địa điểm')+' · '+esc(x.status)+(x.status==='pending'?' <button onclick="cancelAppointment('+x.id+')">Hủy</button>':'')+'</p>').join('')||'Chưa có yêu cầu khám.'}catch(e){}}
 async function cancelAppointment(id){try{await api('/appointments/'+id,{method:'DELETE'});await loadAppointments()}catch(e){alert(e.message)}}
@@ -242,6 +299,7 @@ $('appointmentTime').value=new Date(Date.now()+86400000).toISOString().slice(0,1
 $('medStart').value=new Date().toISOString().slice(0,10);
 if('Notification'in window&&Notification.permission==='default'){/* Permission is requested only after user clicks the notification area. */}
 loadSymptomCatalog();
+['guestChatText','personalChatText'].forEach(id=>{const field=$(id);if(field)field.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();id==='guestChatText'?sendGuestChat():sendPersonalChat()}})});
 setInterval(checkMedicationNotifications,60000);
 </script>
 </body></html>
