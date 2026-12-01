@@ -78,7 +78,14 @@ def main() -> None:
                     "() => document.querySelectorAll('#guestChatLog .chat-line').length >= 2",
                     timeout=15000,
                 )
-                print("STEP: guest symptom message sent and answered", flush=True)
+                # Follow-up explanations must stay collapsed and must not push the question away.
+                for detail in page.locator("#guestChatLog details.chat-details").all():
+                    assert not detail.locator(".chat-details-body").is_visible()
+                assert "Bối cảnh số đo đã lưu" not in page.locator("#guestChatLog").inner_text()
+                bot_lines = page.locator("#guestChatLog .chat-line.bot")
+                if bot_lines.count():
+                    assert bot_lines.last.is_visible()
+                print("STEP: guest reply is concise; long rationale is collapsed", flush=True)
 
                 # Sign in and verify each user navigation target is actually visible.
                 page.locator("#mainNav").get_by_role("button", name="Đăng nhập").click()
@@ -117,6 +124,9 @@ def main() -> None:
                     "() => document.querySelector('#personalChatLog').innerText.includes('đã kết nối')",
                     timeout=10000,
                 )
+                # The connected health context is available on demand, not dumped into the greeting.
+                assert page.locator("#personalChatLog details.chat-details").count() == 1
+                assert not page.locator("#personalChatLog .chat-details-body").is_visible()
                 page.locator("#personalChatText").fill("Xin chào, bạn có thể giúp gì?")
                 page.locator("#personalAssistant").get_by_role("button", name="Gửi tin nhắn").click()
                 page.wait_for_function(

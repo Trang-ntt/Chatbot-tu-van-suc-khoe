@@ -40,7 +40,7 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 @keyframes sectionIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .page-active{animation:sectionIn .22s ease both}
 #mainNav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #83c9b5;outline-offset:2px}
-</style></head><body><header><b>HealthTrack · Theo dõi sức khỏe</b><span id="who">Chưa đăng nhập</span><button onclick="location.reload()" style="width:auto;margin:0">Đăng xuất</button></header>
+.chat-details{margin:8px 0 10px 12px;padding:9px 12px;border:1px solid #e3e9e6;border-radius:10px;background:#f8fbf9;color:#53615b;font-size:13px}.chat-details summary{cursor:pointer;color:#287b5c;font-weight:600}.chat-details-body{white-space:pre-wrap;line-height:1.55;margin-top:9px}.chat-line.bot{max-width:82%;line-height:1.55}.chat-line.user{max-width:82%}</style></head><body><header><b>HealthTrack · Theo dõi sức khỏe</b><span id="who">Chưa đăng nhập</span><button onclick="location.reload()" style="width:auto;margin:0">Đăng xuất</button></header>
 <nav id="mainNav" aria-label="Điều hướng chính">
 <button onclick="goPage('login')">Đăng nhập</button>
 <button onclick="goPage('guestSymptoms')">Phân tích triệu chứng</button>
@@ -178,34 +178,62 @@ function initIntegratedNav(){
 }
 function appendChat(id,who,text){const log=$(id),p=document.createElement('div');p.className='chat-line '+who;p.textContent=text;log.appendChild(p);log.scrollTop=log.scrollHeight}
 function appendChatCard(id,title,items,note=''){const log=$(id),card=document.createElement('section');card.className='chat-answer-list';const h=document.createElement('h4');h.textContent=title;card.appendChild(h);const ul=document.createElement('ul');(items||[]).forEach(value=>{const li=document.createElement('li');li.textContent=value;ul.appendChild(li)});card.appendChild(ul);if(note){const p=document.createElement('p');p.className='chat-meta';p.textContent=note;card.appendChild(p)}log.appendChild(card);log.scrollTop=log.scrollHeight}
+function appendChatDetails(id,title,content){
+ const log=$(id),details=document.createElement('details');details.className='chat-details';
+ const summary=document.createElement('summary');summary.textContent=title;details.appendChild(summary);
+ const body=document.createElement('div');body.className='chat-details-body';body.textContent=content;details.appendChild(body);
+ log.appendChild(details);log.scrollTop=log.scrollHeight;return details;
+}
 function renderBotResponse(logId,d){
+ // A follow-up turn contains one thing only: the question the user needs to answer next.
+ // Long rationale, personal metrics, age notes and links are deliberately withheld here.
+ if(d.loai==='cau_hoi'){
+  if(d.ly_do_cau_hoi)appendChatDetails(logId,'Vì sao mình hỏi câu này?',d.ly_do_cau_hoi);
+  if(d.tin_nhan)appendChat(logId,'bot',d.tin_nhan);
+  return;
+ }
+ if(d.loai==='canh_bao_cap_cuu'){
+  appendChat(logId,'bot',d.tin_nhan||'Có dấu hiệu cần được trợ giúp y tế khẩn cấp.');
+  if(d.canh_bao_cap_cuu)appendChat(logId,'bot','Ưu tiên an toàn: '+d.canh_bao_cap_cuu);
+  return;
+ }
  if(d.tin_nhan)appendChat(logId,'bot',d.tin_nhan);
- if(d.nhom_tuoi_nguoi_dung)appendChat(logId,'bot','Nhóm tuổi tham khảo: '+d.nhom_tuoi_nguoi_dung);
  if(d.canh_bao_cap_cuu)appendChat(logId,'bot','CẢNH BÁO CẤP CỨU: '+d.canh_bao_cap_cuu);
  if(d.canh_bao_danh_gia_som)appendChat(logId,'bot','LƯU Ý Y TẾ: '+d.canh_bao_danh_gia_som);
- if(d.ly_do_cau_hoi)appendChat(logId,'bot',d.ly_do_cau_hoi);
  if(d.loai==='ket_qua'||d.loai==='ket_qua_tham_khao_tam_thoi'){
-  appendChat(logId,'bot','Các triệu chứng mình đã ghi nhận: '+(d.trieu_chung_co||[]).join(', '));
-  if((d.trieu_chung_khong||[]).length)appendChat(logId,'bot','Các triệu chứng bạn đã phủ nhận: '+d.trieu_chung_khong.join(', '));
+  const lines=['Triệu chứng đã ghi nhận: '+(d.trieu_chung_co||[]).join(', ')];
+  if((d.trieu_chung_khong||[]).length)lines.push('Triệu chứng đã phủ nhận: '+d.trieu_chung_khong.join(', '));
   (d.danh_sach_benh||[]).forEach((x,i)=>{
-   const evidence=(x.trieu_chung_phu_hop||[]).map(v=>v.ten+' ('+v.tan_suat_trong_du_lieu+'% trong dữ liệu huấn luyện)').join(', ');
-   appendChat(logId,'bot',(i+1)+'. '+x.ten+' — điểm xếp hạng tương đối '+x.diem_phu_hop+' điểm. '+(x.phu_hop_tuoi||''));
-   if(x.giai_thich)appendChat(logId,'bot','Vì sao mô hình đưa vào danh sách: '+x.giai_thich);
-   if(evidence)appendChat(logId,'bot','Dữ liệu hỗ trợ: '+evidence);
+   const evidence=(x.trieu_chung_phu_hop||[]).map(v=>v.ten+' ('+v.tan_suat_trong_du_lieu+'% trong dữ liệu)').join(', ');
+   lines.push((i+1)+'. '+x.ten+' — điểm xếp hạng tương đối '+x.diem_phu_hop+' điểm.');
+   if(x.phu_hop_tuoi)lines.push('Thông tin tuổi: '+x.phu_hop_tuoi);
+   if(x.giai_thich)lines.push('Giải thích: '+x.giai_thich);
+   if(evidence)lines.push('Dữ liệu hỗ trợ: '+evidence);
   });
-  appendChat(logId,'bot',d.loi_khuyen||'');
+  if(d.nhom_tuoi_nguoi_dung)lines.push('Nhóm tuổi tham khảo: '+d.nhom_tuoi_nguoi_dung);
+  if(d.loi_khuyen)lines.push(d.loi_khuyen);
+  appendChatDetails(logId,'Xem phân tích kết quả',lines.join('\n\n'));
  }
  if(d.tu_van){
-  appendChat(logId,'bot',d.tu_van.tom_tat||'Gợi ý chăm sóc tham khảo:');
-  appendChatCard(logId,'Gợi ý chăm sóc chung',d.tu_van.goi_y_cham_soc,d.tu_van.luu_y_nhom_tuoi);
-  appendChat(logId,'bot',d.tu_van.dau_hieu_can_kham||'');
+  const lines=[...(d.tu_van.goi_y_cham_soc||[])];
+  if(d.tu_van.luu_y_nhom_tuoi)lines.push('Lưu ý theo nhóm tuổi: '+d.tu_van.luu_y_nhom_tuoi);
+  if(d.tu_van.dau_hieu_can_kham)lines.push(d.tu_van.dau_hieu_can_kham);
+  appendChatDetails(logId,'Xem gợi ý chăm sóc và lưu ý an toàn',lines.join('\n\n'));
  }
- if(d.health_context)appendChat(logId,'bot','Bối cảnh số đo đã lưu: '+d.health_context);
- if((d.health_insights||[]).length){appendChat(logId,'bot','Xu hướng từ các số đo cá nhân:');d.health_insights.forEach(x=>appendChat(logId,'bot',x.label+': '+x.latest_value+' '+x.unit+'; xu hướng '+x.trend+'; '+x.explanation+(x.outside_personal_threshold?' Số đo ngoài ngưỡng cá nhân bạn đã cài đặt.':'')))}
- if(d.boi_canh_chi_so)appendChat(logId,'bot',d.boi_canh_chi_so);
- if(d.luu_y)appendChat(logId,'bot',d.luu_y);
+ // Personal metrics are shown only when the user asks about them, not after every symptom message.
+ if(d.loai==='hoi_chi_so'||d.loai==='tu_van_ca_nhan'){
+  const lines=[];
+  if(d.health_context)lines.push('Bối cảnh số đo đã lưu: '+d.health_context);
+  (d.health_insights||[]).forEach(x=>lines.push(x.label+': '+x.latest_value+' '+x.unit+'; xu hướng '+x.trend+'; '+x.explanation+(x.outside_personal_threshold?' Số đo ngoài ngưỡng cá nhân bạn đã cài đặt.':'')));
+  if(d.boi_canh_chi_so)lines.push(d.boi_canh_chi_so);
+  if(lines.length)appendChatDetails(logId,'Xem dữ liệu sức khỏe đã kết nối',lines.join('\n\n'));
+ }
+ if(d.luu_y&&d.loai!=='cau_hoi')appendChatDetails(logId,'Lưu ý về công cụ',d.luu_y);
  loadNlpStatus();
- (d.goi_y_chuc_nang||[]).forEach(x=>{const a=document.createElement('a');a.className='action-link';a.textContent=x.label;a.href=x.href;a.onclick=e=>{e.preventDefault();goPage(x.href.slice(1))};$(logId).appendChild(a)});
+ // Navigation suggestions appear after a result or explicit advice, not between follow-up questions.
+ if(['ket_qua','ket_qua_tham_khao_tam_thoi','tu_van','hoi_chi_so','tu_van_ca_nhan'].includes(d.loai)){
+  (d.goi_y_chuc_nang||[]).forEach(x=>{const a=document.createElement('a');a.className='action-link';a.textContent=x.label;a.href=x.href;a.onclick=e=>{e.preventDefault();goPage(x.href.slice(1))};$(logId).appendChild(a)});
+ }
 }
 async function loadNlpStatus(){
  try{
@@ -260,7 +288,7 @@ async function startPersonalChat(){
  try{
   const d=await api('/assistant/start',{method:'POST'});personalSession=d.session_id;$('personalChatLog').innerHTML='';
   appendChat('personalChatLog','bot',d.tin_nhan);
-  appendChat('personalChatLog','bot','Bối cảnh sức khỏe đã kết nối: '+d.health_context);
+  if(d.health_context)appendChatDetails('personalChatLog','Hồ sơ và chỉ số đã kết nối (xem khi cần)',d.health_context);
   await loadPersonalChatHistory();
  }catch(e){appendChat('personalChatLog','bot',e.message)}
 }
