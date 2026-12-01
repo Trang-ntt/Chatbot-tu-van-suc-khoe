@@ -154,9 +154,9 @@ def tra_loi_co_khong(text):
     t = norm(text)
     # Accept short, natural Vietnamese replies while avoiding treating a new symptom
     # statement such as "mình có đau đầu" as an answer to an unrelated yes/no question.
-    speaker = r"(?:(?:da|vang|minh|toi|em|anh|chi)\\s+)?"
-    positive = speaker + r"(?:co|dung|roi|yes|y|ok|uh)(?:\\s+(?:nhe|a|roi))?"
-    negative = speaker + r"(?:khong|ko|chua|no|n|hok)(?:\\s+(?:co|nhe|a|dau|he))?"
+    speaker = r"(?:(?:da|vang|minh|toi|em|anh|chi)\s+)?"
+    positive = speaker + r"(?:co|dung|roi|yes|y|ok|uh)(?:\s+(?:nhe|a|roi))?"
+    negative = speaker + r"(?:khong|ko|chua|no|n|hok)(?:\s+(?:co|nhe|a|dau|he))?"
     if re.fullmatch(positive, t):
         return True
     if re.fullmatch(negative, t):
