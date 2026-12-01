@@ -122,12 +122,29 @@ def _process(state, message):
         state["canh_bao"] = True
     if warning and (state["muc_canh_bao"] is None or warning == "khan_cap"):
         state["muc_canh_bao"] = warning
-    if not state["co"] and not state["khong"]:
+    if not found and not absent:
+        intent = conversation.conversational_intent(message)
+        if intent == "advice" and state["co"]:
+            return {
+                "loai": "tu_van",
+                "tin_nhan": "Dựa trên những triệu chứng bạn đã kể, đây là một số gợi ý chăm sóc hỗ trợ chung:",
+                "tu_van": conversation.symptom_advice(
+                    [bot.ten_tc(i) for i in sorted(set(state["co"]))], state["tuoi"]
+                )
+            }
+        if intent == "explain" and state["co"]:
+            result = _result(state)
+            result["loai"] = "ket_qua_tham_khao_tam_thoi"
+            result["tin_nhan"] = "Đây là bảng đối chiếu tạm thời từ các triệu chứng hiện đã ghi nhận; câu hỏi phân biệt vẫn có thể giúp làm rõ thêm."
+            return result
         reply = conversation.conversational_reply(
             message, state["tuoi"], bot.nhom_tuoi(state["tuoi"]), bool(state["co"])
         )
         return reply or {"loai": "chua_hieu", "tin_nhan":
                 "Mình chưa nhận diện được triệu chứng cụ thể. Bạn có thể kể bằng lời tự nhiên: vị trí khó chịu, triệu chứng, bắt đầu từ khi nào và mức độ ảnh hưởng nhé."}
+    if not state["co"]:
+        return {"loai": "chua_hieu", "tin_nhan":
+                "Mình đã ghi nhận những triệu chứng bạn phủ nhận, nhưng cần ít nhất một triệu chứng bạn đang gặp để đối chiếu dữ liệu bệnh. Bạn đang khó chịu điều gì?"}
     return _continue(state)
 
 
