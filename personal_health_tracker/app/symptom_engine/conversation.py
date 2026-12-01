@@ -32,31 +32,36 @@ def conversational_intent(message: str) -> str:
     return "unknown"
 
 
+def _has_phrase(text: str, phrases: tuple[str, ...]) -> bool:
+    return any(re.search(r"(?<![a-z0-9])" + re.escape(phrase) + r"(?![a-z0-9])", text)
+               for phrase in phrases)
+
+
 def symptom_advice(symptom_names: list[str], age: int) -> dict:
     """Return cautious, non-drug self-care and escalation advice by symptom cluster."""
     names = " ".join(_norm(x) for x in symptom_names)
     advice = []
-    if any(x in names for x in ("sot", "fever", "nong nguoi")):
+    if _has_phrase(names, ("sot", "fever", "nong nguoi")):
         advice += [
             "Nghỉ ngơi, duy trì uống nước phù hợp nếu bạn không được nhân viên y tế dặn hạn chế dịch, và theo dõi nhiệt độ cũng như diễn biến triệu chứng.",
             "Ghi lại thời điểm bắt đầu sốt và các triệu chứng đi kèm để trao đổi với nhân viên y tế."
         ]
-    if any(x in names for x in ("ho", "dau hong", "nghet mui", "chay mui", "kho tho", "hut hoi")):
+    if _has_phrase(names, ("ho", "dau hong", "nghet mui", "chay mui", "kho tho", "hut hoi")):
         advice += [
             "Nghỉ ngơi, uống nước phù hợp nếu không bị dặn hạn chế dịch, và tránh khói thuốc, bụi hoặc tác nhân làm kích ứng đường hô hấp.",
             "Theo dõi nhịp thở, mức độ ho và khả năng ăn uống, sinh hoạt."
         ]
-    if any(x in names for x in ("tieu chay", "non", "buon non", "dau bung")):
+    if _has_phrase(names, ("tieu chay", "non", "buon non", "dau bung")):
         advice += [
             "Nếu nôn hoặc tiêu chảy, chú ý bù nước và điện giải bằng dung dịch phù hợp theo hướng dẫn sử dụng.",
             "Theo dõi lượng nước tiểu, tình trạng khát/khô miệng và khả năng giữ được nước."
         ]
-    if any(x in names for x in ("dau dau", "chong mat", "choang")):
+    if _has_phrase(names, ("dau dau", "chong mat", "choang")):
         advice += [
             "Tạm nghỉ ở nơi an toàn, tránh lái xe hoặc vận hành máy móc khi còn chóng mặt.",
             "Ghi nhận thời điểm khởi phát, mức độ đau và các dấu hiệu đi kèm."
         ]
-    if any(x in names for x in ("phat ban", "ngua", "noi me day", "sung moi", "sung luoi")):
+    if _has_phrase(names, ("phat ban", "ngua", "noi me day", "sung moi", "sung luoi")):
         advice += [
             "Tránh gãi và tránh tự thử sản phẩm mới có thể làm kích ứng thêm; ghi lại yếu tố xuất hiện trước triệu chứng."
         ]
