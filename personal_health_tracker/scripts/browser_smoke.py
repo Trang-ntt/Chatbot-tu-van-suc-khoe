@@ -162,7 +162,7 @@ def main() -> None:
                 page.wait_for_selector("#viewerWorkspace", state="visible", timeout=10000)
                 assert not page.locator("#workspace").is_visible()
                 assert page.locator("#mainNav").get_by_role("button", name="Dữ liệu được chia sẻ").is_visible()
-                assert page.locator("#viewerWorkspace").inner_text().includes("Chưa có ai chia sẻ dữ liệu với bạn.")
+                assert "Chưa có ai chia sẻ dữ liệu với bạn." in page.locator("#viewerWorkspace").inner_text()
                 page.wait_for_timeout(350)
                 page.screenshot(path=str(screenshots / "07-khong-gian-viewer.png"), full_page=True)
                 print("STEP: viewer role is isolated to shared-data workspace", flush=True)
