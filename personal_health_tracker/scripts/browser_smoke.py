@@ -163,6 +163,7 @@ def main() -> None:
                 assert not page.locator("#workspace").is_visible()
                 assert page.locator("#mainNav").get_by_role("button", name="Dữ liệu được chia sẻ").is_visible()
                 assert "Chưa có ai chia sẻ dữ liệu với bạn." in page.locator("#viewerWorkspace").inner_text()
+                assert page.locator("#sharedLoadButton").is_disabled()
                 page.wait_for_timeout(350)
                 page.screenshot(path=str(screenshots / "07-khong-gian-viewer.png"), full_page=True)
                 print("STEP: viewer role is isolated to shared-data workspace", flush=True)
@@ -178,6 +179,8 @@ def main() -> None:
                 assert not page.locator("#workspace").is_visible()
                 assert page.locator("#mainNav").get_by_role("button", name="Quản trị tài khoản").is_visible()
                 assert page.locator("#mainNav").get_by_role("button", name="Hồ sơ cá nhân").count() == 0
+                assert "Quản trị viên (không chỉnh sửa vai trò)" in page.locator("#adminUsers").inner_text()
+                assert page.locator("#adminUsers select").count() == 2
                 page.wait_for_timeout(350)
                 page.screenshot(path=str(screenshots / "08-khong-gian-admin.png"), full_page=True)
                 print("STEP: admin role is limited to account and role management", flush=True)
