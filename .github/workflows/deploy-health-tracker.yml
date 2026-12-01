@@ -59,7 +59,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: browser-smoke-diagnostics-${{ github.sha }}
-          path: /tmp/health-tracker-browser-smoke.log
+          path: |
+            /tmp/health-tracker-browser-smoke.log
+            /tmp/health-tracker-browser-screenshots/**
           if-no-files-found: ignore
           retention-days: 7
       - name: Verify root ASGI entry point
