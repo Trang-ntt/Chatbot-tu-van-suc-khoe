@@ -17,9 +17,13 @@ def conversational_intent(message: str) -> str:
     text = _norm(message)
     if re.search(r"^(xin chao|chao|hello|hi|alo|chao ban)(\b|$)", text):
         return "greeting"
-    if any(x in text for x in ("ban la ai", "ban co the lam gi", "giup duoc gi", "huong dan toi", "cach su dung")):
+    if any(x in text for x in ("ban la ai", "ban co the lam gi", "ban co the giup gi", "ban co the tu van", "tu van cho toi", "giup duoc gi", "ban giup duoc gi", "huong dan toi", "cach su dung")):
         return "capabilities"
-    if any(x in text for x in ("toi nen lam gi", "nen lam gi bay gio", "tu van giup", "loi khuyen", "cach cham soc", "xu tri the nao")):
+    if any(x in text for x in ("cam on", "cam on ban", "thanks")):
+        return "thanks"
+    if any(x in text for x in ("tam biet", "hen gap lai", "toi di day")):
+        return "farewell"
+    if any(x in text for x in ("toi nen lam gi", "nen lam gi bay gio", "bay gio sao", "gio toi phai lam gi", "tu van giup", "loi khuyen", "cach cham soc", "xu tri the nao")):
         return "advice"
     if any(x in text for x in ("vi sao lai", "tai sao lai", "giai thich ket qua", "benh nao", "ket qua cua toi")):
         return "explain"
@@ -89,6 +93,10 @@ def conversational_reply(message: str, age: int, age_group: str, has_symptoms: b
             "loai": "tro_chuyen",
             "tin_nhan": "Bạn cứ kể tự nhiên như đang nhắn tin: triệu chứng gì, bắt đầu khi nào, mức độ ra sao và có dấu hiệu nào đi kèm. Mình sẽ nhận diện triệu chứng, hỏi câu phân biệt khi cần, giải thích kết quả tham khảo và nhắc khi có dấu hiệu cần đi khám. Mình không thay thế bác sĩ."
         }
+    if intent == "thanks":
+        return {"loai": "tro_chuyen", "tin_nhan": "Không có gì. Nếu còn điều gì khiến bạn lo lắng, cứ nhắn tiếp nhé."}
+    if intent == "farewell":
+        return {"loai": "tro_chuyen", "tin_nhan": "Chúc bạn luôn khỏe. Nếu triệu chứng nặng lên hoặc xuất hiện dấu hiệu nguy hiểm, hãy liên hệ cơ sở y tế thay vì chờ chatbot."}
     if intent == "advice" and not has_symptoms:
         return {
             "loai": "tro_chuyen",
