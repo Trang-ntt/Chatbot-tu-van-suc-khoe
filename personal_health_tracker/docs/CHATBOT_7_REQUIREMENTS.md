@@ -10,6 +10,14 @@
 | 6 | Cảnh báo nguy hiểm | Kiểm tra dấu hiệu cấp cứu trước khi xử lý câu trả lời có/không và trước khi tiếp tục hỏi. | Test trường hợp người dùng đang ở câu hỏi tiếp theo nhưng trả lời kèm khó thở dữ dội. Cảnh báo cấp cứu tách khỏi dấu hiệu cần đánh giá sớm. |
 | 7 | Giải thích kết quả | Hiển thị triệu chứng xác nhận/phủ nhận và triệu chứng nào góp phần hỗ trợ từng bệnh theo tần suất trong ma trận huấn luyện. | Nêu rõ tần suất có điều kiện không phải xác suất mắc bệnh và không chứng minh quan hệ nhân quả. |
 
+## Bổ sung sau rà soát trải nghiệm hội thoại
+
+- Chatbot tiếp nhận chào hỏi và câu hỏi tự nhiên, không yêu cầu người dùng chỉ nhập tên triệu chứng.
+- Người dùng có thể hỏi lời khuyên sau khi kể triệu chứng; câu hỏi này không được hiểu nhầm thành câu trả lời "không" cho câu hỏi phân biệt.
+- Trợ lý cá nhân dùng tuổi và chỉ số đã lưu để trình bày bối cảnh, xu hướng và ngưỡng cá nhân; không dùng chúng để xếp hạng bệnh khi dữ liệu huấn luyện không có các biến đó.
+- Giới tính có thể để trống; không suy đoán giới tính.
+- Lịch sử phiên cá nhân phải lọc theo chủ sở hữu.
+
 ## Quy tắc an toàn
 
 Chatbot không chẩn đoán, không kê đơn, không đề xuất liều thuốc. Khi có dấu hiệu cấp cứu, dừng hỏi và khuyến nghị gọi cấp cứu/đến cơ sở y tế ngay. Không dùng điểm phù hợp để trì hoãn chăm sóc y tế.
