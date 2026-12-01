@@ -392,6 +392,16 @@ def personal_assistant_message(x: ChatMessage, u=Depends(only_user)):
         "Chatbot chỉ hỗ trợ tham khảo và hiển thị dữ liệu bạn đã nhập; không chẩn đoán, "
         "không kê đơn và không thay thế nhân viên y tế."
     )
+    # Store the complete, owner-scoped assistant response so restored history matches the live chat.
+    with connect() as db:
+        row = db.execute("SELECT state_json FROM chat_sessions WHERE id=? AND owner_id=?",
+                         (x.session_id, u["id"])).fetchone()
+        if row:
+            state = json.loads(row["state_json"])
+            if state.get("messages") and state["messages"][-1].get("role") == "assistant":
+                state["messages"][-1]["response"] = response
+                db.execute("UPDATE chat_sessions SET state_json=? WHERE id=? AND owner_id=?",
+                           (json.dumps(state, ensure_ascii=False), x.session_id, u["id"]))
     return response
 
 
