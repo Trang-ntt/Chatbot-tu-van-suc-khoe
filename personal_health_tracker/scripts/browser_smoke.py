@@ -38,6 +38,8 @@ def wait_for_server(process: subprocess.Popen, timeout: float = 30.0) -> None:
 
 
 def main() -> None:
+    screenshots = Path("/tmp/health-tracker-browser-screenshots")
+    screenshots.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="health-tracker-browser-") as temp_dir:
         env = os.environ.copy()
         env["DATABASE_PATH"] = str(Path(temp_dir) / "browser-smoke.db")
@@ -59,11 +61,14 @@ def main() -> None:
                 page.goto(BASE_URL, wait_until="networkidle")
                 print("STEP: opened integrated home page", flush=True)
                 assert page.get_by_text("HealthTrack", exact=False).count() > 0
+                assert not page.locator("#logoutButton").is_visible()
+                page.screenshot(path=str(screenshots / "01-trang-ban-dau.png"), full_page=True)
 
                 # Guest symptom analysis must work before login.
                 page.get_by_role("button", name="Phân tích triệu chứng").click()
                 print("STEP: opened guest symptom analysis", flush=True)
                 assert page.locator("#guestSymptoms").is_visible()
+                page.screenshot(path=str(screenshots / "02-phan-tich-khach.png"), full_page=True)
                 page.locator("#guestAge").fill("23")
                 page.locator("#guestSex").select_option("nu")
                 page.get_by_role("button", name="Bắt đầu", exact=True).click()
@@ -95,6 +100,8 @@ def main() -> None:
                 page.locator("#login").get_by_role("button", name="Đăng nhập").click()
                 page.wait_for_selector("#workspace", state="visible", timeout=10000)
                 print("STEP: user login completed", flush=True)
+                assert page.locator("#logoutButton").is_visible()
+                page.screenshot(path=str(screenshots / "03-tong-quan-nguoi-dung.png"), full_page=True)
                 targets = {
                     "Tổng quan": "workspace",
                     "Hồ sơ cá nhân": "profile",
@@ -119,6 +126,7 @@ def main() -> None:
                 # Return to the personal assistant and verify its authenticated card is visible.
                 page.get_by_role("button", name="Chatbot cá nhân", exact=True).click()
                 assert page.locator("#personalAssistant").is_visible()
+                page.screenshot(path=str(screenshots / "04-chatbot-ca-nhan.png"), full_page=True)
                 page.locator("#personalAssistant").get_by_role("button", name="＋ Cuộc trò chuyện mới").click()
                 page.wait_for_function(
                     "() => document.querySelector('#personalChatLog').innerText.includes('đã kết nối')",
@@ -135,8 +143,15 @@ def main() -> None:
                 )
                 print("STEP: authenticated personal assistant chat and history flow ok", flush=True)
                 assert not page_errors, "Browser JavaScript errors: " + " | ".join(page_errors)
+                mobile = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1)
+                mobile.goto(BASE_URL, wait_until="networkidle")
+                mobile.screenshot(path=str(screenshots / "05-giao-dien-di-dong.png"), full_page=True)
+                dimensions = mobile.locator("body").evaluate("(element) => ({scrollWidth: element.scrollWidth, clientWidth: element.clientWidth})")
+                assert dimensions["scrollWidth"] <= dimensions["clientWidth"], f"Mobile layout overflows horizontally: {dimensions}"
+                print("STEP: mobile viewport 390px has no horizontal page overflow", flush=True)
                 browser.close()
-                print("Browser smoke test passed: guest analysis, login, and 13 user navigation targets.")
+                print("Browser smoke test passed: guest analysis, login, 13 user navigation targets, and mobile viewport.")
+                print("SCREENSHOTS: " + str(screenshots), flush=True)
         finally:
             process.terminate()
             try:
