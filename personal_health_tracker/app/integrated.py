@@ -11,6 +11,7 @@ from .db import connect
 from .analytics import analyze_series
 from .main import current_user, only_user
 from .symptom_engine import bot
+from .symptom_engine import conversation
 
 router = APIRouter()
 MAX_CHAT_TEXT = 2000
@@ -18,7 +19,7 @@ MAX_CHAT_TEXT = 2000
 
 class SymptomStart(BaseModel):
     age: int = Field(ge=1, le=119)
-    sex: str
+    sex: str = ""
 
 
 class ChatMessage(BaseModel):
@@ -52,14 +53,14 @@ def _sex(value: str) -> str:
         return "nam"
     if s in {"nữ", "nu", "female", "f"}:
         return "nu"
-    raise HTTPException(400, "Chức năng mô hình hiện cần chọn giới tính nam hoặc nữ. Đây chỉ là thông tin đầu vào tham khảo.")
+    return "khong_ro"
 
 
 def _new_session(owner_id: Optional[int], age: int, sex: str) -> str:
     sid = uuid.uuid4().hex
     state = {"tuoi": age, "gioi": sex, "co": [], "khong": [], "da_hoi": [],
              "so_cau_hoi": 0, "cau_hoi_dang_cho": None, "canh_bao": False,
-             "muc_canh_bao": None}
+             "muc_canh_bao": None, "messages": [], "title": "Cuộc trò chuyện mới"}
     with connect() as db:
         db.execute(
             "INSERT INTO chat_sessions(id,owner_id,age,sex,state_json) VALUES(?,?,?,?,?)",
@@ -88,6 +89,7 @@ def _result(state):
         "trieu_chung_khong": [bot.ten_tc(i) for i in sorted(denied)],
         "danh_sach_benh": diseases,
         "nhom_tuoi_nguoi_dung": bot.nhom_tuoi(state["tuoi"]),
+        "tu_van": conversation.symptom_advice([bot.ten_tc(i) for i in sorted(confirmed)], state["tuoi"]),
         "canh_bao": state["canh_bao"],
         "muc_canh_bao": state["muc_canh_bao"],
         "loi_khuyen": (
@@ -121,8 +123,11 @@ def _process(state, message):
     if warning and (state["muc_canh_bao"] is None or warning == "khan_cap"):
         state["muc_canh_bao"] = warning
     if not state["co"] and not state["khong"]:
-        return {"loai": "chua_hieu", "tin_nhan":
-                "Mình chưa nhận diện được triệu chứng. Bạn thử mô tả ngắn như: sốt, ho, đau họng, nghẹt mũi hoặc khó thở nhé."}
+        reply = conversation.conversational_reply(
+            message, state["tuoi"], bot.nhom_tuoi(state["tuoi"]), bool(state["co"])
+        )
+        return reply or {"loai": "chua_hieu", "tin_nhan":
+                "Mình chưa nhận diện được triệu chứng cụ thể. Bạn có thể kể bằng lời tự nhiên: vị trí khó chịu, triệu chứng, bắt đầu từ khi nào và mức độ ảnh hưởng nhé."}
     return _continue(state)
 
 
@@ -142,21 +147,28 @@ def _message(session_id, owner_id, message):
     if not text:
         raise HTTPException(400, "Bạn hãy nhập nội dung trước khi gửi.")
 
+    # Keep a compact transcript in the existing session row; no separate chat database is needed.
+    state.setdefault("messages", []).append({"role": "user", "content": text})
+    if state.get("title") == "Cuộc trò chuyện mới":
+        state["title"] = text[:52] + ("…" if len(text) > 52 else "")
+
     # Emergency screening runs before interpreting a pending yes/no question.
     warning = bot.phan_loai_canh_bao(text)
     if warning == "khan_cap":
         state["canh_bao"] = True
         state["muc_canh_bao"] = "khan_cap"
         state["cau_hoi_dang_cho"] = None
-        with connect() as db:
-            db.execute("UPDATE chat_sessions SET state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",
-                       (json.dumps(state, ensure_ascii=False), session_id))
-        return {
+        response = {
             "loai": "canh_bao_cap_cuu",
             "muc_canh_bao": "khan_cap",
             "tin_nhan": "Mình phát hiện dấu hiệu có thể nguy hiểm. Hãy gọi cấp cứu hoặc đến cơ sở y tế gần nhất ngay; không chờ chatbot hỏi tiếp hay hoàn tất phân tích.",
             "canh_bao_cap_cuu": "Ưu tiên an toàn: gọi cấp cứu tại địa phương hoặc nhờ người bên cạnh đưa đến cơ sở y tế ngay. Không tự lái xe nếu đang choáng, ngất hoặc khó thở nặng."
         }
+        state["messages"].append({"role": "assistant", "response": response})
+        with connect() as db:
+            db.execute("UPDATE chat_sessions SET state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",
+                       (json.dumps(state, ensure_ascii=False), session_id))
+        return response
 
     if warning == "can_danh_gia_som":
         state["muc_canh_bao"] = "can_danh_gia_som"
@@ -176,14 +188,15 @@ def _message(session_id, owner_id, message):
     else:
         response = _process(state, text)
 
-    with connect() as db:
-        db.execute("UPDATE chat_sessions SET state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",
-                   (json.dumps(state, ensure_ascii=False), session_id))
     if warning == "can_danh_gia_som":
         response["canh_bao_danh_gia_som"] = (
             "Bạn mô tả dấu hiệu cần được nhân viên y tế đánh giá sớm. Nếu triệu chứng nặng lên, "
             "xuất hiện khó thở dữ dội, đau ngực dữ dội, ngất hoặc dấu hiệu đột quỵ, hãy gọi cấp cứu ngay."
         )
+    state["messages"].append({"role": "assistant", "response": response})
+    with connect() as db:
+        db.execute("UPDATE chat_sessions SET state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",
+                   (json.dumps(state, ensure_ascii=False), session_id))
     return response
 
 def _personal_context(user_id):
@@ -290,9 +303,9 @@ def start_personal_assistant(u=Depends(only_user)):
             age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
         except ValueError:
             age = None
-    if age is None or profile.get("sex") not in {"Nam", "Nữ"}:
-        raise HTTPException(400, "Hãy cập nhật ngày sinh và giới tính Nam/Nữ trong Hồ sơ cá nhân trước khi dùng chatbot cá nhân. Bạn vẫn có thể dùng Phân tích triệu chứng độc lập.")
-    sid = _new_session(u["id"], age, _sex(profile["sex"]))
+    if age is None:
+        raise HTTPException(400, "Hãy cập nhật ngày sinh trong Hồ sơ cá nhân để chatbot có thể hiển thị nhóm tuổi. Giới tính có thể để trống nếu bạn không muốn khai báo.")
+    sid = _new_session(u["id"], age, _sex(profile.get("sex", "")))
     return {"session_id": sid, "tin_nhan":
             "Mình đã kết nối với hồ sơ và các chỉ số mới nhất của tài khoản bạn. Bạn có thể hỏi về xu hướng hoặc mô tả triệu chứng.",
             "health_context": context["summary"], "che_do": "personal"}
@@ -304,6 +317,11 @@ def personal_assistant_message(x: ChatMessage, u=Depends(only_user)):
     context = _personal_context(u["id"])
     response["health_context"] = context["summary"]
     response["health_insights"] = context["health_insights"]
+    response["boi_canh_chi_so"] = (
+        "Các chỉ số sức khỏe được dùng để tóm tắt xu hướng và đối chiếu ngưỡng cá nhân đã cài đặt. "
+        "Bộ dữ liệu huấn luyện bệnh hiện tại chỉ chứa triệu chứng, không chứa các chỉ số này; "
+        "vì vậy chúng không được đưa vào phép xếp hạng bệnh và không thể tự xác nhận một chẩn đoán."
+    )
     if response.get("loai") == "chua_hieu":
         response["loai"] = "tu_van_ca_nhan"
         if context["health_insights"]:
