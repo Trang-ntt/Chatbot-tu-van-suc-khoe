@@ -62,12 +62,16 @@ def main() -> None:
                 print("STEP: opened integrated home page", flush=True)
                 assert page.get_by_text("HealthTrack", exact=False).count() > 0
                 assert not page.locator("#logoutButton").is_visible()
+                assert page.locator("#guestSymptoms").is_visible()
+                assert not page.locator("#login").is_visible()
+                page.wait_for_timeout(350)
                 page.screenshot(path=str(screenshots / "01-trang-ban-dau.png"), full_page=True)
 
                 # Guest symptom analysis must work before login.
                 page.get_by_role("button", name="Phân tích triệu chứng").click()
                 print("STEP: opened guest symptom analysis", flush=True)
                 assert page.locator("#guestSymptoms").is_visible()
+                page.wait_for_timeout(350)
                 page.screenshot(path=str(screenshots / "02-phan-tich-khach.png"), full_page=True)
                 page.locator("#guestAge").fill("23")
                 page.locator("#guestSex").select_option("nu")
@@ -94,6 +98,9 @@ def main() -> None:
 
                 # Sign in and verify each user navigation target is actually visible.
                 page.locator("#mainNav").get_by_role("button", name="Đăng nhập").click()
+                page.wait_for_timeout(350)
+                assert page.locator("#login").is_visible()
+                page.screenshot(path=str(screenshots / "03-form-dang-nhap.png"), full_page=True)
                 print("STEP: opened login form", flush=True)
                 page.locator("#username").fill("user_demo")
                 page.locator("#password").fill("UserDemo!2026")
@@ -101,7 +108,8 @@ def main() -> None:
                 page.wait_for_selector("#workspace", state="visible", timeout=10000)
                 print("STEP: user login completed", flush=True)
                 assert page.locator("#logoutButton").is_visible()
-                page.screenshot(path=str(screenshots / "03-tong-quan-nguoi-dung.png"), full_page=True)
+                page.wait_for_timeout(350)
+                page.screenshot(path=str(screenshots / "04-tong-quan-nguoi-dung.png"), full_page=True)
                 targets = {
                     "Tổng quan": "workspace",
                     "Hồ sơ cá nhân": "profile",
@@ -126,7 +134,8 @@ def main() -> None:
                 # Return to the personal assistant and verify its authenticated card is visible.
                 page.get_by_role("button", name="Chatbot cá nhân", exact=True).click()
                 assert page.locator("#personalAssistant").is_visible()
-                page.screenshot(path=str(screenshots / "04-chatbot-ca-nhan.png"), full_page=True)
+                page.wait_for_timeout(350)
+                page.screenshot(path=str(screenshots / "05-chatbot-ca-nhan.png"), full_page=True)
                 page.locator("#personalAssistant").get_by_role("button", name="＋ Cuộc trò chuyện mới").click()
                 page.wait_for_function(
                     "() => document.querySelector('#personalChatLog').innerText.includes('đã kết nối')",
@@ -145,7 +154,8 @@ def main() -> None:
                 assert not page_errors, "Browser JavaScript errors: " + " | ".join(page_errors)
                 mobile = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1)
                 mobile.goto(BASE_URL, wait_until="networkidle")
-                mobile.screenshot(path=str(screenshots / "05-giao-dien-di-dong.png"), full_page=True)
+                mobile.wait_for_timeout(350)
+                mobile.screenshot(path=str(screenshots / "06-giao-dien-di-dong.png"), full_page=True)
                 dimensions = mobile.locator("body").evaluate("(element) => ({scrollWidth: element.scrollWidth, clientWidth: element.clientWidth})")
                 assert dimensions["scrollWidth"] <= dimensions["clientWidth"], f"Mobile layout overflows horizontally: {dimensions}"
                 print("STEP: mobile viewport 390px has no horizontal page overflow", flush=True)
