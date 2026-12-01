@@ -505,3 +505,11 @@ def test_personal_chat_history_lasts_longer_than_guest_session(tmp_path, monkeyp
             "session_id": guest, "message": "Tôi bị ho"
         })
         assert expired.status_code == 410
+
+
+def test_yes_no_parser_accepts_natural_short_vietnamese_answers():
+    from app.symptom_engine import bot
+    assert bot.tra_loi_co_khong("Dạ có") is True
+    assert bot.tra_loi_co_khong("Mình không") is False
+    assert bot.tra_loi_co_khong("Không có") is False
+    assert bot.tra_loi_co_khong("Mình có đau đầu") is None
