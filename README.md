@@ -52,6 +52,7 @@ Chỉ dùng dữ liệu giả lập và tài khoản demo để kiểm thử.
 - Chatbot cá nhân sau đăng nhập, chỉ đọc hồ sơ và số đo của tài khoản hiện tại; số đo dùng để phân tích xu hướng/ngưỡng cá nhân, không tự biến thành kết luận bệnh.
 - Danh mục triệu chứng, nhận diện từ điển/đồng nghĩa và tùy chọn PhoBERT-SimCSE; giữ nguyên mô hình Naive Bayes và bộ dữ liệu bệnh–triệu chứng.
 - Lịch thuốc, ghi nhận đã uống, yêu cầu tái khám mô phỏng và nhắc trình duyệt.
+- Lịch sử chatbot cá nhân được lưu riêng theo tài khoản tối đa 90 ngày; phiên khách hết hạn sau 12 giờ.
 - Chia sẻ dữ liệu có đồng ý, xem dữ liệu được chia sẻ, xuất Excel/PDF.
 
 Các mục chức năng được điều hướng trong cùng trang; sau khi đăng nhập, thanh điều hướng sẽ hiện theo vai trò.
