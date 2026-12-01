@@ -43,9 +43,9 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 .chat-details{margin:8px 0 10px 12px;padding:9px 12px;border:1px solid #e3e9e6;border-radius:10px;background:#f8fbf9;color:#53615b;font-size:13px}.chat-details summary{cursor:pointer;color:#287b5c;font-weight:600}.chat-details-body{white-space:pre-wrap;line-height:1.55;margin-top:9px}.chat-line.bot{max-width:82%;line-height:1.55}.chat-line.user{max-width:82%}</style></head><body><header><b>HealthTrack · Theo dõi sức khỏe</b><span id="who">Chưa đăng nhập</span><button id="logoutButton" onclick="location.reload()" style="display:none;width:auto;margin:0">Đăng xuất</button></header>
 <nav id="mainNav" aria-label="Điều hướng chính">
 <button onclick="goPage('login')">Đăng nhập</button>
-<button onclick="goPage('guestSymptoms')">Phân tích triệu chứng</button>
+<button class="active" onclick="goPage('guestSymptoms')">Phân tích triệu chứng</button>
 </nav><main>
-<section class="card" id="login"><h2>Đăng nhập</h2><div class="row"><input id="username" placeholder="Tên đăng nhập"><input id="password" type="password" placeholder="Mật khẩu"></div><button onclick="signIn()">Đăng nhập</button><button onclick="register()">Tạo tài khoản người dùng</button><p class="muted">Tài khoản demo: user_demo / UserDemo!2026 · viewer_demo / ViewerDemo!2026 · admin_demo / AdminDemo!2026</p><p class="muted">Tài khoản demo được tạo bằng lệnh python -m app.seed_demo.</p></section>
+<section class="card" id="login" style="display:none"><h2>Đăng nhập</h2><div class="row"><input id="username" placeholder="Tên đăng nhập"><input id="password" type="password" placeholder="Mật khẩu"></div><button onclick="signIn()">Đăng nhập</button><button onclick="register()">Tạo tài khoản người dùng</button><p class="muted">Tài khoản demo: user_demo / UserDemo!2026 · viewer_demo / ViewerDemo!2026 · admin_demo / AdminDemo!2026</p><p class="muted">Tài khoản demo được tạo bằng lệnh python -m app.seed_demo.</p></section>
 
 <section class="card chat-page" id="guestSymptoms">
 <div class="chat-shell">
@@ -325,7 +325,6 @@ async function checkMedicationNotifications(){
 $('appointmentTime').value=new Date(Date.now()+86400000).toISOString().slice(0,16);
 $('medStart').value=new Date().toISOString().slice(0,10);
 if('Notification'in window&&Notification.permission==='default'){/* Permission is requested only after user clicks the notification area. */}
-goPage('guestSymptoms');
 loadSymptomCatalog();
 ['guestChatText','personalChatText'].forEach(id=>{const field=$(id);if(field)field.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();id==='guestChatText'?sendGuestChat():sendPersonalChat()}})});
 setInterval(checkMedicationNotifications,60000);
