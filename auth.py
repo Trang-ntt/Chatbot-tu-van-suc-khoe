@@ -1,38 +1,25 @@
-import os
 import datetime as dt
-import jwt
+import os
 
-from fastapi import Security, HTTPException
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+import jwt
+from fastapi import HTTPException, Request, Security
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from database import query
 
-
-JWT_SECRET = os.getenv(
-    "JWT_SECRET",
-    "change-this-secret-key-to-at-least-32-chars"
-)
-
+JWT_SECRET = os.getenv("JWT_SECRET", "change-this-secret-key-to-at-least-32-chars")
 JWT_ALGORITHM = "HS256"
-
-# Tạo cơ chế Bearer Token cho Swagger
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def make_token(user):
-    exp = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)
-
+    expires_at = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)
     payload = {
         "sub": str(user["UserId"]),
-        "role": user["Role"],
-        "exp": exp
+        "role": user.get("Role", "user"),
+        "exp": expires_at,
     }
-
-    return jwt.encode(
-        payload,
-        JWT_SECRET,
-        algorithm=JWT_ALGORITHM
-    )
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 
 def public_user(user):
@@ -40,95 +27,43 @@ def public_user(user):
         "UserId": user["UserId"],
         "FullName": user["FullName"],
         "Email": user["Email"],
-        "Role": user["Role"]
+        "Phone": user.get("Phone"),
+        "Role": user["Role"],
     }
 
 
 def current_user(
-    credentials: HTTPAuthorizationCredentials | None = Security(bearer_scheme)
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Security(bearer_scheme),
 ):
-    # Không có token
-    if not credentials:
-        raise HTTPException(
-            status_code=401,
-            detail="Vui lòng đăng nhập"
-        )
+    if not credentials or not credentials.credentials:
+        raise HTTPException(status_code=401, detail="Vui lòng đăng nhập")
 
-    # Lấy JWT
-    token = credentials.credentials
-
-    if not token:
-        raise HTTPException(
-            status_code=401,
-            detail="Token đăng nhập không hợp lệ"
-        )
-
-    # Giải mã JWT
     try:
-        data = jwt.decode(
-            token,
+        payload = jwt.decode(
+            credentials.credentials,
             JWT_SECRET,
-            algorithms=[JWT_ALGORITHM]
+            algorithms=[JWT_ALGORITHM],
         )
+        user_id = int(payload.get("sub", ""))
+    except (jwt.ExpiredSignatureError, jwt.InvalidTokenError, TypeError, ValueError):
+        raise HTTPException(status_code=401, detail="Token không hợp lệ hoặc đã hết hạn")
 
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(
-            status_code=401,
-            detail="Phiên đăng nhập đã hết hạn, hãy đăng nhập lại"
-        )
-
-    except jwt.InvalidTokenError:
-        raise HTTPException(
-            status_code=401,
-            detail="Token đăng nhập không hợp lệ"
-        )
-
-    # Lấy UserId
-    user_id = data.get("sub")
-
-    if not user_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Token không chứa UserId"
-        )
-
-    try:
-        user_id = int(user_id)
-    except (ValueError, TypeError):
-        raise HTTPException(
-            status_code=401,
-            detail="UserId trong token không hợp lệ"
-        )
-
-    # Kiểm tra User trong database
     try:
         user = query(
             "SELECT * FROM Users WHERE UserId = ?",
             (user_id,),
-            one=True
+            one=True,
         )
+    except Exception:
+        raise HTTPException(status_code=500, detail="Không thể truy cập cơ sở dữ liệu")
 
-    except Exception as e:
-        print("Lỗi truy vấn Users:", e)
+    if not user or not user.get("IsActive", 1):
+        raise HTTPException(status_code=403, detail="Tài khoản không tồn tại hoặc đã bị khóa")
 
-        raise HTTPException(
-            status_code=500,
-            detail="Không thể truy cập cơ sở dữ liệu"
-        )
-
-    if not user:
-        raise HTTPException(
-            status_code=403,
-            detail="Tài khoản không tồn tại hoặc đã bị khóa"
-        )
-
-    # Kiểm tra tài khoản
-    is_active = user.get("IsActive", 1)
-
-    if not is_active:
-        raise HTTPException(
-            status_code=403,
-            detail="Tài khoản đã bị khóa"
-        )
+    # Viewer là tài khoản chỉ đọc. Quyền được kiểm tra từ DB ở mỗi request,
+    # không tin role được nhúng trong JWT cũ.
+    if user.get("Role") == "viewer" and request.method not in ("GET", "HEAD", "OPTIONS"):
+        raise HTTPException(status_code=403, detail="Tài khoản viewer chỉ được xem dữ liệu đã chia sẻ")
 
     return user

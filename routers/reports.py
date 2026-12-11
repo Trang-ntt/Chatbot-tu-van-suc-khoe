@@ -488,3 +488,121 @@ def export_mine(user=Depends(current_user)):
             status_code=500,
             detail=f"Lỗi xuất báo cáo: {str(e)}"
         )
+
+# ============================================================
+# XUẤT BÁO CÁO PDF
+# ============================================================
+
+from datetime import datetime
+from html import escape as html_escape
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+
+
+def _register_pdf_font():
+    """Đăng ký font Unicode để hiển thị tiếng Việt trên Windows/Linux."""
+    import os
+
+    candidates = [
+        os.path.join(os.environ.get("WINDIR", "C:/Windows"), "Fonts", "arial.ttf"),
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+    ]
+    for font_path in candidates:
+        if os.path.isfile(font_path):
+            try:
+                if "HealthBotUnicode" not in pdfmetrics.getRegisteredFontNames():
+                    pdfmetrics.registerFont(TTFont("HealthBotUnicode", font_path))
+                return "HealthBotUnicode"
+            except Exception:
+                continue
+    return "Helvetica"
+
+
+@router.get("/mine/pdf")
+def export_mine_pdf(user=Depends(current_user)):
+    """Xuất bản PDF tổng quan, chỉ chứa dữ liệu của tài khoản đang đăng nhập."""
+    user_id = user["UserId"]
+    try:
+        counts = [
+            ("Triệu chứng đã ghi nhận", "SELECT COUNT(*) AS total FROM Symptoms WHERE UserId = ?"),
+            ("Lần phân tích triệu chứng", "SELECT COUNT(*) AS total FROM SymptomChecks WHERE UserId = ?"),
+            ("Thuốc đang/theo dõi", "SELECT COUNT(*) AS total FROM Medications WHERE UserId = ?"),
+            ("Lịch tái khám", "SELECT COUNT(*) AS total FROM Appointments WHERE UserId = ?"),
+            ("Thông báo", "SELECT COUNT(*) AS total FROM Notifications WHERE UserId = ?"),
+        ]
+        rows = [["Hạng mục", "Số lượng"]]
+        for label, sql in counts:
+            result = query(sql, (user_id,), one=True) or {"total": 0}
+            rows.append([label, str(result.get("total", 0))])
+
+        output = BytesIO()
+        font_name = _register_pdf_font()
+        doc = SimpleDocTemplate(
+            output, pagesize=A4,
+            rightMargin=18 * mm, leftMargin=18 * mm,
+            topMargin=18 * mm, bottomMargin=18 * mm,
+            title="Báo cáo sức khỏe cá nhân HealthBot",
+            author="HealthBot"
+        )
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle(
+            "HealthBotTitle", parent=styles["Title"],
+            fontName=font_name, alignment=TA_CENTER,
+            fontSize=17, leading=22, spaceAfter=8
+        )
+        normal_style = ParagraphStyle(
+            "HealthBotNormal", parent=styles["BodyText"],
+            fontName=font_name, fontSize=10, leading=15
+        )
+        story = [
+            Paragraph("BÁO CÁO SỨC KHỎE CÁ NHÂN", title_style),
+            Paragraph("HealthBot – Báo cáo tổng quan dữ liệu cá nhân", normal_style),
+            Spacer(1, 8 * mm),
+            Paragraph("<b>Họ tên:</b> " + html_escape(str(user.get("FullName") or "")), normal_style),
+            Paragraph("<b>Email:</b> " + html_escape(str(user.get("Email") or "")), normal_style),
+            Paragraph("<b>Mã tài khoản:</b> " + str(user_id), normal_style),
+            Paragraph("<b>Thời điểm xuất:</b> " + datetime.now().strftime("%d/%m/%Y %H:%M"), normal_style),
+            Spacer(1, 6 * mm),
+        ]
+        table = Table(rows, colWidths=[115 * mm, 45 * mm], repeatRows=1)
+        table.setStyle(TableStyle([
+            ("FONTNAME", (0, 0), (-1, -1), font_name),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#DCEEF8")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#164E63")),
+            ("FONTNAME", (0, 0), (-1, 0), font_name),
+            ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#B8C7D1")),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ("TOPPADDING", (0, 0), (-1, -1), 7),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ]))
+        story.extend([
+            table,
+            Spacer(1, 8 * mm),
+            Paragraph(
+                "Lưu ý: Báo cáo chỉ phục vụ theo dõi cá nhân, không thay thế "
+                "chẩn đoán hoặc tư vấn của nhân viên y tế.",
+                normal_style
+            )
+        ])
+        doc.build(story)
+        output.seek(0)
+        return StreamingResponse(
+            output,
+            media_type="application/pdf",
+            headers={"Content-Disposition": 'attachment; filename="HealthBot_BaoCao.pdf"'}
+        )
+    except HTTPException:
+        raise
+    except Exception:
+        # Không đưa thông tin lỗi nội bộ hoặc câu SQL ra phản hồi công khai.
+        raise HTTPException(status_code=500, detail="Không thể tạo báo cáo PDF")
