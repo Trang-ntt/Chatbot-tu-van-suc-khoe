@@ -1,0 +1,515 @@
+import bcrypt
+from datetime import date, datetime, timedelta, timezone
+from fastapi.testclient import TestClient
+from app import db
+from app.main import app
+
+
+def make_user(conn, username, role="user"):
+    return conn.execute(
+        "INSERT INTO users(username,password_hash,role) VALUES(?,?,?)",
+        (username, bcrypt.hashpw(b"Password123!", bcrypt.gensalt()).decode(), role)
+    ).lastrowid
+
+
+def auth(client, username):
+    r = client.post("/api/auth/login", json={"username": username, "password": "Password123!"})
+    assert r.status_code == 200, r.text
+    return {"Authorization": "Bearer " + r.json()["access_token"]}
+
+
+def test_guest_symptom_analysis_works_without_login(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "guest.db"))
+    db.init_db()
+    with TestClient(app) as client:
+        start = client.post("/api/symptoms/start", json={"age": 23, "sex": "Nữ"})
+        assert start.status_code == 200, start.text
+        sid = start.json()["session_id"]
+        result = client.post("/api/symptoms/message", json={
+            "session_id": sid, "message": "Tôi bị sốt, ho và đau họng"
+        })
+        assert result.status_code == 200, result.text
+        assert result.json()["loai"] in {"cau_hoi", "ket_qua"}
+        assert client.post("/api/assistant/start").status_code == 401
+
+
+def test_personal_assistant_is_authenticated_and_user_scoped(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "assistant.db"))
+    db.init_db()
+    with db.connect() as conn:
+        first = make_user(conn, "first")
+        second = make_user(conn, "second")
+        for uid in (first, second):
+            conn.execute(
+                "INSERT INTO profiles(user_id,birth_date,sex) VALUES(?,?,?)",
+                (uid, "2000-01-01", "Nữ")
+            )
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at) VALUES(?,?,?,?,?)",
+            (first, "weight", 49, "kg", "2026-11-20T08:00:00+00:00")
+        )
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at) VALUES(?,?,?,?,?)",
+            (second, "weight", 91, "kg", "2026-11-20T08:00:00+00:00")
+        )
+    with TestClient(app) as client:
+        h1, h2 = auth(client, "first"), auth(client, "second")
+        sid = client.post("/api/assistant/start", headers=h1).json()["session_id"]
+        own = client.post("/api/assistant/message", headers=h1, json={
+            "session_id": sid, "message": "Tôi bị sốt và ho"
+        })
+        assert own.status_code == 200, own.text
+        assert "49" in own.json()["health_context"]
+        assert "91" not in own.json()["health_context"]
+        cross = client.post("/api/assistant/message", headers=h2, json={
+            "session_id": sid, "message": "Tôi bị đau đầu"
+        })
+        assert cross.status_code == 404
+
+
+def test_appointment_and_medication_workflows_are_user_scoped(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "care.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "careuser")
+        make_user(conn, "otheruser")
+    with TestClient(app) as client:
+        h1, h2 = auth(client, "careuser"), auth(client, "otheruser")
+        appointment = client.post("/api/appointments", headers=h1, json={
+            "specialty": "Nội tổng quát", "preferred_at": "2027-01-15T09:00:00+07:00",
+            "reason": "Khám sức khỏe định kỳ"
+        })
+        assert appointment.status_code == 200, appointment.text
+        appointment_id = appointment.json()["id"]
+        assert client.get("/api/appointments", headers=h2).json() == []
+        assert client.delete(f"/api/appointments/{appointment_id}", headers=h2).status_code == 404
+
+        med = client.post("/api/medications", headers=h1, json={
+            "name": "Thuốc demo", "instructions": "Theo đơn bác sĩ",
+            "schedule_times": ["08:00", "20:00"], "start_date": "2026-11-25",
+            "repeat_rule": "daily"
+        })
+        assert med.status_code == 200, med.text
+        listed = client.get("/api/medications", headers=h1).json()
+        assert listed[0]["name"] == "Thuốc demo"
+        assert client.get("/api/medications", headers=h2).json() == []
+        assert client.delete(f"/api/medications/{med.json()['id']}", headers=h2).status_code == 404
+
+
+def test_assistant_requires_profile_age_and_sex(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "profile-required.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "incomplete")
+    with TestClient(app) as client:
+        headers = auth(client, "incomplete")
+        response = client.post("/api/assistant/start", headers=headers)
+        assert response.status_code == 400
+        assert "Hồ sơ cá nhân" in response.json()["detail"]
+
+
+def test_medication_due_uses_browser_local_time(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "med-due.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "dueuser")
+    with TestClient(app) as client:
+        headers = auth(client, "dueuser")
+        today = date.today().isoformat()
+        saved = client.post("/api/medications", headers=headers, json={
+            "name": "Thuốc kiểm thử", "instructions": "Theo đơn",
+            "schedule_times": ["08:00"], "start_date": today,
+            "repeat_rule": "daily"
+        })
+        assert saved.status_code == 200, saved.text
+        due = client.get("/api/medications/due?local_time=" + today + "T08:00", headers=headers)
+        assert due.status_code == 200, due.text
+        assert len(due.json()) == 1
+        invalid = client.get("/api/medications/due?local_time=bad-time", headers=headers)
+        assert invalid.status_code == 400
+
+
+def test_personal_chatbot_analyzes_saved_health_metrics(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "insights.db"))
+    db.init_db()
+    with db.connect() as conn:
+        uid = make_user(conn, "insightuser")
+        conn.execute(
+            "INSERT INTO profiles(user_id,birth_date,sex,health_goals) VALUES(?,?,?,?)",
+            (uid, "1998-06-01", "Nam", "Theo dõi cân nặng")
+        )
+        for value, stamp in ((70, "2026-11-19T08:00:00+00:00"),
+                             (71, "2026-11-20T08:00:00+00:00"),
+                             (72, "2026-11-21T08:00:00+00:00")):
+            conn.execute(
+                "INSERT INTO metrics(user_id,metric,value,unit,measured_at) VALUES(?,?,?,?,?)",
+                (uid, "weight", value, "kg", stamp)
+            )
+    with TestClient(app) as client:
+        headers = auth(client, "insightuser")
+        sid = client.post("/api/assistant/start", headers=headers).json()["session_id"]
+        response = client.post("/api/assistant/message", headers=headers, json={
+            "session_id": sid, "message": "Hãy phân tích xu hướng các chỉ số sức khỏe của tôi"
+        })
+        assert response.status_code == 200, response.text
+        payload = response.json()
+        assert payload["loai"] in {"tu_van_ca_nhan", "hoi_chi_so"}
+        weight = next(item for item in payload["health_insights"] if item["metric"] == "weight")
+        assert weight["trend"] == "tăng"
+        assert weight["record_count"] == 3
+
+
+def test_emergency_interrupts_pending_followup_question(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "emergency-first.db"))
+    db.init_db()
+    with TestClient(app) as client:
+        started = client.post("/api/symptoms/start", json={"age": 28, "sex": "Nữ"})
+        sid = started.json()["session_id"]
+        with db.connect() as conn:
+            row = conn.execute("SELECT state_json FROM chat_sessions WHERE id=?", (sid,)).fetchone()
+            state = json.loads(row["state_json"])
+            state["cau_hoi_dang_cho"] = 0
+            state["so_cau_hoi"] = 2
+            conn.execute("UPDATE chat_sessions SET state_json=? WHERE id=?",
+                         (json.dumps(state, ensure_ascii=False), sid))
+        response = client.post("/api/symptoms/message", json={
+            "session_id": sid, "message": "Có, tôi khó thở dữ dội"
+        })
+        assert response.status_code == 200, response.text
+        payload = response.json()
+        assert payload["loai"] == "canh_bao_cap_cuu"
+        assert payload["muc_canh_bao"] == "khan_cap"
+        assert "không chờ chatbot" in payload["tin_nhan"]
+
+
+def test_negated_red_flags_do_not_trigger_emergency():
+    from app.symptom_engine import bot
+    assert bot.phan_loai_canh_bao("Tôi không khó thở và không đau ngực") is None
+    assert bot.phan_loai_canh_bao("Tôi không bị khó thở nặng") is None
+
+
+def test_symptom_dictionary_covers_model_and_has_vietnamese_labels():
+    from app.symptom_engine import bot
+    assert set(bot.TCS) == set(bot.VI_TC)
+    assert set(bot.BENH) == set(bot.VI_BENH)
+    assert all(str(bot.VI_TC[key]).strip() and bot.VI_TC[key].casefold() != key.casefold()
+               for key in bot.TCS)
+    assert all(str(bot.VI_BENH[key]).strip() and bot.VI_BENH[key].casefold() != key.casefold()
+               for key in bot.BENH)
+    import re
+    allowed_symptom_terms = set("protein vitamin insulin cocaine heroin methamphetamine hiv aids hpv covid virus bacterial viral fungal fungus parasite polyp sarcoma lichen herpes herpangina cholesteatoma achalasia tic stress folate glucocorticoid hormone hormones dopamine serotonin cholesterol creatinine bilirubin hemoglobin hematocrit".split())
+    for english, vietnamese in bot.VI_TC.items():
+        source_words = set(re.findall(r"[a-z]{3,}", english.casefold()))
+        translated_words = set(re.findall(r"[a-z]{3,}", vietnamese.casefold()))
+        assert not ((source_words & translated_words) - allowed_symptom_terms), (english, vietnamese)
+    english_function_words = set("and or the of with due to after before from in on at for by as is are was were".split())
+    for english, vietnamese in bot.VI_BENH.items():
+        source_words = set(re.findall(r"[a-z]{2,}", english.casefold()))
+        translated_words = set(re.findall(r"[a-z]{2,}", vietnamese.casefold()))
+        assert not ((source_words & translated_words) & english_function_words), (english, vietnamese)
+
+
+def test_semantic_nlp_only_adds_symptom_candidates(monkeypatch):
+    from app.symptom_engine import bot
+    symptom_index = bot.TCS.index("shortness of breath")
+    monkeypatch.setattr(bot.semantic_nlp, "extract_semantic",
+                        lambda text, phrases: ({symptom_index}, set()))
+    present, absent = bot.trich("Tôi cảm thấy hụt hơi khi leo cầu thang")
+    assert symptom_index in present
+    assert symptom_index not in absent
+
+
+def test_disease_explanation_uses_confirmed_symptoms():
+    from app.symptom_engine import bot
+    symptom_index = bot.TCS.index("shortness of breath")
+    explanation = bot.giai_thich_benh(0, {symptom_index}, set())
+    assert explanation["trieu_chung_phu_hop"]
+    assert explanation["trieu_chung_phu_hop"][0]["ten"] == bot.ten_tc(symptom_index)
+    assert "dữ liệu huấn luyện" in explanation["giai_thich"]
+
+
+def test_age_and_sex_do_not_invent_disease_score_weights():
+    from app.symptom_engine import bot
+    symptom_index = bot.TCS.index("shortness of breath")
+    adult = bot.tinh({symptom_index}, set(), 25, "nam")
+    older = bot.tinh({symptom_index}, set(), 78, "nu")
+    assert adult == older
+    prostate = bot.thong_tin_tuoi("benign prostatic hyperplasia (bph)", 65, "nu")
+    assert prostate["phu_hop_tuoi"] == "Không áp dụng theo giới tính khai báo"
+
+
+def test_guest_symptom_catalog_exposes_model_vocabulary():
+    with TestClient(app) as client:
+        response = client.get("/api/symptoms/catalog")
+        assert response.status_code == 200
+        assert len(response.json()) == 377
+        assert all(item["name"] for item in response.json())
+
+
+def test_emergency_screening_does_not_misread_nasal_congestion():
+    from app.symptom_engine import bot
+    assert bot.phan_loai_canh_bao("Tôi bị sốt, ho và ngạt mũi") is None
+    assert bot.phan_loai_canh_bao("Tôi không có cảm giác khó thở") is None
+    assert bot.phan_loai_canh_bao("Tôi khó thở nhẹ") == "can_danh_gia_som"
+    assert bot.phan_loai_canh_bao("Tôi bị méo miệng đột ngột") == "khan_cap"
+
+
+def test_appointment_provider_and_browser_reminder_fields(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "appointment-reminder.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "apptuser")
+        make_user(conn, "apptother")
+    with TestClient(app) as client:
+        headers = auth(client, "apptuser")
+        now = datetime.now(timezone.utc)
+        preferred = (now + timedelta(minutes=30)).isoformat()
+        created = client.post("/api/appointments", headers=headers, json={
+            "specialty": "Tim mạch", "preferred_at": preferred,
+            "reason": "Tái khám huyết áp", "doctor_name": "Bác sĩ thử nghiệm",
+            "location": "Cơ sở mô phỏng", "remind_before_minutes": 60
+        })
+        assert created.status_code == 200, created.text
+        listed = client.get("/api/appointments", headers=headers)
+        assert listed.status_code == 200
+        assert listed.json()[0]["doctor_name"] == "Bác sĩ thử nghiệm"
+        assert listed.json()[0]["location"] == "Cơ sở mô phỏng"
+        local_clock = now.strftime("%Y-%m-%dT%H:%M")
+        due = client.get("/api/appointments/due?local_time=" + local_clock, headers=headers)
+        assert due.status_code == 200, due.text
+        assert len(due.json()) == 1
+        other = auth(client, "apptother")
+        assert client.get("/api/appointments/due?local_time=" + local_clock, headers=other).json() == []
+
+
+def test_medication_intake_log_is_user_scoped(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "medication-log.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "medloguser")
+        make_user(conn, "othermedlog")
+    with TestClient(app) as client:
+        headers = auth(client, "medloguser")
+        created = client.post("/api/medications", headers=headers, json={
+            "name": "Thuốc theo đơn", "instructions": "Theo hướng dẫn bác sĩ",
+            "schedule_times": ["08:00"], "start_date": date.today().isoformat(),
+            "repeat_rule": "daily"
+        })
+        assert created.status_code == 200, created.text
+        medication_id = created.json()["id"]
+        taken = client.post(f"/api/medications/{medication_id}/taken", headers=headers)
+        assert taken.status_code == 200, taken.text
+        logs = client.get(f"/api/medications/{medication_id}/logs", headers=headers)
+        assert logs.status_code == 200
+        assert len(logs.json()) == 1
+        other = auth(client, "othermedlog")
+        denied = client.get(f"/api/medications/{medication_id}/logs", headers=other)
+        assert denied.status_code == 404
+
+
+def test_symptom_nlp_status_endpoint_is_public_and_non_diagnostic():
+    with TestClient(app) as client:
+        response = client.get("/api/symptoms/nlp-status")
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["role"] == "Trích xuất/ngữ nghĩa triệu chứng; không quyết định bệnh"
+        assert "model" in payload and "enabled" in payload
+
+
+def test_one_page_navigation_exposes_all_user_functions():
+    from pathlib import Path
+    html = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    for section in ("profile", "metrics", "trends", "personalAssistant", "guestSymptoms",
+                    "appointments", "medications", "thresholds", "reminders", "alerts", "history", "shares"):
+        assert section in html
+    assert "scrollIntoView({behavior:'smooth'" in html
+    assert "loadSymptomCatalog()" in html
+    assert "health_insights" in html
+    assert "trieu_chung_phu_hop" in html
+
+
+def test_followup_question_selects_unasked_discriminative_symptom(monkeypatch):
+    import numpy as np
+    from app.symptom_engine import bot
+    synthetic = np.array([
+        [0.90, 0.10, 0.50, 0.40],
+        [0.10, 0.90, 0.50, 0.40],
+        [0.50, 0.50, 0.50, 0.40],
+    ])
+    monkeypatch.setattr(bot, "P", synthetic)
+    ranking = [(0.5, 0), (0.3, 1), (0.2, 2)]
+    first = bot.cau_hoi_tiep(ranking, set())
+    assert first in {0, 1}
+    second = bot.cau_hoi_tiep(ranking, {first})
+    assert second in {0, 1}
+    assert second != first
+    explanation = bot.giai_thich_cau_hoi(ranking, first)
+    assert "được chọn" in explanation and "phân biệt" in explanation
+
+
+def test_semantic_similarity_extractor_handles_multiple_and_negated_symptoms(monkeypatch):
+    import numpy as np
+    from app.symptom_engine import semantic_nlp
+    class FakeSentenceEncoder:
+        def encode(self, sentences, **kwargs):
+            vectors = []
+            for sentence in sentences:
+                value = str(sentence)
+                vectors.append([1.0, 0.0] if "ho" in value else [0.0, 1.0])
+            return np.asarray(vectors, dtype=float)
+    monkeypatch.setenv("PHOBERT_SEMANTIC", "1")
+    monkeypatch.setenv("PHOBERT_SIMILARITY_THRESHOLD", "0.78")
+    monkeypatch.setenv("PHOBERT_SIMILARITY_MARGIN", "0.04")
+    monkeypatch.setattr(semantic_nlp, "_load_model", lambda: FakeSentenceEncoder())
+    monkeypatch.setattr(semantic_nlp, "_tokenize", lambda value: value)
+    monkeypatch.setattr(semantic_nlp, "_phrase_cache_key", None)
+    present, absent = semantic_nlp.extract_semantic("Tôi bị ho và sốt", [("ho", 0), ("sot", 1)])
+    assert present == {0, 1}
+    assert absent == set()
+    present, absent = semantic_nlp.extract_semantic("Tôi không bị ho", [("ho", 0), ("sot", 1)])
+    assert present == set()
+    assert absent == {0}
+
+
+def test_guest_chat_supports_natural_greetings_and_optional_sex(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "natural-chat.db"))
+    db.init_db()
+    with TestClient(app) as client:
+        started = client.post("/api/symptoms/start", json={"age": 22, "sex": ""})
+        assert started.status_code == 200, started.text
+        sid = started.json()["session_id"]
+        greeting = client.post("/api/symptoms/message", json={
+            "session_id": sid, "message": "Xin chào, bạn có thể giúp gì?"
+        })
+        assert greeting.status_code == 200, greeting.text
+        assert greeting.json()["loai"] == "tro_chuyen"
+        assert "kể tự nhiên" in greeting.json()["tin_nhan"] or "Chào bạn" in greeting.json()["tin_nhan"]
+
+
+def test_symptom_result_contains_safe_age_aware_advice(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "advice.db"))
+    db.init_db()
+    with TestClient(app) as client:
+        started = client.post("/api/symptoms/start", json={"age": 70, "sex": ""})
+        sid = started.json()["session_id"]
+        response = client.post("/api/symptoms/message", json={
+            "session_id": sid, "message": "Tôi bị sốt và ho"
+        })
+        assert response.status_code == 200, response.text
+        payload = response.json()
+        # The engine may ask a discriminating follow-up first; the final result has advice.
+        for _ in range(6):
+            if payload.get("loai") == "ket_qua":
+                break
+            if payload.get("loai") == "cau_hoi":
+                payload = client.post("/api/symptoms/message", json={
+                    "session_id": sid, "message": "Không"
+                }).json()
+            else:
+                break
+        assert payload.get("loai") == "ket_qua"
+        assert payload["nhom_tuoi_nguoi_dung"] == "Người cao tuổi (từ 60 tuổi)"
+        assert payload["tu_van"]["goi_y_cham_soc"]
+        assert "65" in payload["tu_van"]["luu_y_nhom_tuoi"] or "nhóm tuổi" in payload["tu_van"]["luu_y_nhom_tuoi"]
+
+
+def test_personal_chat_history_is_persisted_and_user_scoped(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "chat-history.db"))
+    db.init_db()
+    with db.connect() as conn:
+        first = make_user(conn, "historyfirst")
+        second = make_user(conn, "historysecond")
+        for uid in (first, second):
+            conn.execute("INSERT INTO profiles(user_id,birth_date,sex) VALUES(?,?,?)",
+                         (uid, "1999-01-01", "Không muốn trả lời"))
+    with TestClient(app) as client:
+        h1, h2 = auth(client, "historyfirst"), auth(client, "historysecond")
+        started = client.post("/api/assistant/start", headers=h1)
+        assert started.status_code == 200, started.text
+        sid = started.json()["session_id"]
+        sent = client.post("/api/assistant/message", headers=h1, json={
+            "session_id": sid, "message": "Xin chào"
+        })
+        assert sent.status_code == 200, sent.text
+        listing = client.get("/api/assistant/sessions", headers=h1)
+        assert listing.status_code == 200
+        assert listing.json()[0]["session_id"] == sid
+        restored = client.get(f"/api/assistant/sessions/{sid}", headers=h1)
+        assert restored.status_code == 200
+        assert any(item["role"] == "user" and item["content"] == "Xin chào"
+                   for item in restored.json()["messages"])
+        assert client.get(f"/api/assistant/sessions/{sid}", headers=h2).status_code == 404
+
+
+def test_personal_chat_explains_metric_data_is_not_disease_input(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "metric-limits.db"))
+    db.init_db()
+    with db.connect() as conn:
+        uid = make_user(conn, "metriclimits")
+        conn.execute("INSERT INTO profiles(user_id,birth_date,sex) VALUES(?,?,?)",
+                     (uid, "1998-01-01", "Nam"))
+        conn.execute("INSERT INTO metrics(user_id,metric,value,unit,measured_at) VALUES(?,?,?,?,?)",
+                     (uid, "blood_pressure", 150, "mmHg", "2026-11-30T08:00:00+00:00"))
+    with TestClient(app) as client:
+        headers = auth(client, "metriclimits")
+        sid = client.post("/api/assistant/start", headers=headers).json()["session_id"]
+        response = client.post("/api/assistant/message", headers=headers, json={
+            "session_id": sid, "message": "Hãy xem huyết áp và cho biết tôi mắc bệnh gì"
+        })
+        assert response.status_code == 200, response.text
+        payload = response.json()
+        assert "không chứa" in payload["boi_canh_chi_so"]
+        assert "không thể dùng riêng" in payload["tin_nhan"] or payload["health_insights"]
+
+
+def test_user_can_ask_for_advice_without_answering_pending_yes_no(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "advice-followup.db"))
+    db.init_db()
+    with TestClient(app) as client:
+        started = client.post("/api/symptoms/start", json={"age": 30})
+        sid = started.json()["session_id"]
+        first = client.post("/api/symptoms/message", json={
+            "session_id": sid, "message": "Tôi bị sốt và ho"
+        }).json()
+        if first.get("loai") != "cau_hoi":
+            # Keep the test independent of the exact top discriminating question.
+            assert first.get("loai") in {"ket_qua", "ket_qua_tham_khao_tam_thoi"}
+        advice = client.post("/api/symptoms/message", json={
+            "session_id": sid, "message": "Vậy tôi nên làm gì?"
+        })
+        assert advice.status_code == 200, advice.text
+        payload = advice.json()
+        assert payload["loai"] == "tu_van"
+        assert payload["tu_van"]["goi_y_cham_soc"]
+
+
+def test_personal_chat_history_lasts_longer_than_guest_session(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "history-expiry.db"))
+    db.init_db()
+    with db.connect() as conn:
+        uid = make_user(conn, "expiryuser")
+        conn.execute("INSERT INTO profiles(user_id,birth_date,sex) VALUES(?,?,?)",
+                     (uid, "2000-01-01", ""))
+    with TestClient(app) as client:
+        headers = auth(client, "expiryuser")
+        personal = client.post("/api/assistant/start", headers=headers).json()["session_id"]
+        guest = client.post("/api/symptoms/start", json={"age": 26}).json()["session_id"]
+        old = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%d %H:%M:%S")
+        with db.connect() as conn:
+            conn.execute("UPDATE chat_sessions SET created_at=? WHERE id IN (?,?)",
+                         (old, personal, guest))
+        assert client.get(f"/api/assistant/sessions/{personal}", headers=headers).status_code == 200
+        expired = client.post("/api/symptoms/message", json={
+            "session_id": guest, "message": "Tôi bị ho"
+        })
+        assert expired.status_code == 410
+
+
+def test_yes_no_parser_accepts_natural_short_vietnamese_answers():
+    from app.symptom_engine import bot
+    assert bot.tra_loi_co_khong("Dạ có") is True
+    assert bot.tra_loi_co_khong("Mình không") is False
+    assert bot.tra_loi_co_khong("Không có") is False
+    assert bot.tra_loi_co_khong("Mình có đau đầu") is None
