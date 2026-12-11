@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from pathlib import Path
 
@@ -8,7 +9,10 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
-DB_PATH = BASE_DIR / "healthbot.db"
+_configured_db = os.getenv("DATABASE_PATH", "healthbot.db")
+DB_PATH = Path(_configured_db)
+if not DB_PATH.is_absolute():
+    DB_PATH = BASE_DIR / DB_PATH
 
 
 # ============================================================
