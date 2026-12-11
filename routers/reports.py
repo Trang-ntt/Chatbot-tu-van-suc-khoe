@@ -486,7 +486,7 @@ def export_mine(user=Depends(current_user)):
 
         raise HTTPException(
             status_code=500,
-            detail=f"Lỗi xuất báo cáo: {str(e)}"
+            detail="Không thể tạo báo cáo Excel"
         )
 
 # ============================================================
