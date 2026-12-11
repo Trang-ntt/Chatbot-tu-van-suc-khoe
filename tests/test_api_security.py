@@ -91,3 +91,46 @@ def test_admin_cannot_read_private_health_records(api):
     # Các endpoint đọc hồ sơ sức khỏe trực tiếp của admin đã bị loại bỏ.
     private_response = api["client"].get("/api/admin/medications", headers=api["admin_headers"])
     assert private_response.status_code == 404
+
+
+def test_excel_report_contains_only_current_users_data(api):
+    from io import BytesIO
+    from openpyxl import load_workbook
+
+    database.execute(
+        "INSERT INTO Symptoms (UserId, SymptomName, Description, Severity) VALUES (?, ?, ?, ?)",
+        (api["owner"]["UserId"], "OWNER_ONLY_SYMPTOM", "private", 2),
+    )
+    database.execute(
+        "INSERT INTO Symptoms (UserId, SymptomName, Description, Severity) VALUES (?, ?, ?, ?)",
+        (api["viewer"]["UserId"], "VIEWER_ONLY_SYMPTOM", "private", 1),
+    )
+    response = api["client"].get("/api/export/mine", headers=api["owner_headers"])
+    assert response.status_code == 200
+    workbook = load_workbook(BytesIO(response.content), read_only=True)
+    values = [cell for row in workbook["Triệu chứng"].iter_rows(values_only=True) for cell in row]
+    assert "OWNER_ONLY_SYMPTOM" in values
+    assert "VIEWER_ONLY_SYMPTOM" not in values
+
+
+def test_pdf_report_requires_login_and_returns_pdf(api):
+    denied = api["client"].get("/api/export/mine/pdf")
+    assert denied.status_code == 401
+    response = api["client"].get("/api/export/mine/pdf", headers=api["owner_headers"])
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/pdf")
+    assert response.content.startswith(b"%PDF")
+
+
+def test_user_cannot_promote_self_or_other_user(api):
+    response = api["client"].patch(
+        f"/api/admin/users/{api['viewer']['UserId']}",
+        json={"role": "admin"},
+        headers=api["owner_headers"],
+    )
+    assert response.status_code == 403
+
+
+def test_account_profile_requires_authentication(api):
+    response = api["client"].patch("/api/account/me", json={"full_name": "New Name"})
+    assert response.status_code == 401
