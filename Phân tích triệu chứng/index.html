@@ -4,11 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Phân tích triệu chứng sức khỏe</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style (2).css" />
   </head>
   <body>
+    <nav class="sidebar" aria-label="Điều hướng">
+      <strong>Theo dõi sức khỏe</strong>
+      <a href="#top">Giới thiệu</a>
+      <a href="#symptomSection">Phân tích triệu chứng</a>
+      <a href="#healthTrackerSection" data-open-tab="tabMetricInput"
+        >Nhập chỉ số</a
+      >
+      <a href="#healthTrackerSection" data-open-tab="tabThresholdConfig"
+        >Ngưỡng cảnh báo</a
+      >
+      <a href="#trendSection">Xu hướng</a>
+    </nav>
     <main class="container">
-      <section class="hero">
+      <section class="hero" id="top">
         <div class="hero-content">
           <span class="hero-badge">CHĂM SÓC SỨC KHỎE</span>
           <h1>Phân tích triệu chứng sức khỏe</h1>
@@ -41,7 +58,10 @@
           <span class="heading-number">01</span>
           <div>
             <h2>Chọn triệu chứng</h2>
-            <p>Tìm kiếm hoặc chọn nhóm để dễ tìm triệu chứng hơn.</p>
+            <p>
+              Danh sách lấy từ cùng bộ dữ liệu với chatbot. Tìm kiếm hoặc chọn
+              nhóm để dễ tìm hơn.
+            </p>
           </div>
         </div>
         <div class="symptom-tools">
@@ -52,7 +72,7 @@
             id="symptomSearch"
             class="symptom-search"
             type="search"
-            placeholder="Ví dụ: đau đầu, ho, sốt..."
+            placeholder="Ví dụ: đau đầu, ho, sốt (có dấu hoặc không dấu)..."
             autocomplete="off"
           />
           <div class="filter-heading">
@@ -65,104 +85,7 @@
             class="category-filters"
             id="categoryFilters"
             aria-label="Lọc theo nhóm triệu chứng"
-          >
-            <button
-              type="button"
-              class="category-chip active"
-              data-category="Tất cả"
-            >
-              Tất cả
-            </button>
-            <button
-              type="button"
-              class="category-chip"
-              data-category="Toàn thân"
-            >
-              Toàn thân
-            </button>
-            <button type="button" class="category-chip" data-category="Hô hấp">
-              Hô hấp
-            </button>
-            <button
-              type="button"
-              class="category-chip"
-              data-category="Tiêu hóa"
-            >
-              Tiêu hóa
-            </button>
-            <button
-              type="button"
-              class="category-chip"
-              data-category="Tiết niệu"
-            >
-              Tiết niệu
-            </button>
-            <button
-              type="button"
-              class="category-chip"
-              data-category="Cơ xương khớp"
-            >
-              Cơ xương khớp
-            </button>
-            <button
-              type="button"
-              class="category-chip"
-              data-category="Tim mạch"
-            >
-              Tim mạch
-            </button>
-            <button
-              type="button"
-              class="category-chip"
-              data-category="Thần kinh"
-            >
-              Thần kinh
-            </button>
-            <button
-              type="button"
-              class="category-chip"
-              data-category="Nội tiết"
-            >
-              Nội tiết
-            </button>
-            <button
-              type="button"
-              class="category-chip"
-              data-category="Thị giác"
-            >
-              Thị giác
-            </button>
-            <button
-              type="button"
-              class="category-chip"
-              data-category="Tai mũi họng"
-            >
-              Tai mũi họng
-            </button>
-            <button type="button" class="category-chip" data-category="Trí nhớ">
-              Trí nhớ
-            </button>
-            <button type="button" class="category-chip" data-category="Da">
-              Da
-            </button>
-            <button
-              type="button"
-              class="category-chip"
-              data-category="Tâm lý &amp; giấc ngủ"
-            >
-              Tâm lý &amp; giấc ngủ
-            </button>
-            <button
-              type="button"
-              class="category-chip"
-              data-category="Dấu hiệu nguy hiểm"
-            >
-              Dấu hiệu nguy hiểm
-            </button>
-            <button type="button" class="category-chip" data-category="Khác">
-              Khác
-            </button>
-          </div>
+          ></div>
           <div class="selection-summary">
             <span id="selectedCount">Đã chọn 0 triệu chứng</span
             ><button type="button" id="clearSelected" class="text-button">
@@ -171,426 +94,7 @@
           </div>
           <div id="selectedTags" class="selected-tags" aria-live="polite"></div>
         </div>
-        <div class="symptoms" id="symptomsList">
-          <label
-            class="symptom-card"
-            data-category="Toàn thân"
-            data-search="sốt"
-            ><input type="checkbox" value="sốt" /> <span>Sốt</span></label
-          >
-          <label class="symptom-card" data-category="Hô hấp" data-search="ho"
-            ><input type="checkbox" value="ho" /> <span>Ho</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Hô hấp"
-            data-search="đau họng"
-            ><input type="checkbox" value="đau họng" />
-            <span>Đau họng</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Thần kinh"
-            data-search="đau đầu"
-            ><input type="checkbox" value="đau đầu" />
-            <span>Đau đầu</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Toàn thân"
-            data-search="mệt mỏi"
-            ><input type="checkbox" value="mệt mỏi" />
-            <span>Mệt mỏi</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Toàn thân"
-            data-search="ớn lạnh"
-            ><input type="checkbox" value="ớn lạnh" />
-            <span>Ớn lạnh</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Cơ xương khớp"
-            data-search="đau cơ"
-            ><input type="checkbox" value="đau cơ" /> <span>Đau cơ</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Hô hấp"
-            data-search="khó thở"
-            ><input type="checkbox" value="khó thở" />
-            <span>Khó thở</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tim mạch"
-            data-search="đau ngực"
-            ><input type="checkbox" value="đau ngực" />
-            <span>Đau ngực</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Hô hấp"
-            data-search="khò khè"
-            ><input type="checkbox" value="khò khè" />
-            <span>Khò khè</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Hô hấp"
-            data-search="nặng ngực"
-            ><input type="checkbox" value="nặng ngực" />
-            <span>Nặng ngực</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tiêu hóa"
-            data-search="đau bụng"
-            ><input type="checkbox" value="đau bụng" />
-            <span>Đau bụng</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tiêu hóa"
-            data-search="buồn nôn"
-            ><input type="checkbox" value="buồn nôn" />
-            <span>Buồn nôn</span></label
-          >
-          <label class="symptom-card" data-category="Tiêu hóa" data-search="nôn"
-            ><input type="checkbox" value="nôn" /> <span>Nôn</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tiêu hóa"
-            data-search="tiêu chảy"
-            ><input type="checkbox" value="tiêu chảy" />
-            <span>Tiêu chảy</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tiêu hóa"
-            data-search="đầy bụng"
-            ><input type="checkbox" value="đầy bụng" />
-            <span>Đầy bụng</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tiêu hóa"
-            data-search="chán ăn"
-            ><input type="checkbox" value="chán ăn" />
-            <span>Chán ăn</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tiêu hóa"
-            data-search="táo bón"
-            ><input type="checkbox" value="táo bón" />
-            <span>Táo bón</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tiêu hóa"
-            data-search="ợ chua"
-            ><input type="checkbox" value="ợ chua" /> <span>Ợ chua</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tiêu hóa"
-            data-search="ợ nóng"
-            ><input type="checkbox" value="ợ nóng" /> <span>Ợ nóng</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Toàn thân"
-            data-search="vàng da"
-            ><input type="checkbox" value="vàng da" />
-            <span>Vàng da</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tiết niệu"
-            data-search="tiểu buốt"
-            ><input type="checkbox" value="tiểu buốt" />
-            <span>Tiểu buốt</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tiết niệu"
-            data-search="tiểu ra máu"
-            ><input type="checkbox" value="tiểu ra máu" />
-            <span>Tiểu ra máu</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tiết niệu"
-            data-search="tiểu nhiều lần"
-            ><input type="checkbox" value="tiểu nhiều lần" />
-            <span>Tiểu nhiều lần</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tiết niệu"
-            data-search="đau bụng dưới"
-            ><input type="checkbox" value="đau bụng dưới" />
-            <span>Đau bụng dưới</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Toàn thân"
-            data-search="sốt nhẹ"
-            ><input type="checkbox" value="sốt nhẹ" />
-            <span>Sốt nhẹ</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Hô hấp"
-            data-search="nghẹt mũi"
-            ><input type="checkbox" value="nghẹt mũi" />
-            <span>Nghẹt mũi</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Hô hấp"
-            data-search="sổ mũi"
-            ><input type="checkbox" value="sổ mũi" /> <span>Sổ mũi</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Hô hấp"
-            data-search="đau mặt"
-            ><input type="checkbox" value="đau mặt" />
-            <span>Đau mặt</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Cơ xương khớp"
-            data-search="đau khớp"
-            ><input type="checkbox" value="đau khớp" />
-            <span>Đau khớp</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Cơ xương khớp"
-            data-search="sưng khớp"
-            ><input type="checkbox" value="sưng khớp" />
-            <span>Sưng khớp</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Cơ xương khớp"
-            data-search="cứng khớp"
-            ><input type="checkbox" value="cứng khớp" />
-            <span>Cứng khớp</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Cơ xương khớp"
-            data-search="dễ gãy xương"
-            ><input type="checkbox" value="dễ gãy xương" />
-            <span>Dễ gãy xương</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Thần kinh"
-            data-search="chóng mặt"
-            ><input type="checkbox" value="chóng mặt" />
-            <span>Chóng mặt</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Toàn thân"
-            data-search="da xanh xao"
-            ><input type="checkbox" value="da xanh xao" />
-            <span>Da xanh xao</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Nội tiết"
-            data-search="khát nước nhiều"
-            ><input type="checkbox" value="khát nước nhiều" />
-            <span>Khát nước nhiều</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Thị giác"
-            data-search="mờ mắt"
-            ><input type="checkbox" value="mờ mắt" /> <span>Mờ mắt</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tim mạch"
-            data-search="tim đập nhanh"
-            ><input type="checkbox" value="tim đập nhanh" />
-            <span>Tim đập nhanh</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Dấu hiệu nguy hiểm"
-            data-search="yếu liệt tay chân"
-            ><input type="checkbox" value="yếu liệt tay chân" />
-            <span>Yếu liệt tay chân</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Dấu hiệu nguy hiểm"
-            data-search="nói khó"
-            ><input type="checkbox" value="nói khó" />
-            <span>Nói khó</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Dấu hiệu nguy hiểm"
-            data-search="méo miệng"
-            ><input type="checkbox" value="méo miệng" />
-            <span>Méo miệng</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Dấu hiệu nguy hiểm"
-            data-search="đau đầu dữ dội"
-            ><input type="checkbox" value="đau đầu dữ dội" />
-            <span>Đau đầu dữ dội</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tâm lý & giấc ngủ"
-            data-search="buồn bã"
-            ><input type="checkbox" value="buồn bã" />
-            <span>Buồn bã</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tâm lý & giấc ngủ"
-            data-search="mất ngủ"
-            ><input type="checkbox" value="mất ngủ" />
-            <span>Mất ngủ</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tâm lý & giấc ngủ"
-            data-search="mất hứng thú"
-            ><input type="checkbox" value="mất hứng thú" />
-            <span>Mất hứng thú</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tâm lý & giấc ngủ"
-            data-search="bồn chồn"
-            ><input type="checkbox" value="bồn chồn" />
-            <span>Bồn chồn</span></label
-          >
-          <label class="symptom-card" data-category="Da" data-search="ngứa"
-            ><input type="checkbox" value="ngứa" /> <span>Ngứa</span></label
-          >
-          <label class="symptom-card" data-category="Da" data-search="phát ban"
-            ><input type="checkbox" value="phát ban" />
-            <span>Phát ban</span></label
-          >
-          <label class="symptom-card" data-category="Da" data-search="đỏ da"
-            ><input type="checkbox" value="đỏ da" /> <span>Đỏ da</span></label
-          >
-          <label class="symptom-card" data-category="Da" data-search="khô da"
-            ><input type="checkbox" value="khô da" /> <span>Khô da</span></label
-          >
-          <label class="symptom-card" data-category="Da" data-search="mụn nước"
-            ><input type="checkbox" value="mụn nước" />
-            <span>Mụn nước</span></label
-          >
-          <label class="symptom-card" data-category="Da" data-search="đau rát"
-            ><input type="checkbox" value="đau rát" />
-            <span>Đau rát</span></label
-          >
-          <label class="symptom-card" data-category="Da" data-search="da khô"
-            ><input type="checkbox" value="da khô" /> <span>Da khô</span></label
-          >
-          <label class="symptom-card" data-category="Da" data-search="rụng tóc"
-            ><input type="checkbox" value="rụng tóc" />
-            <span>Rụng tóc</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Toàn thân"
-            data-search="lạnh tay chân"
-            ><input type="checkbox" value="lạnh tay chân" />
-            <span>Lạnh tay chân</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Thần kinh"
-            data-search="run tay"
-            ><input type="checkbox" value="run tay" />
-            <span>Run tay</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tâm lý & giấc ngủ"
-            data-search="khó ngủ"
-            ><input type="checkbox" value="khó ngủ" />
-            <span>Khó ngủ</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Hô hấp"
-            data-search="khàn tiếng"
-            ><input type="checkbox" value="khàn tiếng" />
-            <span>Khàn tiếng</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Cơ xương khớp"
-            data-search="đau lưng"
-            ><input type="checkbox" value="đau lưng" />
-            <span>Đau lưng</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Cơ xương khớp"
-            data-search="đau cổ"
-            ><input type="checkbox" value="đau cổ" /> <span>Đau cổ</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Thị giác"
-            data-search="đau mắt"
-            ><input type="checkbox" value="đau mắt" />
-            <span>Đau mắt</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Tai mũi họng"
-            data-search="đau tai"
-            ><input type="checkbox" value="đau tai" />
-            <span>Đau tai</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Trí nhớ"
-            data-search="hay quên"
-            ><input type="checkbox" value="hay quên" />
-            <span>Hay quên</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Trí nhớ"
-            data-search="lú lẫn"
-            ><input type="checkbox" value="lú lẫn" /> <span>Lú lẫn</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Trí nhớ"
-            data-search="khó tập trung"
-            ><input type="checkbox" value="khó tập trung" />
-            <span>Khó tập trung</span></label
-          >
-          <label
-            class="symptom-card"
-            data-category="Trí nhớ"
-            data-search="thay đổi tính cách"
-            ><input type="checkbox" value="thay đổi tính cách" />
-            <span>Thay đổi tính cách</span></label
-          >
-        </div>
+        <div class="symptoms" id="symptomsList"></div>
         <p id="noSymptomsFound" class="empty-search" hidden>
           Không tìm thấy triệu chứng phù hợp. Hãy thử từ khóa khác hoặc chọn
           nhóm “Tất cả”.
@@ -606,14 +110,17 @@
           <span class="heading-number">02</span>
           <div>
             <h2>Độ tuổi</h2>
-            <p>Nhập tuổi hiện tại để hệ thống tham khảo nhóm tuổi phù hợp.</p>
+            <p>
+              Nhập tuổi hiện tại (1–119) để hệ thống tham khảo nhóm tuổi phù
+              hợp.
+            </p>
           </div>
         </div>
         <input
           type="number"
           id="age"
-          min="0"
-          max="120"
+          min="1"
+          max="119"
           placeholder="Nhập tuổi của bạn"
           required
         />
@@ -621,6 +128,20 @@
       <section class="section">
         <div class="section-heading">
           <span class="heading-number">03</span>
+          <div>
+            <h2>Giới tính</h2>
+            <p>Dùng để đối chiếu thông tin tuổi/giới của một số bệnh.</p>
+          </div>
+        </div>
+        <select id="gender">
+          <option value="">Chọn giới tính</option>
+          <option value="nam">Nam</option>
+          <option value="nu">Nữ</option>
+        </select>
+      </section>
+      <section class="section">
+        <div class="section-heading">
+          <span class="heading-number">04</span>
           <div>
             <h2>Thời gian xuất hiện</h2>
             <p>Triệu chứng bắt đầu từ khi nào?</p>
@@ -635,7 +156,7 @@
       </section>
       <section class="section">
         <div class="section-heading">
-          <span class="heading-number">04</span>
+          <span class="heading-number">05</span>
           <div>
             <h2>Mức độ triệu chứng</h2>
             <p>Chọn mức độ phù hợp với tình trạng hiện tại.</p>
@@ -654,10 +175,314 @@
         Thông tin phân tích chỉ nhằm mục đích tham khảo sức khỏe.
       </p>
       <div id="result" class="result" aria-live="polite"></div>
+      <!-- =====================================
+           CHỈ SỐ SỨC KHỎE & NGƯỠNG CẢNH BÁO
+      ===================================== -->
+      <section class="section tracker-section" id="healthTrackerSection">
+        <div class="section-heading">
+          <span class="heading-number">06</span>
+          <div>
+            <h2>Chỉ số sức khỏe &amp; Ngưỡng cảnh báo</h2>
+            <p>
+              Ghi nhận chỉ số theo từng loại, cấu hình ngưỡng bình thường có căn
+              cứ và phát hiện vượt ngưỡng hoặc thay đổi đột ngột.
+            </p>
+          </div>
+        </div>
+
+        <div class="tracker-top-bar">
+          <div class="tracker-user-box">
+            <label for="trackerUserId"
+              >Tài khoản áp dụng ngưỡng &amp; lịch sử:</label
+            >
+            <input
+              type="text"
+              id="trackerUserId"
+              value="user_default"
+              aria-label="Mã hoặc tên tài khoản người dùng"
+            />
+          </div>
+          <div class="tracker-tabs" role="tablist">
+            <button
+              type="button"
+              class="tracker-tab active"
+              data-tracker-tab="tabMetricInput"
+            >
+              Nhập chỉ số sức khỏe
+            </button>
+            <button
+              type="button"
+              class="tracker-tab"
+              data-tracker-tab="tabThresholdConfig"
+            >
+              Thiết lập ngưỡng cảnh báo
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="trackerAlertBox"
+          class="tracker-alert"
+          hidden
+          aria-live="polite"
+        ></div>
+
+        <!-- A. NHẬP CHỈ SỐ SỨC KHỎE -->
+        <div id="tabMetricInput" class="tracker-panel active">
+          <div class="tracker-grid">
+            <form id="healthMetricForm" class="tracker-card" novalidate>
+              <h3>Nhập chỉ số sức khỏe</h3>
+
+              <div class="tracker-field">
+                <label for="metricTypeSelect">Loại chỉ số</label>
+                <select id="metricTypeSelect" name="metricType">
+                  <option value="blood_pressure">Huyết áp</option>
+                  <option value="weight">Cân nặng</option>
+                  <option value="blood_glucose">Đường huyết</option>
+                  <option value="heart_rate">Nhịp tim</option>
+                  <option value="sleep">Giấc ngủ</option>
+                </select>
+              </div>
+
+              <div id="dynamicMetricInputs"></div>
+
+              <div class="tracker-field">
+                <label for="metricMeasuredAt"
+                  >Thời điểm đo (ngày/tháng/năm giờ:phút)</label
+                >
+                <input type="datetime-local" id="metricMeasuredAt" required />
+                <small id="metricDatePreview" class="tracker-hint"></small>
+              </div>
+
+              <div class="tracker-field">
+                <label for="metricNoteInput">Ghi chú</label>
+                <input
+                  type="text"
+                  id="metricNoteInput"
+                  placeholder="VD: Đo sau khi nghỉ ngơi..."
+                />
+              </div>
+
+              <button
+                type="submit"
+                id="saveMetricBtn"
+                class="tracker-btn-primary"
+              >
+                Lưu chỉ số
+              </button>
+            </form>
+
+            <div class="tracker-card">
+              <div class="tracker-card-header">
+                <h3>Lịch sử chỉ số đã nhập</h3>
+                <select
+                  id="historyFilterSelect"
+                  aria-label="Lọc lịch sử theo chỉ số"
+                >
+                  <option value="all">Tất cả chỉ số</option>
+                  <option value="blood_pressure">Huyết áp</option>
+                  <option value="weight">Cân nặng</option>
+                  <option value="blood_glucose">Đường huyết</option>
+                  <option value="heart_rate">Nhịp tim</option>
+                  <option value="sleep">Giấc ngủ</option>
+                </select>
+              </div>
+              <div class="tracker-toolbar">
+                <label class="tracker-btn-sm" for="csvFile"
+                  >Nhập file CSV</label
+                >
+                <input type="file" id="csvFile" accept=".csv,text/csv" hidden />
+                <button type="button" class="tracker-btn-sm" id="exportCsv">
+                  Tải CSV
+                </button>
+                <button type="button" class="tracker-btn-sm" id="loadSample">
+                  Nạp dữ liệu giả lập
+                </button>
+                <button
+                  type="button"
+                  class="tracker-btn-sm danger"
+                  id="deleteAll"
+                >
+                  Xóa tất cả
+                </button>
+              </div>
+              <div id="metricHistoryList" class="tracker-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. THIẾT LẬP NGƯỠNG CẢNH BÁO -->
+        <div id="tabThresholdConfig" class="tracker-panel">
+          <div class="tracker-grid">
+            <form id="thresholdConfigForm" class="tracker-card" novalidate>
+              <h3>Thiết lập ngưỡng cảnh báo</h3>
+              <p class="tracker-info-note">
+                Ngưỡng được lưu riêng theo từng tài khoản và từng loại chỉ số,
+                kèm nguồn tham khảo và bối cảnh áp dụng.
+              </p>
+
+              <div class="tracker-field">
+                <label for="thresholdMetricSelect">Chọn chỉ số</label>
+                <select id="thresholdMetricSelect" name="thresholdMetric">
+                  <option value="blood_pressure">Huyết áp</option>
+                  <option value="weight">Cân nặng</option>
+                  <option value="blood_glucose">Đường huyết</option>
+                  <option value="heart_rate">Nhịp tim</option>
+                  <option value="sleep">Giấc ngủ</option>
+                </select>
+              </div>
+
+              <div id="dynamicThresholdInputs"></div>
+
+              <div id="goalInputs" class="tracker-row-2"></div>
+
+              <div class="tracker-subcard">
+                <h4>Cảnh báo thay đổi đột ngột so với lần đo trước</h4>
+                <div class="tracker-row-2">
+                  <div class="tracker-field">
+                    <label for="suddenChangeEnabled">Trạng thái cảnh báo</label>
+                    <select id="suddenChangeEnabled">
+                      <option value="true">
+                        Bật phát hiện thay đổi đột ngột
+                      </option>
+                      <option value="false">Tắt</option>
+                    </select>
+                  </div>
+                  <div class="tracker-field">
+                    <label for="suddenChangePercent"
+                      >Mức chênh lệch bất thường (%)</label
+                    >
+                    <input
+                      type="number"
+                      id="suddenChangePercent"
+                      min="1"
+                      max="300"
+                      step="1"
+                      value="20"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="tracker-field">
+                <label for="thresholdSourceInput"
+                  >Nguồn tham khảo (Tên nguồn và đường dẫn)</label
+                >
+                <input
+                  type="text"
+                  id="thresholdSourceInput"
+                  placeholder="VD: Khuyến cáo tham khảo - https://..."
+                  required
+                />
+              </div>
+
+              <div class="tracker-field">
+                <label for="thresholdContextInput"
+                  >Bối cảnh áp dụng (Đối tượng, độ tuổi, điều kiện đo...)</label
+                >
+                <textarea
+                  id="thresholdContextInput"
+                  rows="2"
+                  placeholder="VD: Người trưởng thành, đo khi nghỉ ngơi buổi sáng..."
+                  required
+                ></textarea>
+              </div>
+
+              <button type="submit" class="tracker-btn-primary">
+                Lưu ngưỡng cảnh báo
+              </button>
+              <div class="tracker-toolbar">
+                <button
+                  type="button"
+                  class="tracker-btn-sm"
+                  id="resetThreshold"
+                >
+                  Khôi phục mặc định
+                </button>
+              </div>
+            </form>
+
+            <div class="tracker-card">
+              <h3>Ngưỡng cảnh báo đang lưu theo tài khoản</h3>
+              <div id="savedThresholdsList" class="tracker-list"></div>
+              <form
+                id="customTypeForm"
+                class="tracker-subcard"
+                style="margin-top: 16px"
+                novalidate
+              >
+                <h4>Thêm loại chỉ số khác (vd: SpO2, nhiệt độ)</h4>
+                <div class="tracker-row-2">
+                  <div class="tracker-field">
+                    <label for="ctName">Tên chỉ số</label
+                    ><input id="ctName" maxlength="40" />
+                  </div>
+                  <div class="tracker-field">
+                    <label for="ctUnit">Đơn vị</label
+                    ><input id="ctUnit" maxlength="15" />
+                  </div>
+                  <div class="tracker-field">
+                    <label for="ctMin">Ngưỡng dưới</label
+                    ><input id="ctMin" type="number" step="any" />
+                  </div>
+                  <div class="tracker-field">
+                    <label for="ctMax">Ngưỡng trên</label
+                    ><input id="ctMax" type="number" step="any" />
+                  </div>
+                </div>
+                <button type="submit" class="tracker-btn-primary">
+                  Thêm loại chỉ số
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="trendSection">
+        <div class="section-heading">
+          <span class="heading-number">07</span>
+          <div>
+            <h2>Theo dõi xu hướng</h2>
+            <p>
+              Trung bình theo ngày, tuần, tháng; so sánh với ngưỡng và mục tiêu.
+            </p>
+          </div>
+        </div>
+        <div class="tracker-toolbar">
+          <select id="trendMetric" aria-label="Chỉ số"></select>
+          <select id="trendContext" aria-label="Bối cảnh đường huyết" hidden>
+            <option value="fasting">Lúc đói</option>
+            <option value="postprandial">Sau ăn 2 giờ</option>
+            <option value="other">Thời điểm khác</option>
+            <option value="all">Tất cả bối cảnh</option>
+          </select>
+          <select id="trendPeriod" aria-label="Gộp theo">
+            <option value="day">Theo ngày</option>
+            <option value="week">Theo tuần</option>
+            <option value="month">Theo tháng</option>
+          </select>
+          <select id="trendRange" aria-label="Khoảng thời gian">
+            <option value="30">30 ngày gần nhất</option>
+            <option value="7">7 ngày gần nhất</option>
+            <option value="90">90 ngày gần nhất</option>
+            <option value="0">Toàn bộ</option>
+          </select>
+        </div>
+        <div class="chart-box">
+          <div id="trendLegend" class="chart-legend"></div>
+          <div id="trendChart"></div>
+        </div>
+        <div id="trendSummary" class="trend-summary" aria-live="polite"></div>
+      </section>
+
       <footer class="page-footer">
         <span>+</span> Chăm sóc sức khỏe bắt đầu từ sự quan tâm mỗi ngày.
       </footer>
     </main>
+    <script src="du_lieu_bot.js"></script>
     <script src="script.js"></script>
+    <script src="analytics.js"></script>
+    <script src="health_tracker.js"></script>
   </body>
 </html>
