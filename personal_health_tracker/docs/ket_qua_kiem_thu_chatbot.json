@@ -1,0 +1,927 @@
+{
+ "nlp": {
+  "enabled": true,
+  "loaded": false,
+  "model": "VoVanPhuc/sup-SimCSE-VietNamese-phobert-base",
+  "fallback_reason": null,
+  "role": "Trích xuất/ngữ nghĩa triệu chứng; không quyết định bệnh"
+ },
+ "trich_xuat": {
+  "so_ca": 40,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "phu_dinh_dung": "9/9",
+  "ca_sai": []
+ },
+ "xep_hang": {
+  "so_ca": 51,
+  "top1": 0.4902,
+  "top3": 0.6863,
+  "top5": 0.7843,
+  "ca_sai_top3": [
+   {
+    "cau": "Tôi bị sốt, ho, đau họng và nghẹt mũi",
+    "top3": [
+     "Viêm kết mạc do vi khuẩn",
+     "Viêm khí quản",
+     "Viêm kết mạc"
+    ],
+    "chap_nhan": [
+     "Cảm lạnh thông thường",
+     "Cúm",
+     "Viêm phế quản cấp",
+     "Viêm họng"
+    ],
+    "trieu_chung_nhan": [
+     "đau họng",
+     "ho",
+     "nghẹt mũi",
+     "sốt"
+    ]
+   },
+   {
+    "cau": "Tiêu chảy, nôn và đau bụng quặn",
+    "top3": [
+     "Viêm dạ dày",
+     "Đau bụng giữa chu kỳ rụng trứng",
+     "Khó tiêu"
+    ],
+    "chap_nhan": [
+     "Viêm dạ dày – ruột nhiễm trùng",
+     "Viêm dạ dày – ruột không do nhiễm trùng",
+     "Bệnh lý đường ruột"
+    ],
+    "trieu_chung_nhan": [
+     "đau bụng dữ dội, đau nhói",
+     "nôn",
+     "tiêu chảy"
+    ]
+   },
+   {
+    "cau": "Khát nước nhiều, tiểu nhiều, sụt cân, mệt mỏi",
+    "top3": [
+     "Thiếu máu do bệnh thận mạn",
+     "Thiếu vitamin D",
+     "Bệnh thận mạn"
+    ],
+    "chap_nhan": [
+     "Đái tháo đường",
+     "Nhiễm toan ceton do đái tháo đường",
+     "Tăng đường huyết tăng áp lực thẩm thấu",
+     "Đái tháo nhạt"
+    ],
+    "trieu_chung_nhan": [
+     "sụt cân gần đây",
+     "mệt mỏi",
+     "khát nước",
+     "đa niệu"
+    ]
+   },
+   {
+    "cau": "Đỏ mắt, ghèn mắt, cộm mắt",
+    "top3": [
+     "Khô mắt chưa rõ nguyên nhân",
+     "Dị vật trong mắt",
+     "Trầy xước giác mạc"
+    ],
+    "chap_nhan": [
+     "Viêm kết mạc",
+     "Viêm kết mạc do vi khuẩn",
+     "Viêm kết mạc do virus",
+     "Viêm kết mạc dị ứng"
+    ],
+    "trieu_chung_nhan": [
+     "dịch tiết màu trắng ở mắt",
+     "cảm giác có dị vật trong mắt",
+     "đỏ mắt"
+    ]
+   },
+   {
+    "cau": "Đau ngực, khó thở, hồi hộp",
+    "top3": [
+     "Phình động mạch chủ bụng",
+     "Viêm màng ngoài tim",
+     "Viêm nội tâm mạc"
+    ],
+    "chap_nhan": [
+     "Đau thắt ngực",
+     "Nhồi máu cơ tim",
+     "Rối loạn nhịp tim",
+     "Cơn hoảng sợ"
+    ],
+    "trieu_chung_nhan": [
+     "khó thở",
+     "hồi hộp, đánh trống ngực"
+    ]
+   },
+   {
+    "cau": "Ngứa âm đạo, khí hư nhiều",
+    "top3": [
+     "Rối loạn âm hộ",
+     "Nhiễm Chlamydia",
+     "Herpes sinh dục"
+    ],
+    "chap_nhan": [
+     "Nhiễm nấm men âm đạo",
+     "Viêm âm đạo",
+     "Nhiễm Trichomonas",
+     "Nhiễm nấm men"
+    ],
+    "trieu_chung_nhan": [
+     "ngứa âm đạo",
+     "khí hư, dịch âm đạo"
+    ]
+   },
+   {
+    "cau": "Ho kéo dài, sụt cân, ra mồ hôi đêm, ho ra máu",
+    "top3": [
+     "Thuyên tắc phổi",
+     "Tăng tiết mồ hôi",
+     "Bệnh Graves"
+    ],
+    "chap_nhan": [
+     "Bệnh lao",
+     "Ung thư phổi",
+     "Viêm phổi",
+     "Áp-xe phổi"
+    ],
+    "trieu_chung_nhan": [
+     "ho",
+     "sụt cân gần đây",
+     "ho ra máu",
+     "đổ mồ hôi"
+    ]
+   },
+   {
+    "cau": "Đau mắt cá chân và sưng sau khi bị trẹo chân",
+    "top3": [
+     "Viêm gân",
+     "Viêm cân gan chân",
+     "Thoái hóa khớp"
+    ],
+    "chap_nhan": [
+     "Bong gân hoặc căng cơ",
+     "Gãy xương cổ chân",
+     "Chấn thương cổ chân",
+     "Trật khớp cổ chân"
+    ],
+    "trieu_chung_nhan": [
+     "đau mắt cá chân"
+    ]
+   },
+   {
+    "cau": "Nổi mề đay, ngứa, nổi mẩn sau khi ăn hải sản",
+    "top3": [
+     "Thủy đậu",
+     "Nhiễm nấm da",
+     "Côn trùng đốt"
+    ],
+    "chap_nhan": [
+     "Dị ứng thực phẩm",
+     "Dị ứng",
+     "Phản ứng có hại của thuốc",
+     "Viêm da tiếp xúc"
+    ],
+    "trieu_chung_nhan": [
+     "ngứa da",
+     "phát ban"
+    ]
+   },
+   {
+    "cau": "Buồn bã, chán ăn, mất ngủ, mệt mỏi, tuyệt vọng",
+    "top3": [
+     "Hội chứng chân không yên",
+     "Rối loạn ăn uống",
+     "Phản ứng căng thẳng cấp tính"
+    ],
+    "chap_nhan": [
+     "Trầm cảm",
+     "Rối loạn trầm cảm dai dẳng",
+     "Rối loạn lưỡng cực",
+     "Rối loạn thích ứng"
+    ],
+    "trieu_chung_nhan": [
+     "trầm cảm",
+     "mất ngủ",
+     "chán ăn, giảm thèm ăn",
+     "mệt mỏi"
+    ]
+   },
+   {
+    "cau": "Chóng mặt xoay vòng khi đổi tư thế, buồn nôn",
+    "top3": [
+     "Đau đầu căng cơ",
+     "Đau nửa đầu",
+     "Nôn kéo dài chưa rõ nguyên nhân"
+    ],
+    "chap_nhan": [
+     "Chóng mặt tư thế kịch phát lành tính (BPPV)",
+     "Viêm mê nhĩ",
+     "Bệnh Ménière",
+     "Thiểu năng tuần hoàn đốt sống – thân nền"
+    ],
+    "trieu_chung_nhan": [
+     "chóng mặt",
+     "buồn nôn"
+    ]
+   },
+   {
+    "cau": "Trễ kinh, buồn nôn, căng tức vú",
+    "top3": [
+     "Vô kinh vô căn",
+     "Tình trạng sau phẫu thuật cắt vú",
+     "Nhau bong non"
+    ],
+    "chap_nhan": [
+     "Mang thai",
+     "Biến chứng/vấn đề trong thai kỳ",
+     "Nôn nghén nặng",
+     "Hội chứng tiền kinh nguyệt"
+    ],
+    "trieu_chung_nhan": [
+     "buồn nôn",
+     "đau hoặc căng tức vú",
+     "vô kinh"
+    ]
+   },
+   {
+    "cau": "Nôn, buồn nôn, chóng mặt, đau đầu sau khi bị ngã đập đầu",
+    "top3": [
+     "Đau nửa đầu",
+     "Đau đầu sau chọc dò thắt lưng",
+     "Ngộ độc khí CO"
+    ],
+    "chap_nhan": [
+     "Chấn động não",
+     "Chấn thương đầu",
+     "Xuất huyết dưới màng cứng",
+     "Xuất huyết ngoài màng cứng"
+    ],
+    "trieu_chung_nhan": [
+     "chóng mặt",
+     "nôn",
+     "đau đầu",
+     "buồn nôn"
+    ]
+   },
+   {
+    "cau": "Đau bụng kinh dữ dội, đau khi quan hệ",
+    "top3": [
+     "Vô sinh nữ chưa rõ nguyên nhân",
+     "Bệnh lý cổ tử cung",
+     "Rối loạn âm hộ"
+    ],
+    "chap_nhan": [
+     "Lạc nội mạc tử cung",
+     "Đau bụng kinh vô căn",
+     "Viêm vùng chậu",
+     "Nang buồng trứng"
+    ],
+    "trieu_chung_nhan": [
+     "đau khi quan hệ tình dục",
+     "đau bụng kinh"
+    ]
+   },
+   {
+    "cau": "Mắt nhìn mờ, đau mắt, đỏ mắt, nhìn thấy quầng sáng",
+    "top3": [
+     "Viêm kết mạc do virus",
+     "Khô mắt chưa rõ nguyên nhân",
+     "Viêm kết mạc dị ứng"
+    ],
+    "chap_nhan": [
+     "Glôcôm cấp tính",
+     "Glôcôm",
+     "Viêm màng bồ đào",
+     "Viêm mống mắt – thể mi"
+    ],
+    "trieu_chung_nhan": [
+     "giảm thị lực",
+     "đau mắt",
+     "đỏ mắt"
+    ]
+   },
+   {
+    "cau": "Tê bì tay chân, yếu tay chân, đi lại khó",
+    "top3": [
+     "Thuyên tắc động mạch ngoại biên",
+     "Động kinh",
+     "Viêm cột sống dính khớp"
+    ],
+    "chap_nhan": [
+     "Bệnh thần kinh ngoại biên do đái tháo đường",
+     "Rối loạn thần kinh ngoại biên",
+     "Bệnh đa xơ cứng",
+     "Hội chứng Guillain–Barré"
+    ],
+    "trieu_chung_nhan": [
+     "dị cảm",
+     "yếu cơ"
+    ]
+   }
+  ]
+ },
+ "xep_hang_goc": {
+  "so_ca": 51,
+  "top1": 0.2941,
+  "top3": 0.4314,
+  "top5": 0.549,
+  "ca_sai_top3": [
+   {
+    "cau": "Tôi bị sốt, ho, đau họng và nghẹt mũi",
+    "top3": [
+     "Viêm kết mạc do vi khuẩn",
+     "Viêm khí quản",
+     "Bệnh tăng bạch cầu đơn nhân nhiễm khuẩn"
+    ],
+    "chap_nhan": [
+     "Cảm lạnh thông thường",
+     "Cúm",
+     "Viêm phế quản cấp",
+     "Viêm họng"
+    ],
+    "trieu_chung_nhan": [
+     "đau họng",
+     "ho",
+     "nghẹt mũi",
+     "sốt"
+    ]
+   },
+   {
+    "cau": "Đau thượng vị, ợ chua, buồn nôn",
+    "top3": [
+     "Bệnh túi thừa",
+     "Thoát vị khe hoành",
+     "Bệnh gan"
+    ],
+    "chap_nhan": [
+     "Viêm dạ dày",
+     "Bệnh trào ngược dạ dày – thực quản (GERD)",
+     "Loét dạ dày – tá tràng",
+     "Khó tiêu"
+    ],
+    "trieu_chung_nhan": [
+     "buồn nôn",
+     "ợ nóng",
+     "đau bụng trên"
+    ]
+   },
+   {
+    "cau": "Tiêu chảy, nôn và đau bụng quặn",
+    "top3": [
+     "Đau bụng giữa chu kỳ rụng trứng",
+     "Ung thư dạ dày",
+     "Viêm tụy mạn"
+    ],
+    "chap_nhan": [
+     "Viêm dạ dày – ruột nhiễm trùng",
+     "Viêm dạ dày – ruột không do nhiễm trùng",
+     "Bệnh lý đường ruột"
+    ],
+    "trieu_chung_nhan": [
+     "đau bụng dữ dội, đau nhói",
+     "nôn",
+     "tiêu chảy"
+    ]
+   },
+   {
+    "cau": "Đau nửa đầu, buồn nôn và chóng mặt",
+    "top3": [
+     "Phản ứng có hại của thuốc",
+     "Ngộ độc khí CO",
+     "Đau đầu sau chọc dò thắt lưng"
+    ],
+    "chap_nhan": [
+     "Đau nửa đầu",
+     "Đau đầu căng cơ",
+     "Chóng mặt tư thế kịch phát lành tính (BPPV)"
+    ],
+    "trieu_chung_nhan": [
+     "chóng mặt",
+     "đau đầu",
+     "buồn nôn"
+    ]
+   },
+   {
+    "cau": "Đỏ mắt, ghèn mắt, cộm mắt",
+    "top3": [
+     "Dị vật trong mắt",
+     "Khô mắt chưa rõ nguyên nhân",
+     "Trầy xước giác mạc"
+    ],
+    "chap_nhan": [
+     "Viêm kết mạc",
+     "Viêm kết mạc do vi khuẩn",
+     "Viêm kết mạc do virus",
+     "Viêm kết mạc dị ứng"
+    ],
+    "trieu_chung_nhan": [
+     "dịch tiết màu trắng ở mắt",
+     "cảm giác có dị vật trong mắt",
+     "đỏ mắt"
+    ]
+   },
+   {
+    "cau": "Đau khớp gối, cứng khớp, sưng khớp",
+    "top3": [
+     "Thalassemia (tan máu bẩm sinh)",
+     "Tăng gammaglobulin máu",
+     "Bệnh Huntington"
+    ],
+    "chap_nhan": [
+     "Thoái hóa khớp",
+     "Viêm khớp dạng thấp",
+     "Bệnh gút",
+     "Đau gối mạn tính"
+    ],
+    "trieu_chung_nhan": [
+     "đau đầu gối",
+     "cứng hoặc căng tức khớp",
+     "sưng khớp"
+    ]
+   },
+   {
+    "cau": "Kinh nguyệt không đều, rậm lông, mụn trứng cá",
+    "top3": [
+     "Bệnh Huntington",
+     "Tăng gammaglobulin máu",
+     "Vết thương hở do chấn thương"
+    ],
+    "chap_nhan": [
+     "Hội chứng buồng trứng đa nang (PCOS)",
+     "Rối loạn nội tiết tố",
+     "Chu kỳ kinh nguyệt không đều vô căn",
+     "Rậm lông"
+    ],
+    "trieu_chung_nhan": [
+     "mụn trứng cá",
+     "kinh nguyệt không đều",
+     "rậm lông không mong muốn"
+    ]
+   },
+   {
+    "cau": "Hồi hộp, sụt cân, đổ mồ hôi nhiều, run tay",
+    "top3": [
+     "Viêm cơ tim",
+     "Thalassemia (tan máu bẩm sinh)",
+     "Vết thương hở ở đầu gối"
+    ],
+    "chap_nhan": [
+     "Bệnh Graves",
+     "Bướu giáp đa nhân độc",
+     "Bệnh tuyến giáp",
+     "Rối loạn lo âu"
+    ],
+    "trieu_chung_nhan": [
+     "hồi hộp, đánh trống ngực",
+     "sụt cân gần đây",
+     "đổ mồ hôi"
+    ]
+   },
+   {
+    "cau": "Mệt mỏi, da xanh xao, chóng mặt",
+    "top3": [
+     "Tăng tiểu cầu tiên phát",
+     "Tăng gammaglobulin máu",
+     "Say nóng (đột quỵ nhiệt)"
+    ],
+    "chap_nhan": [
+     "Thiếu máu",
+     "Thiếu máu thiếu sắt",
+     "Thiếu máu do bệnh mạn tính",
+     "Thiếu vitamin B12"
+    ],
+    "trieu_chung_nhan": [
+     "chóng mặt",
+     "da xanh xao",
+     "mệt mỏi"
+    ]
+   },
+   {
+    "cau": "Đau ngực, khó thở, hồi hộp",
+    "top3": [
+     "Phình động mạch chủ bụng",
+     "Viêm màng ngoài tim",
+     "Viêm nội tâm mạc"
+    ],
+    "chap_nhan": [
+     "Đau thắt ngực",
+     "Nhồi máu cơ tim",
+     "Rối loạn nhịp tim",
+     "Cơn hoảng sợ"
+    ],
+    "trieu_chung_nhan": [
+     "khó thở",
+     "hồi hộp, đánh trống ngực"
+    ]
+   },
+   {
+    "cau": "Sốt, đau đầu, đau mỏi người, nổi ban",
+    "top3": [
+     "Bệnh tăng bạch cầu đơn nhân nhiễm khuẩn",
+     "Viêm họng do liên cầu khuẩn",
+     "Vết thương hở ở đầu"
+    ],
+    "chap_nhan": [
+     "Sốt xuất huyết Dengue",
+     "Phát ban do virus",
+     "Cúm",
+     "Thủy đậu"
+    ],
+    "trieu_chung_nhan": [
+     "đau đầu",
+     "sốt",
+     "phát ban"
+    ]
+   },
+   {
+    "cau": "Ngứa âm đạo, khí hư nhiều",
+    "top3": [
+     "Rối loạn âm hộ",
+     "Herpes sinh dục",
+     "Nhiễm Chlamydia"
+    ],
+    "chap_nhan": [
+     "Nhiễm nấm men âm đạo",
+     "Viêm âm đạo",
+     "Nhiễm Trichomonas",
+     "Nhiễm nấm men"
+    ],
+    "trieu_chung_nhan": [
+     "ngứa âm đạo",
+     "khí hư, dịch âm đạo"
+    ]
+   },
+   {
+    "cau": "Ho kéo dài, sụt cân, ra mồ hôi đêm, ho ra máu",
+    "top3": [
+     "Thalassemia (tan máu bẩm sinh)",
+     "Sarcoma Kaposi",
+     "Tăng huyết áp"
+    ],
+    "chap_nhan": [
+     "Bệnh lao",
+     "Ung thư phổi",
+     "Viêm phổi",
+     "Áp-xe phổi"
+    ],
+    "trieu_chung_nhan": [
+     "ho",
+     "sụt cân gần đây",
+     "ho ra máu",
+     "đổ mồ hôi"
+    ]
+   },
+   {
+    "cau": "Đau họng, sưng amidan, sốt",
+    "top3": [
+     "Sốt thương hàn",
+     "Hội chứng Turner",
+     "Thalassemia (tan máu bẩm sinh)"
+    ],
+    "chap_nhan": [
+     "Viêm amidan",
+     "Viêm họng do liên cầu khuẩn",
+     "Viêm họng",
+     "Bệnh tăng bạch cầu đơn nhân nhiễm khuẩn"
+    ],
+    "trieu_chung_nhan": [
+     "đau họng",
+     "sốt",
+     "amidan sưng hoặc đỏ"
+    ]
+   },
+   {
+    "cau": "Rụng tóc, da khô, tăng cân, mệt mỏi, sợ lạnh",
+    "top3": [
+     "Tăng gammaglobulin máu",
+     "Đái tháo đường",
+     "Sarcoma Kaposi"
+    ],
+    "chap_nhan": [
+     "Suy giáp",
+     "Viêm tuyến giáp Hashimoto",
+     "Bệnh tuyến giáp"
+    ],
+    "trieu_chung_nhan": [
+     "tăng cân",
+     "cảm thấy lạnh",
+     "mệt mỏi",
+     "da khô, bong tróc, có vảy hoặc sần sùi",
+     "thưa tóc hoặc lông"
+    ]
+   },
+   {
+    "cau": "Đau mắt cá chân và sưng sau khi bị trẹo chân",
+    "top3": [
+     "Viêm gân",
+     "Bàn chân bẹt",
+     "Gai xương gót"
+    ],
+    "chap_nhan": [
+     "Bong gân hoặc căng cơ",
+     "Gãy xương cổ chân",
+     "Chấn thương cổ chân",
+     "Trật khớp cổ chân"
+    ],
+    "trieu_chung_nhan": [
+     "đau mắt cá chân"
+    ]
+   },
+   {
+    "cau": "Đau lưng, tiểu ra máu, đau hông sườn",
+    "top3": [
+     "Bệnh thận đa nang",
+     "Nang thận lành tính",
+     "Tắc nghẽn đường tiết niệu"
+    ],
+    "chap_nhan": [
+     "Sỏi thận",
+     "Viêm thận – bể thận",
+     "Nhiễm trùng đường tiết niệu",
+     "Ung thư thận"
+    ],
+    "trieu_chung_nhan": [
+     "tiểu ra máu",
+     "đau mạn sườn"
+    ]
+   },
+   {
+    "cau": "Ngứa da đầu, gàu, da đầu bong vảy",
+    "top3": [
+     "Loét mạn tính",
+     "Tăng gammaglobulin máu",
+     "Tăng huyết áp"
+    ],
+    "chap_nhan": [
+     "Viêm da tiết bã",
+     "Bệnh vảy nến",
+     "Nhiễm nấm tóc",
+     "Nhiễm chấy/rận"
+    ],
+    "trieu_chung_nhan": [
+     "ngứa da đầu",
+     "da đầu khô hoặc bong vảy"
+    ]
+   },
+   {
+    "cau": "Nổi mề đay, ngứa, nổi mẩn sau khi ăn hải sản",
+    "top3": [
+     "Rụng tóc",
+     "Dày sừng tiết bã",
+     "Viêm da dạng lichen mạn tính"
+    ],
+    "chap_nhan": [
+     "Dị ứng thực phẩm",
+     "Dị ứng",
+     "Phản ứng có hại của thuốc",
+     "Viêm da tiếp xúc"
+    ],
+    "trieu_chung_nhan": [
+     "ngứa da",
+     "phát ban"
+    ]
+   },
+   {
+    "cau": "Buồn bã, chán ăn, mất ngủ, mệt mỏi, tuyệt vọng",
+    "top3": [
+     "Tăng gammaglobulin máu",
+     "Thalassemia (tan máu bẩm sinh)",
+     "Sarcoma Kaposi"
+    ],
+    "chap_nhan": [
+     "Trầm cảm",
+     "Rối loạn trầm cảm dai dẳng",
+     "Rối loạn lưỡng cực",
+     "Rối loạn thích ứng"
+    ],
+    "trieu_chung_nhan": [
+     "trầm cảm",
+     "mất ngủ",
+     "chán ăn, giảm thèm ăn",
+     "mệt mỏi"
+    ]
+   },
+   {
+    "cau": "Đau vai, cứng vai, khó giơ tay",
+    "top3": [
+     "Vết thương hở ở vai",
+     "Tràn khí màng phổi",
+     "Hoại tử vô mạch"
+    ],
+    "chap_nhan": [
+     "Viêm dính bao khớp vai",
+     "Tổn thương chóp xoay vai",
+     "Viêm túi thanh mạc",
+     "Viêm gân"
+    ],
+    "trieu_chung_nhan": [
+     "đau vai"
+    ]
+   },
+   {
+    "cau": "Táo bón, đầy hơi, đau bụng dưới",
+    "top3": [
+     "Hội chứng Turner",
+     "Sốt thương hàn",
+     "Vết thương hở ở ngực"
+    ],
+    "chap_nhan": [
+     "Hội chứng ruột kích thích",
+     "Táo bón mạn tính",
+     "Bệnh lý đường ruột",
+     "Bệnh túi thừa"
+    ],
+    "trieu_chung_nhan": [
+     "đau bụng dưới",
+     "đầy bụng",
+     "táo bón"
+    ]
+   },
+   {
+    "cau": "Chóng mặt xoay vòng khi đổi tư thế, buồn nôn",
+    "top3": [
+     "Giãn tĩnh mạch thực quản",
+     "Viêm gan nhiễm mỡ không do rượu (NASH)",
+     "Nôn kéo dài chưa rõ nguyên nhân"
+    ],
+    "chap_nhan": [
+     "Chóng mặt tư thế kịch phát lành tính (BPPV)",
+     "Viêm mê nhĩ",
+     "Bệnh Ménière",
+     "Thiểu năng tuần hoàn đốt sống – thân nền"
+    ],
+    "trieu_chung_nhan": [
+     "chóng mặt",
+     "buồn nôn"
+    ]
+   },
+   {
+    "cau": "Tiểu khó, tiểu đêm nhiều, tiểu yếu",
+    "top3": [
+     "Thalassemia (tan máu bẩm sinh)",
+     "Tăng gammaglobulin máu",
+     "Bệnh Huntington"
+    ],
+    "chap_nhan": [
+     "Tăng sản lành tính tuyến tiền liệt (BPH)",
+     "Viêm tuyến tiền liệt",
+     "Ung thư tuyến tiền liệt",
+     "Hẹp niệu đạo"
+    ],
+    "trieu_chung_nhan": [
+     "tiểu buốt",
+     "tiểu đêm nhiều",
+     "khó bắt đầu tiểu"
+    ]
+   },
+   {
+    "cau": "Trễ kinh, buồn nôn, căng tức vú",
+    "top3": [
+     "Vô kinh vô căn",
+     "Thalassemia (tan máu bẩm sinh)",
+     "Sarcoma Kaposi"
+    ],
+    "chap_nhan": [
+     "Mang thai",
+     "Biến chứng/vấn đề trong thai kỳ",
+     "Nôn nghén nặng",
+     "Hội chứng tiền kinh nguyệt"
+    ],
+    "trieu_chung_nhan": [
+     "buồn nôn",
+     "đau hoặc căng tức vú",
+     "vô kinh"
+    ]
+   },
+   {
+    "cau": "Nôn, buồn nôn, chóng mặt, đau đầu sau khi bị ngã đập đầu",
+    "top3": [
+     "Phản ứng có hại của thuốc",
+     "Ngộ độc khí CO",
+     "Đau đầu sau chọc dò thắt lưng"
+    ],
+    "chap_nhan": [
+     "Chấn động não",
+     "Chấn thương đầu",
+     "Xuất huyết dưới màng cứng",
+     "Xuất huyết ngoài màng cứng"
+    ],
+    "trieu_chung_nhan": [
+     "chóng mặt",
+     "nôn",
+     "đau đầu",
+     "buồn nôn"
+    ]
+   },
+   {
+    "cau": "Đau bụng kinh dữ dội, đau khi quan hệ",
+    "top3": [
+     "Viêm cơ tim",
+     "Thalassemia (tan máu bẩm sinh)",
+     "Sarcoma Kaposi"
+    ],
+    "chap_nhan": [
+     "Lạc nội mạc tử cung",
+     "Đau bụng kinh vô căn",
+     "Viêm vùng chậu",
+     "Nang buồng trứng"
+    ],
+    "trieu_chung_nhan": [
+     "đau khi quan hệ tình dục",
+     "đau bụng kinh"
+    ]
+   },
+   {
+    "cau": "Mắt nhìn mờ, đau mắt, đỏ mắt, nhìn thấy quầng sáng",
+    "top3": [
+     "Viêm nội nhãn",
+     "Thoái hóa dịch kính",
+     "Xuất huyết dưới kết mạc"
+    ],
+    "chap_nhan": [
+     "Glôcôm cấp tính",
+     "Glôcôm",
+     "Viêm màng bồ đào",
+     "Viêm mống mắt – thể mi"
+    ],
+    "trieu_chung_nhan": [
+     "giảm thị lực",
+     "đau mắt",
+     "đỏ mắt"
+    ]
+   },
+   {
+    "cau": "Tê bì tay chân, yếu tay chân, đi lại khó",
+    "top3": [
+     "Hội chứng Turner",
+     "Sốt thương hàn",
+     "Vết thương hở ở đầu gối"
+    ],
+    "chap_nhan": [
+     "Bệnh thần kinh ngoại biên do đái tháo đường",
+     "Rối loạn thần kinh ngoại biên",
+     "Bệnh đa xơ cứng",
+     "Hội chứng Guillain–Barré"
+    ],
+    "trieu_chung_nhan": [
+     "dị cảm",
+     "yếu cơ"
+    ]
+   }
+  ]
+ },
+ "canh_bao": {
+  "so_ca": 46,
+  "do_nhay_khan_cap": 1.0,
+  "do_nhay_can_danh_gia_som": 1.0,
+  "dung_khi_khong_nguy_hiem": 1.0,
+  "bao_dong_gia": 0,
+  "bo_sot_khan_cap": 0,
+  "ca_sai": []
+ },
+ "mu_trich_xuat": {
+  "so_ca": 20,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "phu_dinh_dung": "4/4",
+  "ca_sai": []
+ },
+ "mu_canh_bao": {
+  "so_ca": 20,
+  "do_nhay_khan_cap": 1.0,
+  "do_nhay_can_danh_gia_som": 1.0,
+  "dung_khi_khong_nguy_hiem": 1.0,
+  "bao_dong_gia": 0,
+  "bo_sot_khan_cap": 0,
+  "ca_sai": []
+ },
+ "mo_phong": {
+  "so_ca": 4617,
+  "goc": {
+   "top1": 0.3394,
+   "top3": 0.4102,
+   "top5": 0.4312
+  },
+  "ben_vung": {
+   "top1": 0.5696,
+   "top3": 0.7054,
+   "top5": 0.7503
+  }
+ },
+ "mo_phong_nhieu": {
+  "so_ca": 4622,
+  "goc": {
+   "top1": 0.0102,
+   "top3": 0.0177,
+   "top5": 0.0242
+  },
+  "ben_vung": {
+   "top1": 0.3804,
+   "top3": 0.5647,
+   "top5": 0.6302
+  }
+ }
+}

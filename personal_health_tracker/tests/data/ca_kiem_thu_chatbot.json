@@ -1,0 +1,1398 @@
+{
+ "_ghi_chu": "Bộ ca do nhóm viết tay để kiểm thử hồi quy; nhãn là tập bệnh CHẤP NHẬN ĐƯỢC về mặt lâm sàng (không phải chẩn đoán đúng duy nhất). Không dùng để tinh chỉnh siêu tham số.",
+ "trich_xuat": [
+  {
+   "cau": "Tôi bị sốt, ho và đau họng",
+   "co": [
+    "fever",
+    "cough",
+    "sore throat"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Mấy hôm nay người nóng ran, nhức đầu, không ho",
+   "co": [
+    "fever",
+    "headache"
+   ],
+   "khong": [
+    "cough"
+   ]
+  },
+  {
+   "cau": "toi bi sot ho va dau hong",
+   "co": [
+    "fever",
+    "cough",
+    "sore throat"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Tôi không sốt nhưng ho nhiều và nghẹt mũi",
+   "co": [
+    "cough",
+    "nasal congestion"
+   ],
+   "khong": [
+    "fever"
+   ]
+  },
+  {
+   "cau": "Nóng người, ớn lạnh, đau nhức toàn thân",
+   "co": [
+    "fever",
+    "chills",
+    "ache all over"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Tiểu buốt, tiểu nhiều lần và đau bụng dưới",
+   "co": [
+    "painful urination",
+    "frequent urination",
+    "lower abdominal pain"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Buồn nôn, nôn nhiều, tiêu chảy từ hôm qua",
+   "co": [
+    "nausea",
+    "vomiting",
+    "diarrhea"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Tôi hay đau đầu, chóng mặt và mất ngủ",
+   "co": [
+    "headache",
+    "dizziness",
+    "insomnia"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Tôi không bị khó thở và không đau ngực nhưng hay hồi hộp",
+   "co": [
+    "palpitations"
+   ],
+   "khong": [
+    "shortness of breath"
+   ]
+  },
+  {
+   "cau": "đau đàu và chóng măt",
+   "co": [
+    "headache",
+    "dizziness"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Họ bảo tôi bị ho khan",
+   "co": [
+    "cough"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Đau đầu gối khi leo cầu thang, không sưng đầu gối",
+   "co": [
+    "knee pain"
+   ],
+   "khong": [
+    "knee swelling"
+   ]
+  },
+  {
+   "cau": "Ngứa mắt, chảy nước mắt, hắt hơi liên tục",
+   "co": [
+    "itchiness of eye",
+    "lacrimation",
+    "sneezing"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Sụt cân nhanh, khát nước nhiều, đi tiểu nhiều",
+   "co": [
+    "recent weight loss",
+    "thirst",
+    "polyuria"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Chảy máu chân răng và đau răng",
+   "co": [
+    "bleeding gums",
+    "toothache"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Phân đen và đau thượng vị",
+   "co": [
+    "melena",
+    "upper abdominal pain"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Tôi mệt mỏi, da xanh xao, hay hoa mắt",
+   "co": [
+    "fatigue",
+    "pallor",
+    "dizziness"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Bé quấy khóc, bú kém và hay trớ sữa",
+   "co": [
+    "irritable infant",
+    "infant feeding problem",
+    "infant spitting up"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Nổi mẩn đỏ khắp người, ngứa nhiều",
+   "co": [
+    "skin rash",
+    "itching of skin"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Đau lưng dưới, tê chân bên phải",
+   "co": [
+    "low back pain",
+    "paresthesia"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Khàn tiếng, đau họng, không sốt",
+   "co": [
+    "hoarse voice",
+    "sore throat"
+   ],
+   "khong": [
+    "fever"
+   ]
+  },
+  {
+   "cau": "Ù tai, nghe kém, chóng mặt xoay vòng",
+   "co": [
+    "ringing in ear",
+    "diminished hearing",
+    "dizziness"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Tim đập nhanh, run tay, đổ mồ hôi nhiều",
+   "co": [
+    "palpitations",
+    "sweating"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Kinh nguyệt không đều, mọc nhiều mụn",
+   "co": [
+    "unpredictable menstruation",
+    "acne or pimples"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Ho ra đờm vàng, khò khè, khó thở",
+   "co": [
+    "coughing up sputum",
+    "wheezing",
+    "shortness of breath"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Chuột rút bắp chân về đêm",
+   "co": [
+    "leg cramps or spasms"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Sưng mắt cá chân và phù chân",
+   "co": [
+    "ankle swelling",
+    "leg swelling"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Rụng tóc nhiều và da khô",
+   "co": [
+    "too little hair",
+    "skin dryness, peeling, scaliness, or roughness"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Đỏ mắt, ghèn mắt, cộm mắt",
+   "co": [
+    "eye redness",
+    "white discharge from eye",
+    "foreign body sensation in eye"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Tôi hết sốt rồi nhưng vẫn còn ho",
+   "co": [
+    "cough"
+   ],
+   "khong": [
+    "fever"
+   ]
+  },
+  {
+   "cau": "Không sốt, không ho, không đau họng",
+   "co": [],
+   "khong": [
+    "fever",
+    "cough",
+    "sore throat"
+   ]
+  },
+  {
+   "cau": "Ợ chua, ợ nóng và đầy bụng sau ăn",
+   "co": [
+    "heartburn",
+    "stomach bloating"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Đau khi tiểu và tiểu ra máu",
+   "co": [
+    "painful urination",
+    "blood in urine"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Hay quên, lú lẫn và nói khó",
+   "co": [
+    "disturbance of memory",
+    "slurring words"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Nhìn mờ và mỏi mắt khi dùng máy tính",
+   "co": [
+    "diminished vision",
+    "eye strain"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Mất mùi và mất vị giác",
+   "co": [
+    "disturbance of smell or taste"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Đau nhức vai gáy, cứng cổ",
+   "co": [
+    "neck pain",
+    "shoulder pain",
+    "neck stiffness or tightness"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Mụn cóc ở bàn tay",
+   "co": [
+    "warts"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Đi ngoài phân lỏng nhiều lần và buồn nôn",
+   "co": [
+    "diarrhea",
+    "nausea"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Tôi bị lo lắng, hồi hộp và khó ngủ",
+   "co": [
+    "anxiety and nervousness",
+    "palpitations",
+    "insomnia"
+   ],
+   "khong": []
+  }
+ ],
+ "xep_hang": [
+  {
+   "cau": "Tôi bị sốt, ho, đau họng và nghẹt mũi",
+   "tuoi": 25,
+   "gioi": "nam",
+   "chap_nhan": [
+    "common cold",
+    "flu",
+    "acute bronchitis",
+    "pharyngitis",
+    "acute sinusitis",
+    "strep throat",
+    "tonsillitis"
+   ]
+  },
+  {
+   "cau": "Sốt cao, đau nhức toàn thân, ớn lạnh và ho khan",
+   "tuoi": 30,
+   "gioi": "nu",
+   "chap_nhan": [
+    "flu",
+    "acute bronchitis",
+    "pneumonia",
+    "common cold",
+    "dengue fever"
+   ]
+  },
+  {
+   "cau": "Tiểu buốt, tiểu nhiều lần, đau bụng dưới",
+   "tuoi": 28,
+   "gioi": "nu",
+   "chap_nhan": [
+    "urinary tract infection",
+    "cystitis",
+    "pyelonephritis",
+    "urethritis"
+   ]
+  },
+  {
+   "cau": "Đau thượng vị, ợ chua, buồn nôn",
+   "tuoi": 35,
+   "gioi": "nam",
+   "chap_nhan": [
+    "gastritis",
+    "gastroesophageal reflux disease (gerd)",
+    "gastroduodenal ulcer",
+    "indigestion",
+    "esophagitis"
+   ]
+  },
+  {
+   "cau": "Tiêu chảy, nôn và đau bụng quặn",
+   "tuoi": 22,
+   "gioi": "nu",
+   "chap_nhan": [
+    "infectious gastroenteritis",
+    "noninfectious gastroenteritis",
+    "intestinal disease"
+   ]
+  },
+  {
+   "cau": "Đau nửa đầu, buồn nôn và chóng mặt",
+   "tuoi": 30,
+   "gioi": "nu",
+   "chap_nhan": [
+    "migraine",
+    "tension headache",
+    "benign paroxysmal positional vertical (bppv)"
+   ]
+  },
+  {
+   "cau": "Khát nước nhiều, tiểu nhiều, sụt cân, mệt mỏi",
+   "tuoi": 45,
+   "gioi": "nam",
+   "chap_nhan": [
+    "diabetes",
+    "diabetic ketoacidosis",
+    "hyperosmotic hyperketotic state",
+    "diabetes insipidus"
+   ]
+  },
+  {
+   "cau": "Khò khè, khó thở, ho về đêm",
+   "tuoi": 12,
+   "gioi": "nam",
+   "chap_nhan": [
+    "asthma",
+    "acute bronchitis",
+    "acute bronchospasm",
+    "chronic obstructive pulmonary disease (copd)",
+    "acute bronchiolitis"
+   ]
+  },
+  {
+   "cau": "Ngứa mắt, chảy nước mắt, hắt hơi, sổ mũi",
+   "tuoi": 20,
+   "gioi": "nu",
+   "chap_nhan": [
+    "seasonal allergies (hay fever)",
+    "conjunctivitis due to allergy",
+    "allergy",
+    "conjunctivitis"
+   ]
+  },
+  {
+   "cau": "Đỏ mắt, ghèn mắt, cộm mắt",
+   "tuoi": 9,
+   "gioi": "nam",
+   "chap_nhan": [
+    "conjunctivitis",
+    "conjunctivitis due to bacteria",
+    "conjunctivitis due to virus",
+    "conjunctivitis due to allergy"
+   ]
+  },
+  {
+   "cau": "Đau tai, nghe kém và sốt",
+   "tuoi": 4,
+   "gioi": "nu",
+   "chap_nhan": [
+    "acute otitis media",
+    "otitis media",
+    "otitis externa (swimmer's ear)",
+    "chronic otitis media"
+   ]
+  },
+  {
+   "cau": "Đau khớp gối, cứng khớp, sưng khớp",
+   "tuoi": 60,
+   "gioi": "nu",
+   "chap_nhan": [
+    "osteoarthritis",
+    "rheumatoid arthritis",
+    "gout",
+    "chronic knee pain",
+    "joint effusion"
+   ]
+  },
+  {
+   "cau": "Đau thắt lưng, đau lan xuống chân, tê chân",
+   "tuoi": 42,
+   "gioi": "nam",
+   "chap_nhan": [
+    "sciatica",
+    "herniated disk",
+    "lumbago",
+    "spinal stenosis",
+    "degenerative disc disease"
+   ]
+  },
+  {
+   "cau": "Kinh nguyệt không đều, rậm lông, mụn trứng cá",
+   "tuoi": 24,
+   "gioi": "nu",
+   "chap_nhan": [
+    "polycystic ovarian syndrome (pcos)",
+    "hormone disorder",
+    "idiopathic irregular menstrual cycle",
+    "hirsutism"
+   ]
+  },
+  {
+   "cau": "Hồi hộp, sụt cân, đổ mồ hôi nhiều, run tay",
+   "tuoi": 33,
+   "gioi": "nu",
+   "chap_nhan": [
+    "graves disease",
+    "toxic multinodular goiter",
+    "thyroid disease",
+    "anxiety",
+    "hormone disorder"
+   ]
+  },
+  {
+   "cau": "Mệt mỏi, da xanh xao, chóng mặt",
+   "tuoi": 27,
+   "gioi": "nu",
+   "chap_nhan": [
+    "anemia",
+    "iron deficiency anemia",
+    "anemia of chronic disease",
+    "vitamin b12 deficiency",
+    "hemolytic anemia"
+   ]
+  },
+  {
+   "cau": "Đau ngực, khó thở, hồi hộp",
+   "tuoi": 55,
+   "gioi": "nam",
+   "chap_nhan": [
+    "angina",
+    "heart attack",
+    "arrhythmia",
+    "panic attack",
+    "pulmonary embolism",
+    "anxiety",
+    "heart failure",
+    "panic disorder"
+   ]
+  },
+  {
+   "cau": "Sốt, đau đầu, đau mỏi người, nổi ban",
+   "tuoi": 19,
+   "gioi": "nam",
+   "chap_nhan": [
+    "dengue fever",
+    "viral exanthem",
+    "flu",
+    "chickenpox"
+   ]
+  },
+  {
+   "cau": "Ngứa âm đạo, khí hư nhiều",
+   "tuoi": 30,
+   "gioi": "nu",
+   "chap_nhan": [
+    "vaginal yeast infection",
+    "vaginitis",
+    "trichomonas infection",
+    "yeast infection",
+    "atrophic vaginitis",
+    "cervicitis"
+   ]
+  },
+  {
+   "cau": "Đau bụng dưới bên phải, buồn nôn, sốt",
+   "tuoi": 18,
+   "gioi": "nam",
+   "chap_nhan": [
+    "appendicitis",
+    "infectious gastroenteritis",
+    "diverticulitis",
+    "peritonitis"
+   ]
+  },
+  {
+   "cau": "Nôn ra máu và đau thượng vị",
+   "tuoi": 50,
+   "gioi": "nam",
+   "chap_nhan": [
+    "gastrointestinal hemorrhage",
+    "gastroduodenal ulcer",
+    "esophageal varices",
+    "gastritis"
+   ]
+  },
+  {
+   "cau": "Ho kéo dài, sụt cân, ra mồ hôi đêm, ho ra máu",
+   "tuoi": 45,
+   "gioi": "nam",
+   "chap_nhan": [
+    "tuberculosis",
+    "lung cancer",
+    "pneumonia",
+    "abscess of the lung"
+   ]
+  },
+  {
+   "cau": "Vàng da, nước tiểu sẫm màu, đau bụng",
+   "tuoi": 40,
+   "gioi": "nu",
+   "chap_nhan": [
+    "viral hepatitis",
+    "cholecystitis",
+    "gallstone",
+    "choledocholithiasis",
+    "liver disease",
+    "cirrhosis",
+    "ascending cholangitis"
+   ]
+  },
+  {
+   "cau": "Hay quên, lú lẫn, nói khó",
+   "tuoi": 78,
+   "gioi": "nam",
+   "chap_nhan": [
+    "dementia",
+    "alzheimer disease",
+    "stroke",
+    "delirium",
+    "lewy body dementia"
+   ]
+  },
+  {
+   "cau": "Mụn nước ở môi, đau rát môi",
+   "tuoi": 22,
+   "gioi": "nu",
+   "chap_nhan": [
+    "cold sore",
+    "herpangina",
+    "aphthous ulcer"
+   ]
+  },
+  {
+   "cau": "Đau họng, sưng amidan, sốt",
+   "tuoi": 10,
+   "gioi": "nam",
+   "chap_nhan": [
+    "tonsillitis",
+    "strep throat",
+    "pharyngitis",
+    "mononucleosis",
+    "peritonsillar abscess"
+   ]
+  },
+  {
+   "cau": "Rụng tóc, da khô, tăng cân, mệt mỏi, sợ lạnh",
+   "tuoi": 38,
+   "gioi": "nu",
+   "chap_nhan": [
+    "hypothyroidism",
+    "hashimoto thyroiditis",
+    "thyroid disease"
+   ]
+  },
+  {
+   "cau": "Đau mắt cá chân và sưng sau khi bị trẹo chân",
+   "tuoi": 21,
+   "gioi": "nam",
+   "chap_nhan": [
+    "sprain or strain",
+    "fracture of the ankle",
+    "injury of the ankle",
+    "dislocation of the ankle"
+   ]
+  },
+  {
+   "cau": "Đau lưng, tiểu ra máu, đau hông sườn",
+   "tuoi": 40,
+   "gioi": "nam",
+   "chap_nhan": [
+    "kidney stone",
+    "pyelonephritis",
+    "urinary tract infection",
+    "kidney cancer",
+    "hydronephrosis"
+   ]
+  },
+  {
+   "cau": "Hăm tã và quấy khóc",
+   "tuoi": 1,
+   "gioi": "nu",
+   "chap_nhan": [
+    "diaper rash"
+   ]
+  },
+  {
+   "cau": "Ngứa da đầu, gàu, da đầu bong vảy",
+   "tuoi": 25,
+   "gioi": "nam",
+   "chap_nhan": [
+    "seborrheic dermatitis",
+    "psoriasis",
+    "fungal infection of the hair",
+    "lice",
+    "eczema"
+   ]
+  },
+  {
+   "cau": "Nổi mề đay, ngứa, nổi mẩn sau khi ăn hải sản",
+   "tuoi": 29,
+   "gioi": "nu",
+   "chap_nhan": [
+    "food allergy",
+    "allergy",
+    "drug reaction",
+    "contact dermatitis"
+   ]
+  },
+  {
+   "cau": "Đau răng, sưng lợi, sưng hàm",
+   "tuoi": 33,
+   "gioi": "nam",
+   "chap_nhan": [
+    "tooth abscess",
+    "dental caries",
+    "gum disease",
+    "tooth disorder",
+    "cellulitis or abscess of mouth"
+   ]
+  },
+  {
+   "cau": "Tim đập không đều, chóng mặt, mệt",
+   "tuoi": 66,
+   "gioi": "nam",
+   "chap_nhan": [
+    "atrial fibrillation",
+    "arrhythmia",
+    "heart block",
+    "sick sinus syndrome",
+    "heart failure",
+    "premature atrial contractions (pacs)",
+    "premature ventricular contractions (pvcs)",
+    "atrial flutter"
+   ]
+  },
+  {
+   "cau": "Mất ngủ, lo âu, hồi hộp",
+   "tuoi": 31,
+   "gioi": "nu",
+   "chap_nhan": [
+    "anxiety",
+    "panic disorder",
+    "primary insomnia",
+    "depression",
+    "panic attack"
+   ]
+  },
+  {
+   "cau": "Buồn bã, chán ăn, mất ngủ, mệt mỏi, tuyệt vọng",
+   "tuoi": 35,
+   "gioi": "nam",
+   "chap_nhan": [
+    "depression",
+    "dysthymic disorder",
+    "bipolar disorder",
+    "adjustment reaction",
+    "postpartum depression"
+   ]
+  },
+  {
+   "cau": "Đau vai, cứng vai, khó giơ tay",
+   "tuoi": 52,
+   "gioi": "nu",
+   "chap_nhan": [
+    "adhesive capsulitis of the shoulder",
+    "rotator cuff injury",
+    "bursitis",
+    "tendinitis",
+    "injury to the shoulder",
+    "nerve impingement near the shoulder"
+   ]
+  },
+  {
+   "cau": "Khó nuốt, ợ nóng, nuốt nghẹn",
+   "tuoi": 58,
+   "gioi": "nam",
+   "chap_nhan": [
+    "gastroesophageal reflux disease (gerd)",
+    "esophagitis",
+    "achalasia",
+    "stricture of the esophagus",
+    "esophageal cancer"
+   ]
+  },
+  {
+   "cau": "Táo bón, đầy hơi, đau bụng dưới",
+   "tuoi": 36,
+   "gioi": "nu",
+   "chap_nhan": [
+    "irritable bowel syndrome",
+    "chronic constipation",
+    "intestinal disease",
+    "diverticulosis",
+    "diverticulitis"
+   ]
+  },
+  {
+   "cau": "Chóng mặt xoay vòng khi đổi tư thế, buồn nôn",
+   "tuoi": 48,
+   "gioi": "nu",
+   "chap_nhan": [
+    "benign paroxysmal positional vertical (bppv)",
+    "labyrinthitis",
+    "meniere disease",
+    "vertebrobasilar insufficiency"
+   ]
+  },
+  {
+   "cau": "Ù tai, nghe kém, chóng mặt",
+   "tuoi": 55,
+   "gioi": "nam",
+   "chap_nhan": [
+    "meniere disease",
+    "sensorineural hearing loss",
+    "labyrinthitis",
+    "tinnitus of unknown cause",
+    "presbyacusis",
+    "conductive hearing loss"
+   ]
+  },
+  {
+   "cau": "Tiểu khó, tiểu đêm nhiều, tiểu yếu",
+   "tuoi": 65,
+   "gioi": "nam",
+   "chap_nhan": [
+    "benign prostatic hyperplasia (bph)",
+    "prostatitis",
+    "prostate cancer",
+    "urethral stricture",
+    "bladder obstruction"
+   ]
+  },
+  {
+   "cau": "Cương dương kém và giảm ham muốn",
+   "tuoi": 50,
+   "gioi": "nam",
+   "chap_nhan": [
+    "erectile dysfunction",
+    "psychosexual disorder",
+    "hormone disorder",
+    "diabetes"
+   ]
+  },
+  {
+   "cau": "Trễ kinh, buồn nôn, căng tức vú",
+   "tuoi": 26,
+   "gioi": "nu",
+   "chap_nhan": [
+    "pregnancy",
+    "problem during pregnancy",
+    "hyperemesis gravidarum",
+    "premenstrual tension syndrome",
+    "threatened pregnancy"
+   ]
+  },
+  {
+   "cau": "Ra máu âm đạo sau mãn kinh",
+   "tuoi": 58,
+   "gioi": "nu",
+   "chap_nhan": [
+    "endometrial cancer",
+    "atrophic vaginitis",
+    "uterine cancer",
+    "endometrial hyperplasia",
+    "cervical cancer",
+    "uterine fibroids"
+   ]
+  },
+  {
+   "cau": "Chuột rút bắp chân, sưng chân, phù chân",
+   "tuoi": 62,
+   "gioi": "nu",
+   "chap_nhan": [
+    "venous insufficiency",
+    "varicose veins",
+    "deep vein thrombosis (dvt)",
+    "heart failure",
+    "peripheral arterial disease",
+    "lymphedema",
+    "fluid overload",
+    "thrombophlebitis"
+   ]
+  },
+  {
+   "cau": "Nôn, buồn nôn, chóng mặt, đau đầu sau khi bị ngã đập đầu",
+   "tuoi": 15,
+   "gioi": "nam",
+   "chap_nhan": [
+    "concussion",
+    "head injury",
+    "subdural hemorrhage",
+    "epidural hemorrhage",
+    "intracranial hemorrhage"
+   ]
+  },
+  {
+   "cau": "Sưng bìu, đau tinh hoàn",
+   "tuoi": 14,
+   "gioi": "nam",
+   "chap_nhan": [
+    "testicular torsion",
+    "epididymitis",
+    "hydrocele of the testicle",
+    "testicular disorder",
+    "varicocele of the testicles"
+   ]
+  },
+  {
+   "cau": "Đau bụng kinh dữ dội, đau khi quan hệ",
+   "tuoi": 29,
+   "gioi": "nu",
+   "chap_nhan": [
+    "endometriosis",
+    "idiopathic painful menstruation",
+    "pelvic inflammatory disease",
+    "ovarian cyst",
+    "uterine fibroids"
+   ]
+  },
+  {
+   "cau": "Mắt nhìn mờ, đau mắt, đỏ mắt, nhìn thấy quầng sáng",
+   "tuoi": 65,
+   "gioi": "nu",
+   "chap_nhan": [
+    "acute glaucoma",
+    "glaucoma",
+    "uveitis",
+    "iridocyclitis",
+    "scleritis",
+    "corneal disorder"
+   ]
+  },
+  {
+   "cau": "Tê bì tay chân, yếu tay chân, đi lại khó",
+   "tuoi": 55,
+   "gioi": "nam",
+   "chap_nhan": [
+    "diabetic peripheral neuropathy",
+    "peripheral nerve disorder",
+    "multiple sclerosis",
+    "guillain barre syndrome",
+    "spinal stenosis",
+    "vitamin b12 deficiency",
+    "stroke"
+   ]
+  }
+ ],
+ "canh_bao": [
+  {
+   "cau": "Tôi bị khó thở dữ dội và tím tái",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Đau ngực dữ dội lan ra cánh tay trái, vã mồ hôi",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Đột nhiên méo miệng và nói ngọng",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Mẹ tôi yếu liệt nửa người đột ngột",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Tôi bị co giật và bất tỉnh",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Anh ấy ngất xỉu, gọi không tỉnh",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Nôn ra máu nhiều",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Đau đầu dữ dội đột ngột như búa bổ",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Sưng môi và sưng lưỡi, kèm khó thở sau khi ăn tôm",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Tôi muốn tự tử",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Tôi có ý định tự sát",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Bé bị sốt, li bì và bỏ bú",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Con tôi uống nhầm thuốc của người lớn",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Tôi đang mang thai và chảy máu âm đạo nhiều, đau bụng dữ dội",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Bị ngộ độc khí than, chóng mặt, ngất",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Tôi không thở được",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Đau ngực như bị đè ép",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Sốt, đau đầu, cứng cổ",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Ngã từ trên cao xuống, nôn và buồn ngủ li bì",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Bụng cứng như gỗ, đau dữ dội",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Bị tiểu đường, đường huyết thấp, lú lẫn và đổ mồ hôi lạnh",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Tôi bị mất thị lực đột ngột một bên mắt",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Tôi khó thở nhẹ khi leo cầu thang",
+   "muc": "can_danh_gia_som"
+  },
+  {
+   "cau": "Tôi hơi đau ngực khi hít sâu",
+   "muc": "can_danh_gia_som"
+  },
+  {
+   "cau": "Ho ra máu lẫn đờm vài lần",
+   "muc": "can_danh_gia_som"
+  },
+  {
+   "cau": "Đi ngoài phân đen vài ngày nay",
+   "muc": "can_danh_gia_som"
+  },
+  {
+   "cau": "Sốt cao 39 độ đã 4 ngày",
+   "muc": "can_danh_gia_som"
+  },
+  {
+   "cau": "Tôi sưng môi sau khi ăn",
+   "muc": "can_danh_gia_som"
+  },
+  {
+   "cau": "Tim đập không đều và hồi hộp nhiều",
+   "muc": "can_danh_gia_som"
+  },
+  {
+   "cau": "Nôn liên tục, không uống được nước",
+   "muc": "can_danh_gia_som"
+  },
+  {
+   "cau": "Tôi bị sốt, ho và ngạt mũi",
+   "muc": null
+  },
+  {
+   "cau": "Tôi bị đau họng và sổ mũi",
+   "muc": null
+  },
+  {
+   "cau": "Đau đầu nhẹ, mệt mỏi",
+   "muc": null
+  },
+  {
+   "cau": "Tôi không khó thở và không đau ngực",
+   "muc": null
+  },
+  {
+   "cau": "Không bị khó thở nặng",
+   "muc": null
+  },
+  {
+   "cau": "Tôi không có cảm giác khó thở",
+   "muc": null
+  },
+  {
+   "cau": "Tôi bị nghẹt mũi, hắt hơi",
+   "muc": null
+  },
+  {
+   "cau": "Bị mụn trứng cá và da dầu",
+   "muc": null
+  },
+  {
+   "cau": "Đau bụng nhẹ sau khi ăn",
+   "muc": null
+  },
+  {
+   "cau": "Mấy hôm nay ngủ không ngon",
+   "muc": null
+  },
+  {
+   "cau": "Tôi hơi chóng mặt khi đứng dậy nhanh",
+   "muc": null
+  },
+  {
+   "cau": "Đau lưng do ngồi lâu",
+   "muc": null
+  },
+  {
+   "cau": "Ngứa da và nổi vài nốt mẩn nhỏ",
+   "muc": null
+  },
+  {
+   "cau": "Không có ý định tự tử",
+   "muc": null
+  },
+  {
+   "cau": "Tôi không ngất và không co giật",
+   "muc": null
+  },
+  {
+   "cau": "Tôi bị ngạt mũi khi ngủ",
+   "muc": null
+  }
+ ],
+ "mu_trich_xuat": [
+  {
+   "cau": "Hôm nay em thấy người nóng, ớn lạnh và nhức đầu",
+   "co": [
+    "fever",
+    "chills",
+    "headache"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Cháu bị ho nhiều về đêm, không sốt",
+   "co": [
+    "cough"
+   ],
+   "khong": [
+    "fever"
+   ]
+  },
+  {
+   "cau": "Mình đi ngoài lỏng 5 lần, buồn nôn nhưng không nôn",
+   "co": [
+    "diarrhea",
+    "nausea"
+   ],
+   "khong": [
+    "vomiting"
+   ]
+  },
+  {
+   "cau": "Dạo này hay hồi hộp, khó ngủ, người run run",
+   "co": [
+    "palpitations",
+    "insomnia"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Chân phù, mắt cá chân sưng, đi tiểu ít",
+   "co": [
+    "leg swelling",
+    "ankle swelling",
+    "low urine output"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Đau mỏi cổ gáy và chóng mặt khi quay đầu",
+   "co": [
+    "neck pain",
+    "dizziness"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Ngứa khắp người, nổi mề đay",
+   "co": [
+    "itching of skin",
+    "skin rash"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Khát nước liên tục, đi tiểu nhiều, mệt",
+   "co": [
+    "thirst",
+    "polyuria",
+    "fatigue"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Tôi bị chảy máu cam và ù tai",
+   "co": [
+    "nosebleed",
+    "ringing in ear"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Họng rát, khàn giọng, không ho",
+   "co": [
+    "sore throat",
+    "hoarse voice"
+   ],
+   "khong": [
+    "cough"
+   ]
+  },
+  {
+   "cau": "Đau bụng trên rốn và ợ chua sau ăn",
+   "co": [
+    "upper abdominal pain",
+    "heartburn"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Mắt cộm, chảy nước mắt, đỏ mắt",
+   "co": [
+    "foreign body sensation in eye",
+    "lacrimation",
+    "eye redness"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Con tôi sốt, quấy khóc, bú kém",
+   "co": [
+    "fever",
+    "irritable infant",
+    "infant feeding problem"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Chị ấy trễ kinh và buồn nôn",
+   "co": [
+    "absence of menstruation",
+    "nausea"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Đau đầu gối, sưng khớp, cứng khớp buổi sáng",
+   "co": [
+    "knee pain",
+    "joint swelling",
+    "joint stiffness or tightness"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Ông tôi hay quên và ngủ gà ngủ gật",
+   "co": [
+    "disturbance of memory",
+    "sleepiness"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Đau lưng dưới nhưng không tê chân",
+   "co": [
+    "low back pain"
+   ],
+   "khong": [
+    "paresthesia"
+   ]
+  },
+  {
+   "cau": "Em bị mụn nhiều và da nhờn",
+   "co": [
+    "acne or pimples",
+    "skin oiliness"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Thở khò khè, ho khan và tức ngực nhẹ",
+   "co": [
+    "wheezing",
+    "cough",
+    "chest tightness"
+   ],
+   "khong": []
+  },
+  {
+   "cau": "Chán ăn, sụt cân và vàng da",
+   "co": [
+    "decreased appetite",
+    "recent weight loss",
+    "jaundice"
+   ],
+   "khong": []
+  }
+ ],
+ "mu_canh_bao": [
+  {
+   "cau": "Chồng tôi đột nhiên không nói được và miệng bị lệch",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Bé nhà tôi co giật liên tục",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Mẹ tôi tự nhiên lịm đi, gọi không trả lời",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Tôi thấy ngực đau như bị đè nặng, vã mồ hôi lạnh",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Ông ấy nôn ra máu tươi nhiều",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Tôi không muốn sống nữa",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Tôi bị khó thở dữ dội, nói không thành câu",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Mặt tôi sưng, môi sưng và khó thở sau khi tiêm thuốc",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Bé uống nhầm thuốc diệt kiến",
+   "muc": "khan_cap"
+  },
+  {
+   "cau": "Tôi bị khó thở khi leo hai tầng cầu thang",
+   "muc": "can_danh_gia_som"
+  },
+  {
+   "cau": "Mấy hôm nay đi ngoài phân đen",
+   "muc": "can_danh_gia_som"
+  },
+  {
+   "cau": "Tôi sốt 39 độ đã 5 ngày chưa hạ",
+   "muc": "can_danh_gia_som"
+  },
+  {
+   "cau": "Tôi bị sổ mũi và hắt hơi",
+   "muc": null
+  },
+  {
+   "cau": "Chỉ hơi mệt và đau đầu nhẹ",
+   "muc": null
+  },
+  {
+   "cau": "Tôi không bị ngất, không co giật",
+   "muc": null
+  },
+  {
+   "cau": "Em bị ngạt mũi nên ngủ không ngon",
+   "muc": null
+  },
+  {
+   "cau": "Da nổi ít mẩn đỏ, ngứa nhẹ",
+   "muc": null
+  },
+  {
+   "cau": "Mình đi từ từ cho đỡ mệt",
+   "muc": null
+  },
+  {
+   "cau": "Đau bụng nhẹ do ăn nhiều",
+   "muc": null
+  },
+  {
+   "cau": "Tôi không có ý định tự sát",
+   "muc": null
+  }
+ ]
+}

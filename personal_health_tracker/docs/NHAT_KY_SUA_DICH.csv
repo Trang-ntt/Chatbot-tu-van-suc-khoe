@@ -1,0 +1,58 @@
+﻿loai,en,vi_cu,vi_moi,ly_do
+trieu_chung,feeling ill,cảm giác mệt mỏi hoặc khó chịu,cảm thấy không khỏe,'Mệt mỏi' trùng với triệu chứng fatigue
+trieu_chung,abnormal appearing skin,Bất thường có vẻ da,da có biểu hiện bất thường,"Sai trật tự từ, khó hiểu"
+trieu_chung,irregular appearing scalp,Không đều có vẻ da đầu,da đầu có biểu hiện bất thường,"Sai trật tự từ, khó hiểu"
+trieu_chung,neck mass,Cổ khối,khối bất thường ở cổ,Sai trật tự từ
+trieu_chung,neck swelling,Cổ sưng,sưng vùng cổ,Sai trật tự từ
+trieu_chung,ankle pain,Mắt cá chân đau,đau mắt cá chân,Sai trật tự từ
+trieu_chung,knee weakness,Đầu gối yếu,yếu đầu gối,Sai trật tự từ
+trieu_chung,knee swelling,Đầu gối sưng,sưng đầu gối,Sai trật tự từ
+trieu_chung,knee lump or mass,Đầu gối khối u/cục or khối,khối u hoặc cục ở đầu gối,"Còn sót 'or', sai trật tự"
+trieu_chung,knee stiffness or tightness,Đầu gối cứng or căng tức,cứng hoặc căng tức đầu gối,Còn sót 'or'
+trieu_chung,foot or toe swelling,Bàn chân or ngón chân sưng,sưng bàn chân hoặc ngón chân,Còn sót 'or'
+trieu_chung,vaginal pain,Âm đạo đau,đau âm đạo,Sai trật tự từ
+trieu_chung,vaginal redness,Âm đạo đỏ,đỏ âm đạo,Sai trật tự từ
+trieu_chung,neck stiffness or tightness,Cổ cứng or căng tức,cứng hoặc căng tức cổ,Còn sót 'or'
+trieu_chung,decreased appetite,giảm cảm giác thèm ăn,"chán ăn, giảm thèm ăn",Dịch chưa tự nhiên
+trieu_chung,excessive appetite,Quá mức cảm giác thèm ăn,thèm ăn quá mức,Sai trật tự từ
+trieu_chung,leg stiffness or tightness,Chân cứng or căng tức,cứng hoặc căng tức chân,Còn sót 'or'
+trieu_chung,muscle stiffness or tightness,Cơ cứng or căng tức,cứng hoặc căng tức cơ,Còn sót 'or'
+trieu_chung,joint stiffness or tightness,Khớp cứng or căng tức,cứng hoặc căng tức khớp,Còn sót 'or'
+trieu_chung,coryza,viêm long mũi hoặc sổ mũi,sổ mũi,"Thuật ngữ quá hàn lâm, người dùng nói 'sổ mũi'"
+trieu_chung,muscle swelling,Cơ sưng,sưng cơ,Sai trật tự từ
+trieu_chung,low back weakness,Dưới/thắt lưng yếu,yếu vùng thắt lưng,Dịch sai ('Dưới/thắt lưng')
+trieu_chung,fluid retention,Dịch ứ/giữ lại,"giữ nước, ứ dịch",Dịch chưa rõ nghĩa
+trieu_chung,stiffness all over,Cứng toàn thân khắp,cứng toàn thân,"Sai trật tự từ, còn sót 'or'"
+trieu_chung,back mass or lump,Lưng khối or khối u/cục,khối u hoặc cục ở lưng,"Còn sót 'or', sai trật tự"
+trieu_chung,swollen eye,Sưng mắt,sưng mắt,"Viết hoa sai, sai trật tự"
+trieu_chung,itchy scalp,Ngứa da đầu,ngứa da đầu,Viết hoa không cần thiết
+trieu_chung,hip swelling,Hông sưng,sưng vùng hông,Sai trật tự từ
+trieu_chung,foot or toe lump or mass,Bàn chân or ngón chân khối u/cục or khối,khối u hoặc cục ở bàn chân hoặc ngón chân,Còn sót 'or'
+trieu_chung,low back swelling,Dưới/thắt lưng sưng,sưng vùng thắt lưng,Dịch sai ('Dưới/thắt lưng')
+trieu_chung,hip lump or mass,Hông khối u/cục or khối,khối u hoặc cục ở hông,Còn sót 'or'
+trieu_chung,foot or toe stiffness or tightness,Bàn chân or ngón chân cứng or căng tức,cứng hoặc căng tức bàn chân hoặc ngón chân,Còn sót 'or'
+trieu_chung,hip stiffness or tightness,Hông cứng or căng tức,cứng hoặc căng tức hông,Còn sót 'or'
+trieu_chung,mouth pain,Miệng đau,đau miệng,Sai trật tự từ
+trieu_chung,leg lump or mass,Chân khối u/cục or khối,khối u hoặc cục ở chân,Còn sót 'or'
+trieu_chung,bleeding in mouth,Chảy máu in miệng,chảy máu trong miệng,Còn sót 'in'
+trieu_chung,joint swelling,Khớp sưng,sưng khớp,Sai trật tự từ
+trieu_chung,foot or toe weakness,Bàn chân or ngón chân yếu,yếu bàn chân hoặc ngón chân,Còn sót 'or'
+trieu_chung,back stiffness or tightness,Lưng cứng or căng tức,cứng hoặc căng tức lưng,Còn sót 'or'
+trieu_chung,skin pain,Da đau,đau da,Sai trật tự từ
+trieu_chung,low back stiffness or tightness,Dưới/thắt lưng cứng or căng tức,cứng hoặc căng tức vùng thắt lưng,"Dịch sai, còn sót 'or'"
+trieu_chung,sore in nose,Đau/loét in mũi,đau hoặc loét trong mũi,Còn sót 'in'
+trieu_chung,hip weakness,Hông yếu,yếu hông,Sai trật tự từ
+trieu_chung,back swelling,Lưng sưng,sưng lưng,Sai trật tự từ
+trieu_chung,ankle stiffness or tightness,Mắt cá chân cứng or căng tức,cứng hoặc căng tức mắt cá chân,Còn sót 'or'
+trieu_chung,ankle weakness,Mắt cá chân yếu,yếu mắt cá chân,Sai trật tự từ
+trieu_chung,neck weakness,Cổ yếu,yếu cổ,Sai trật tự từ
+benh,hyperosmotic hyperketotic state,Tình trạng tăng áp lực thẩm thấu tăng đường huyết,Tăng đường huyết tăng áp lực thẩm thấu,Dịch lủng củng
+benh,fibrocystic breast disease,Bệnh xơ nang tuyến vú,Thay đổi xơ nang tuyến vú (lành tính),'Bệnh xơ nang' dễ nhầm với cystic fibrosis
+benh,ganglion cyst,U nang hạch,Nang bao hoạt dịch (nang hạch gân),'U nang hạch' dễ hiểu nhầm là hạch bạch huyết
+benh,fluid overload,Quá tải dịch,Quá tải thể tích dịch,Rõ nghĩa hơn
+benh,sepsis,Nhiễm khuẩn huyết,Nhiễm trùng huyết,Thống nhất thuật ngữ thông dụng
+benh,heat stroke,Sốc nhiệt,Say nóng (đột quỵ nhiệt),'Sốc nhiệt' không phải thuật ngữ chuẩn; bệnh cần cấp cứu
+benh,celiac disease,Bệnh không dung nạp gluten (celiac),Bệnh celiac (không dung nạp gluten),Đưa tên bệnh lên trước
+benh,smoking or tobacco addiction,Nghiện thuốc lá hoặc thuốc lá,Nghiện thuốc lá (nicotin),Lặp 'thuốc lá hoặc thuốc lá'
+benh,thalassemia,Bệnh tan máu bẩm sinh,Thalassemia (tan máu bẩm sinh),Dùng tên gọi phổ biến
+benh,acariasis,Bệnh do ve/ghẻ ký sinh,"Bệnh do ve, mạt ký sinh",Bỏ 'ghẻ' vì trùng bệnh scabies
