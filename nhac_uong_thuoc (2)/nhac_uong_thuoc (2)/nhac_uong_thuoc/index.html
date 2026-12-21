@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nhắc uống thuốc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <i class="fa-solid fa-capsules"></i>
+      <div>Nhắc uống <span>thuốc</span><small>Trợ lý sức khỏe cá nhân</small></div>
+    </div>
+
+    <button class="profile" id="editProfileBtn">
+      <span class="avatar"><i class="fa-solid fa-user"></i></span>
+      <span>
+        <b id="profileName">Người dùng</b>
+        <small id="profileRole">Hồ sơ cá nhân</small>
+      </span>
+      <i class="fa-solid fa-pen"></i>
+    </button>
+
+    <p class="side-label">MENU CHÍNH</p>
+
+    <nav class="nav-menu">
+      <button class="nav-item active" data-tab="scheduleTab">
+        <i class="fa-solid fa-calendar-check"></i>Lịch uống thuốc
+      </button>
+      <button class="nav-item" data-tab="healthReminderTab">
+        <i class="fa-solid fa-heart-pulse"></i>Nhắc đo chỉ số
+      </button>
+      <button class="nav-item" data-tab="lookupTab">
+        <i class="fa-solid fa-book-medical"></i>Tra cứu dược phẩm
+      </button>
+      <button class="nav-item" data-tab="reportTab">
+        <i class="fa-solid fa-chart-line"></i>Báo cáo tiến trình
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="clock">
+        <i class="fa-regular fa-clock"></i>
+        <span id="clock">--:--:--</span>
+      </div>
+      <small>Nhắc thuốc cá nhân</small>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">HỆ THỐNG THEO DÕI SỨC KHỎE</p>
+        <h1>Xin chào, <span id="welcomeName">Người dùng</span></h1>
+      </div>
+      <div class="top-actions">
+        <button class="btn primary" id="addMedicineTop">
+          <i class="fa-solid fa-plus"></i> Thêm thuốc
+        </button>
+        <button class="icon-btn" id="testAlarmBtn" title="Thử chuông">
+          <i class="fa-solid fa-bell"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB 1: LỊCH UỐNG THUỐC -->
+    <section class="tab-panel active" id="scheduleTab">
+      <div class="panel-heading">
+        <div>
+          <h2>Lịch uống thuốc</h2>
+          <p>Quản lý thời gian và theo dõi các liều thuốc hằng ngày.</p>
+        </div>
+      </div>
+
+      <div class="schedule-layout">
+        <div class="schedule-main-column">
+          <section class="surface calendar-surface">
+            <div class="calendar-heading">
+              <h3><i class="fa-solid fa-calendar-days"></i> <span id="calendarMonthLabel">Tháng</span></h3>
+              <div class="calendar-nav">
+                <button type="button" class="calendar-nav-btn" id="calendarPrev" aria-label="Tháng trước"><i class="fa-solid fa-chevron-left"></i></button>
+                <button type="button" class="calendar-nav-btn" id="calendarNext" aria-label="Tháng sau"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+            </div>
+            <div class="calendar-grid" id="medicineCalendar">
+              <div class="calendar-weekday">T2</div><div class="calendar-weekday">T3</div><div class="calendar-weekday">T4</div><div class="calendar-weekday">T5</div><div class="calendar-weekday">T6</div><div class="calendar-weekday">T7</div><div class="calendar-weekday">CN</div>
+            </div>
+            <div class="calendar-legend">
+              <span><i class="legend-dot selected-dot"></i> Đang chọn</span>
+              <span><i class="legend-dot scheduled-dot"></i> Có lịch thuốc</span>
+              <span><i class="legend-dot completed-dot"></i> Hoàn thành</span>
+            </div>
+          </section>
+          <section class="surface">
+          <div class="surface-heading">
+            <h3><i class="fa-solid fa-list-check"></i> Danh sách liều trong ngày</h3>
+            <span id="dailyCount" class="muted"></span>
+          </div>
+          <div id="todayDoseList" class="dose-list"></div>
+          </section>
+        </div>
+
+        <div class="right-column">
+          <section class="surface progress-widget">
+            <h3><i class="fa-solid fa-chart-simple"></i> Tiến trình hôm nay</h3>
+            <div class="progress-numbers">
+              <b id="todayProgressText">0%</b>
+              <span id="todayProgressCount">0/0 liều</span>
+            </div>
+            <div class="progress-track">
+              <div id="todayProgressBar" class="progress-fill"></div>
+            </div>
+            <p class="muted small">Tỷ lệ dựa trên các liều đã xác nhận uống.</p>
+          </section>
+
+          <section class="surface">
+            <h3><i class="fa-solid fa-camera"></i> Quét đơn thuốc bằng OCR</h3>
+            <p class="muted small">
+              Chụp ảnh hoặc tải ảnh đơn thuốc để nhận diện văn bản.
+              Vui lòng kiểm tra lại kết quả trước khi thêm lịch.
+            </p>
+
+            <div class="stack">
+              <button class="btn secondary" id="openCameraBtn">
+                <i class="fa-solid fa-video"></i> Mở camera
+              </button>
+              <label class="btn secondary file-label">
+                <i class="fa-regular fa-image"></i> Chọn ảnh
+                <input type="file" id="ocrFile" accept="image/*" hidden>
+              </label>
+            </div>
+
+            <div id="cameraArea" class="camera-area hidden">
+              <video id="cameraVideo" autoplay playsinline></video>
+              <button class="btn primary full" id="captureBtn">
+                <i class="fa-solid fa-camera"></i> Chụp và nhận diện
+              </button>
+            </div>
+
+            <p id="ocrStatus" class="muted small"></p>
+            <div id="ocrResults" class="ocr-results hidden"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- TAB: NHẮC ĐO CHỈ SỐ SỨC KHỎE -->
+    <section class="tab-panel" id="healthReminderTab">
+      <div class="panel-heading">
+        <div>
+          <h2>Nhắc đo chỉ số sức khỏe</h2>
+          <p>Đặt lịch nhắc đo huyết áp, cân nặng, đường huyết, nhịp tim và giấc ngủ; lưu kết quả để theo dõi xu hướng.</p>
+        </div>
+        <button class="btn primary" id="requestHealthNotification">
+          <i class="fa-solid fa-bell"></i> Bật thông báo
+        </button>
+      </div>
+
+      <div class="health-reminder-grid">
+        <section class="surface">
+          <div class="surface-heading">
+            <h3><i class="fa-solid fa-calendar-plus"></i> Tạo lịch nhắc đo</h3>
+          </div>
+          <form id="healthReminderForm" class="health-form">
+            <label>Chỉ số cần đo
+              <select id="reminderMetric" required>
+                <option value="Huyết áp">Huyết áp</option>
+                <option value="Cân nặng">Cân nặng</option>
+                <option value="Đường huyết">Đường huyết</option>
+                <option value="Nhịp tim">Nhịp tim</option>
+                <option value="Giấc ngủ">Giấc ngủ</option>
+              </select>
+            </label>
+            <label>Giờ nhắc<input type="time" id="reminderTime" value="07:00" required></label>
+            <label>Tần suất
+              <select id="reminderFrequency">
+                <option value="daily">Hằng ngày</option>
+                <option value="weekdays">Thứ 2 – Thứ 6</option>
+                <option value="weekly">Mỗi tuần</option>
+              </select>
+            </label>
+            <label>Ngày bắt đầu<input type="date" id="reminderStart" required></label>
+            <label class="health-form-wide">Ghi chú (không bắt buộc)
+              <input id="reminderNote" placeholder="Ví dụ: đo trước khi ăn sáng">
+            </label>
+            <button class="btn primary health-form-wide" type="submit">
+              <i class="fa-solid fa-plus"></i> Lưu lịch nhắc
+            </button>
+          </form>
+          <p class="muted small">Lịch nhắc được lưu trên trình duyệt hiện tại. Hãy mở ứng dụng để nhận nhắc đúng giờ.</p>
+          <div id="healthReminderList" class="health-reminder-list">
+            <p class="empty">Chưa có lịch nhắc đo chỉ số.</p>
+          </div>
+        </section>
+
+        <section class="surface">
+          <div class="surface-heading">
+            <h3><i class="fa-solid fa-pen-to-square"></i> Nhập kết quả đo</h3>
+          </div>
+          <form id="healthMeasurementForm" class="health-form">
+            <label>Chỉ số
+              <select id="measurementMetric">
+                <option value="Huyết áp">Huyết áp</option>
+                <option value="Cân nặng">Cân nặng</option>
+                <option value="Đường huyết">Đường huyết</option>
+                <option value="Nhịp tim">Nhịp tim</option>
+                <option value="Giấc ngủ">Giấc ngủ</option>
+              </select>
+            </label>
+            <label>Ngày đo<input type="date" id="measurementDate" required></label>
+            <div id="measurementValueFields" class="health-form-wide">
+              <div class="form-two" id="bpFields">
+                <label>Huyết áp tâm thu (mmHg)<input type="number" id="bpSystolic" min="40" max="300" placeholder="120"></label>
+                <label>Huyết áp tâm trương (mmHg)<input type="number" id="bpDiastolic" min="20" max="200" placeholder="80"></label>
+              </div>
+              <label id="singleValueLabel">Giá trị
+                <input type="number" id="measurementValue" step="0.1" placeholder="Nhập kết quả">
+              </label>
+              <label id="glucoseTypeLabel" class="hidden">Thời điểm đo đường huyết
+                <select id="glucoseType">
+                  <option value="Lúc đói">Lúc đói</option>
+                  <option value="Sau ăn">Sau ăn</option>
+                  <option value="Bất kỳ">Bất kỳ</option>
+                </select>
+              </label>
+            </div>
+            <label>Đơn vị<input id="measurementUnit" value="mmHg" readonly></label>
+            <label class="health-form-wide">Ghi chú<input id="measurementNote" placeholder="Ví dụ: đo sau khi nghỉ ngơi 5 phút"></label>
+            <button class="btn primary health-form-wide" type="submit">
+              <i class="fa-solid fa-floppy-disk"></i> Lưu kết quả đo
+            </button>
+          </form>
+          <div id="measurementAlert" class="health-alert hidden"></div>
+        </section>
+      </div>
+
+      <section class="surface report-block">
+        <div class="surface-heading">
+          <h3><i class="fa-solid fa-chart-line"></i> Theo dõi xu hướng chỉ số</h3>
+          <label class="inline-filter">Chỉ số
+            <select id="measurementFilter">
+              <option value="all">Tất cả</option>
+              <option value="Huyết áp">Huyết áp</option>
+              <option value="Cân nặng">Cân nặng</option>
+              <option value="Đường huyết">Đường huyết</option>
+              <option value="Nhịp tim">Nhịp tim</option>
+              <option value="Giấc ngủ">Giấc ngủ</option>
+            </select>
+          </label>
+        </div>
+        <div id="measurementSummary" class="measurement-summary">
+          <p class="empty">Chưa có dữ liệu đo. Hãy nhập kết quả để bắt đầu theo dõi.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ngày đo</th><th>Chỉ số</th><th>Kết quả</th><th>Ghi chú</th><th></th></tr></thead>
+            <tbody id="measurementHistory"><tr><td colspan="5">Chưa có dữ liệu.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="footnote">Các ngưỡng cảnh báo chỉ mang tính tham khảo, không dùng để tự chẩn đoán. Kết quả bất thường cần được đo kiểm tra lại và trao đổi với nhân viên y tế; nếu có triệu chứng nghiêm trọng, hãy tìm trợ giúp y tế ngay.</p>
+      </section>
+    </section>
+
+    <!-- TAB 2: TRA CỨU THUỐC -->
+    <section class="tab-panel" id="lookupTab">
+      <div class="panel-heading">
+        <div>
+          <h2>Tra cứu dược phẩm</h2>
+          <p>Tìm thông tin nhãn thuốc từ cơ sở dữ liệu OpenFDA.</p>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <input id="drugSearch" type="search"
+          placeholder="Nhập tên thuốc hoặc hoạt chất, ví dụ: paracetamol">
+        <button class="btn primary" id="searchDrugBtn">
+          <i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm
+        </button>
+      </div>
+
+      <p class="notice" id="apiMessage">
+        Có sẵn <b>50 dữ liệu thuốc mẫu</b> để tra cứu nhanh offline và thêm vào lịch uống thuốc; khi có Internet sẽ kết hợp tìm thêm trên OpenFDA.
+      </p>
+
+      <div id="drugResults" class="drug-grid"></div>
+      <button class="btn secondary load-more hidden" id="loadMoreBtn">
+        Tải thêm kết quả
+      </button>
+    </section>
+
+    <!-- TAB 3: BÁO CÁO TIẾN TRÌNH -->
+    <section class="tab-panel" id="reportTab">
+      <div class="panel-heading">
+        <div>
+          <h2>Báo cáo tiến trình điều trị</h2>
+          <p>Tổng hợp mức độ tuân thủ và diễn biến sử dụng thuốc.</p>
+        </div>
+        <button class="btn secondary" id="refreshReportBtn">
+          <i class="fa-solid fa-rotate"></i> Cập nhật
+        </button>
+      </div>
+
+      <!-- 1. TỔNG QUAN -->
+      <section class="surface report-block">
+        <div class="block-title">
+          <span class="step-icon">1</span>
+          <div>
+            <h3>Thông tin tổng quan & kỳ báo cáo</h3>
+            <p>Thông tin hồ sơ, đơn thuốc và thời gian theo dõi.</p>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <label>Kỳ báo cáo
+            <select id="reportPeriod">
+              <option value="day">Hôm nay</option>
+              <option value="week" selected>7 ngày gần nhất</option>
+              <option value="month">30 ngày gần nhất</option>
+              <option value="all">Toàn bộ liệu trình</option>
+            </select>
+          </label>
+
+          <label>Thuốc
+            <select id="reportMedicineFilter">
+              <option value="all">Tất cả thuốc</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-item">
+            <small>Người sử dụng</small>
+            <b id="reportUser">Người dùng</b>
+          </div>
+          <div class="summary-item">
+            <small>Thời gian báo cáo</small>
+            <b id="reportRange">7 ngày gần nhất</b>
+          </div>
+          <div class="summary-item">
+            <small>Số loại thuốc</small>
+            <b id="reportMedicineCount">0</b>
+          </div>
+          <div class="summary-item">
+            <small>Tổng liều theo dõi</small>
+            <b id="reportTotal">0</b>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <h4>Thông tin đơn thuốc</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Tên thuốc</th>
+                <th>Liều lượng</th>
+                <th>Tần suất</th>
+                <th>Thời điểm dùng</th>
+                <th>Thời hạn</th>
+              </tr>
+            </thead>
+            <tbody id="prescriptionTable">
+              <tr><td colspan="5">Chưa có dữ liệu.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. KPI -->
+      <section class="surface report-block">
+        <div class="block-title">
+          <span class="step-icon">2</span>
+          <div>
+            <h3>Chỉ số tuân thủ tổng thể (KPIs)</h3>
+            <p>Tỷ lệ xác nhận uống, chuỗi ngày và trạng thái liều.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <span class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></span>
+            <div><b id="kpiTaken">0</b><small>Đã uống đúng giờ</small></div>
+          </div>
+          <div class="kpi">
+            <span class="kpi-icon amber"><i class="fa-solid fa-clock"></i></span>
+            <div><b id="kpiLate">0</b><small>Đã uống trễ</small></div>
+          </div>
+          <div class="kpi">
+            <span class="kpi-icon red"><i class="fa-solid fa-circle-xmark"></i></span>
+            <div><b id="kpiMissed">0</b><small>Bỏ lỡ</small></div>
+          </div>
+          <div class="kpi">
+            <span class="kpi-icon blue"><i class="fa-solid fa-fire"></i></span>
+            <div><b id="kpiStreak">0 ngày</b><small>Chuỗi ngày tuân thủ</small></div>
+          </div>
+        </div>
+
+        <div class="adherence-row">
+          <div>
+            <b>Tỷ lệ liều đã xác nhận</b>
+            <strong id="adherencePercent">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="adherenceBar"></div>
+          </div>
+        </div>
+
+        <div class="status-line">
+          <span>Chưa đến giờ: <b id="kpiPending">0</b></span>
+          <span>Đã bỏ qua: <b id="kpiSkipped">0</b></span>
+          <span>Tổng liều: <b id="kpiAll">0</b></span>
+        </div>
+      </section>
+
+      <!-- 3. NHẬT KÝ -->
+      <section class="surface report-block">
+        <div class="block-title">
+          <span class="step-icon">3</span>
+          <div>
+            <h3>Nhật ký chi tiết</h3>
+            <p>Lịch sử nhắc, xác nhận và phân tích theo từng loại thuốc.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <h4>Lịch sử từng liều</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Ngày</th><th>Thuốc</th><th>Liều</th>
+                <th>Giờ nhắc</th><th>Giờ xác nhận</th><th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="historyTable">
+              <tr><td colspan="6">Chưa có lịch sử.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <h4>Phân tích theo thuốc</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Tên thuốc</th><th>Tổng liều</th>
+                <th>Đúng giờ</th><th>Trễ</th><th>Bỏ lỡ</th>
+              </tr>
+            </thead>
+            <tbody id="medicineAnalysis">
+              <tr><td colspan="5">Chưa có dữ liệu.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. CẢNH BÁO -->
+      <section class="surface report-block">
+        <div class="block-title">
+          <span class="step-icon">4</span>
+          <div>
+            <h3>Cảnh báo & ngoại lệ</h3>
+            <p>Nhắc các liều bị bỏ lỡ, uống trễ và tồn kho thấp.</p>
+          </div>
+        </div>
+
+        <div id="alertList" class="alert-list">
+          <p class="empty">Chưa có cảnh báo.</p>
+        </div>
+
+        <div class="table-wrap">
+          <h4>Theo dõi tồn kho</h4>
+          <div class="inventory-form">
+            <label>Thuốc<select id="inventoryMedicine"></select></label>
+            <label>Số lượng ban đầu<input type="number" id="inventoryInitial" min="0" placeholder="30"></label>
+            <label>Số lượng còn lại<input type="number" id="inventoryRemaining" min="0" placeholder="15"></label>
+            <button class="btn primary" id="saveInventoryBtn">Lưu tồn kho</button>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Thuốc</th><th>Ban đầu</th><th>Đã dùng (ước tính)</th>
+                <th>Còn lại</th><th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTable">
+              <tr><td colspan="5">Chưa nhập tồn kho.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. GHI CHÚ SỨC KHỎE -->
+      <section class="surface report-block">
+        <div class="block-title">
+          <span class="step-icon">5</span>
+          <div>
+            <h3>Ghi chú triệu chứng & tác dụng không mong muốn</h3>
+            <p>Lưu diễn biến sức khỏe và lý do quên thuốc để trao đổi với nhân viên y tế.</p>
+          </div>
+        </div>
+
+        <div class="note-form">
+          <label>Ngày<input type="date" id="healthDate"></label>
+          <label>Thuốc liên quan<select id="healthMedicine">
+            <option value="">Không xác định / Không liên quan</option>
+          </select></label>
+          <label>Loại ghi chú<select id="healthType">
+            <option>Triệu chứng</option>
+            <option>Tác dụng không mong muốn</option>
+            <option>Lý do quên thuốc</option>
+            <option>Ghi chú khác</option>
+          </select></label>
+          <label class="wide">Nội dung
+            <textarea id="healthContent" rows="3"
+              placeholder="Mô tả triệu chứng, phản ứng cơ thể hoặc lý do quên thuốc..."></textarea>
+          </label>
+          <button class="btn primary" id="saveHealthNoteBtn">
+            <i class="fa-solid fa-floppy-disk"></i> Lưu ghi chú
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <h4>Lịch sử ghi chú sức khỏe</h4>
+          <table>
+            <thead><tr><th>Ngày</th><th>Thuốc</th><th>Loại</th><th>Nội dung</th></tr></thead>
+            <tbody id="healthTable">
+              <tr><td colspan="4">Chưa có ghi chú.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="footnote">
+          Báo cáo chỉ hỗ trợ theo dõi và trao đổi với bác sĩ/dược sĩ,
+          không thay thế tư vấn y tế. Không tự ý thay đổi liều hoặc ngừng thuốc.
+        </p>
+      </section>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL THÊM THUỐC -->
+<div class="modal hidden" id="medicineModal">
+  <form class="modal-card" id="medicineForm">
+    <div class="modal-head">
+      <h3 id="medicineModalTitle">Thêm thuốc vào lịch</h3>
+      <button type="button" class="x-btn" data-close="medicineModal">×</button>
+    </div>
+
+    <input type="hidden" id="medicineId">
+
+    <label>Tên thuốc<input id="medicineName" required placeholder="Tên thuốc"></label>
+
+    <div class="form-two">
+      <label>Liều mỗi lần<input id="medicineDose" required placeholder="1 viên"></label>
+      <label>Giờ uống<input type="time" id="medicineTime" required value="08:00"></label>
+    </div>
+
+    <div class="form-two">
+      <label>Tần suất<input id="medicineFrequency" value="1 lần/ngày"></label>
+      <label>Báo trước
+        <select id="medicineAdvance">
+          <option value="0">Đúng giờ</option>
+          <option value="5" selected>5 phút</option>
+          <option value="10">10 phút</option>
+          <option value="15">15 phút</option>
+          <option value="30">30 phút</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="form-two">
+      <label>Ngày bắt đầu<input type="date" id="medicineStart" required></label>
+      <label>Ngày kết thúc<input type="date" id="medicineEnd"></label>
+    </div>
+
+    <label>Thời điểm dùng
+      <select id="medicineMeal">
+        <option value="Không ghi rõ">Không ghi rõ</option>
+        <option value="Trước ăn">Trước ăn</option>
+        <option value="Sau ăn">Sau ăn</option>
+        <option value="Cùng bữa ăn">Cùng bữa ăn</option>
+      </select>
+    </label>
+
+    <label>Ghi chú<input id="medicineNote" placeholder="Ghi chú theo đơn thuốc"></label>
+
+    <div class="modal-actions">
+      <button type="button" class="btn secondary" data-close="medicineModal">Hủy</button>
+      <button type="submit" class="btn primary">Lưu thuốc</button>
+    </div>
+  </form>
+</div>
+
+<!-- HỒ SƠ SỨC KHỎE CÁ NHÂN -->
+<div class="modal hidden" id="profileModal">
+  <div class="modal-card wide profile-card">
+    <div class="modal-head">
+      <div><h3>Hồ sơ sức khỏe cá nhân</h3><p class="muted small">Thông tin cá nhân, tiền sử và thuốc đang sử dụng</p></div>
+      <button type="button" class="x-btn" data-close="profileModal">×</button>
+    </div>
+    <form id="profileForm" class="profile-form-grid">
+      <label>Họ và tên<input id="profileInput" required></label>
+      <label>Ngày sinh<input id="profileBirth" type="date"></label>
+      <label>Giới tính<select id="profileGender"><option value="">Chưa chọn</option><option>Nam</option><option>Nữ</option><option>Khác</option></select></label>
+      <label>Nhóm máu<input id="profileBlood" placeholder="Ví dụ: O+"></label>
+      <label>Số điện thoại<input id="profilePhone" type="tel" placeholder="Số điện thoại liên hệ"></label>
+      <label>Người liên hệ khẩn cấp<input id="profileEmergency" placeholder="Tên và số điện thoại"></label>
+      <label class="profile-full">Dị ứng<input id="profileAllergies" placeholder="Thuốc, thức ăn hoặc tác nhân dị ứng; ghi Không nếu không có"></label>
+      <label class="profile-full">Bệnh nền / tình trạng sức khỏe<textarea id="profileConditions" rows="2" placeholder="Ghi các bệnh nền hoặc tình trạng cần lưu ý"></textarea></label>
+      <div class="profile-full modal-actions"><button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Lưu hồ sơ</button></div>
+    </form>
+    <section class="profile-section">
+      <h4><i class="fa-solid fa-file-medical"></i> Lịch sử khám và bệnh án</h4>
+      <form id="medicalHistoryForm" class="history-entry">
+        <label>Ngày khám<input id="historyDate" type="date" required></label>
+        <label>Cơ sở / bác sĩ<input id="historyPlace" placeholder="Tên bệnh viện hoặc bác sĩ"></label>
+        <label class="profile-full">Nội dung / chẩn đoán<textarea id="historyContent" rows="2" required placeholder="Triệu chứng, chẩn đoán, kết quả khám..."></textarea></label>
+        <label class="profile-full">Điều trị / ghi chú<input id="historyTreatment" placeholder="Phương pháp điều trị hoặc dặn dò"></label>
+        <div class="profile-full"><button class="btn secondary" type="submit"><i class="fa-solid fa-plus"></i> Thêm vào lịch sử</button></div>
+      </form>
+      <div id="medicalHistoryList" class="medical-history-list"></div>
+    </section>
+    <section class="profile-section">
+      <h4><i class="fa-solid fa-pills"></i> Thuốc đang có trong lịch nhắc</h4>
+      <p class="muted small">Danh sách tự lấy từ mục Lịch uống thuốc, không cần nhập lại.</p>
+      <div id="profileMedicineList" class="profile-medicine-list"></div>
+    </section>
+    <div class="modal-actions"><button type="button" class="btn secondary" data-close="profileModal">Đóng</button></div>
+  </div>
+</div>
+
+<!-- MODAL THÔNG BÁO -->
+<div class="modal hidden" id="noticeModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="noticeTitle">Thông báo</h3>
+      <button type="button" class="x-btn" id="noticeClose">×</button>
+    </div>
+    <div id="noticeBody" class="notice-body"></div>
+    <div class="modal-actions" id="noticeActions">
+      <button class="btn primary" id="noticeOk">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL OCR -->
+<div class="modal hidden" id="ocrModal">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h3>Kết quả nhận diện đơn thuốc</h3>
+      <button type="button" class="x-btn" data-close="ocrModal">×</button>
+    </div>
+    <p class="muted small">
+      OCR có thể nhận diện sai tên hoặc hàm lượng.
+      Hãy kiểm tra và chỉnh sửa trước khi thêm.
+    </p>
+    <div id="ocrMedicineRows"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" data-close="ocrModal" type="button">Đóng</button>
+      <button class="btn primary" id="addOcrMedicines">Thêm các thuốc đã chọn</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
