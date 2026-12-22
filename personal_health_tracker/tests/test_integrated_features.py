@@ -714,3 +714,48 @@ def test_demo_accounts_are_seeded_only_when_explicitly_enabled(tmp_path, monkeyp
         "admin_demo", "user_demo", "viewer_demo"
     }
     assert next(row["role"] for row in users if row["username"] == "admin_demo") == "admin"
+
+
+def test_sudden_change_alert_uses_previous_chronological_measurement(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "chronological-alerts.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "backfillnone")
+        make_user(conn, "backfillprevious")
+
+    with TestClient(app) as client:
+        no_previous = auth(client, "backfillnone")
+        # The only existing record is in the future relative to this import.
+        future = client.post("/api/metrics", headers=no_previous, json={
+            "metric": "weight", "value": 200, "unit": "kg",
+            "measured_at": "2026-12-02T02:00:00+00:00"
+        })
+        assert future.status_code == 200, future.text
+        historical = client.post("/api/metrics", headers=no_previous, json={
+            "metric": "weight", "value": 105, "unit": "kg",
+            "measured_at": "2026-12-02T08:00:00+07:00"
+        })
+        assert historical.status_code == 200, historical.text
+        assert client.get("/api/alerts", headers=no_previous).json() == []
+
+        with_previous = auth(client, "backfillprevious")
+        # Insert out of order: the future record must not be used as predecessor.
+        later = client.post("/api/metrics", headers=with_previous, json={
+            "metric": "weight", "value": 120, "unit": "kg",
+            "measured_at": "2026-12-03T08:00:00+07:00"
+        })
+        assert later.status_code == 200, later.text
+        earlier = client.post("/api/metrics", headers=with_previous, json={
+            "metric": "weight", "value": 100, "unit": "kg",
+            "measured_at": "2026-12-01T23:00:00+07:00"
+        })
+        assert earlier.status_code == 200, earlier.text
+        inserted_between = client.post("/api/metrics", headers=with_previous, json={
+            "metric": "weight", "value": 125, "unit": "kg",
+            "measured_at": "2026-12-02T08:00:00+07:00"
+        })
+        assert inserted_between.status_code == 200, inserted_between.text
+
+        alerts = client.get("/api/alerts", headers=with_previous)
+        assert alerts.status_code == 200
+        assert any(item["alert_type"] == "change" for item in alerts.json())

@@ -176,7 +176,16 @@ def store_measurement(db,user_id,metric,value,secondary_value,unit,measured_at,n
     if primary_out or secondary_out:
         label="tâm thu/tâm trương" if metric=="blood_pressure" else metric
         db.execute("INSERT INTO alerts(user_id,metric,metric_id,alert_type,message,severity) VALUES(?,?,?,?,?,?)",(user_id,metric,metric_id,"threshold",f"Giá trị {label} vượt ngưỡng bạn đã cấu hình. Đo lại đúng cách; nếu có dấu hiệu nghiêm trọng, hãy liên hệ cơ sở y tế/cấp cứu.","warning"))
-    prev=db.execute("SELECT value,secondary_value FROM metrics WHERE user_id=? AND metric=? AND id<>? ORDER BY measured_at DESC,id DESC LIMIT 1",(user_id,metric,metric_id)).fetchone()
+    # Compare against the immediately preceding measurement in event time.
+    # This matters when users import historical CSV records out of order.
+    prev=db.execute(
+        "SELECT value,secondary_value FROM metrics "
+        "WHERE user_id=? AND metric=? AND id<>? "
+        "AND (julianday(measured_at) < julianday(?) "
+        "OR (julianday(measured_at) = julianday(?) AND id < ?)) "
+        "ORDER BY julianday(measured_at) DESC,id DESC LIMIT 1",
+        (user_id,metric,metric_id,measured_at,measured_at,metric_id)
+    ).fetchone()
     pct=limit_row["sudden_change_pct"] if limit_row else 20
     changed=bool(prev and prev["value"] not in (None,0) and abs(value-prev["value"])/abs(prev["value"])*100>=pct)
     if metric=="blood_pressure" and prev and secondary_value and prev["secondary_value"] not in (None,0):
