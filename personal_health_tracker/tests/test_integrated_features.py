@@ -564,3 +564,28 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+
+
+def test_profile_rejects_oversized_user_supplied_fields(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "profile-input-limits.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "profilelimits")
+    with TestClient(app) as client:
+        headers = auth(client, "profilelimits")
+        base = {
+            "full_name": "Người dùng thử",
+            "birth_date": "2000-01-01",
+            "sex": "Không muốn trả lời",
+            "height_cm": 165,
+            "medical_history": "",
+            "health_goals": "",
+        }
+        assert client.put("/api/profile", headers=headers, json=base).status_code == 200
+        too_long_name = {**base, "full_name": "A" * 161}
+        assert client.put("/api/profile", headers=headers, json=too_long_name).status_code == 422
+        too_long_history = {**base, "medical_history": "A" * 5001}
+        assert client.put("/api/profile", headers=headers, json=too_long_history).status_code == 422
+        too_long_goals = {**base, "health_goals": "A" * 2001}
+        assert client.put("/api/profile", headers=headers, json=too_long_goals).status_code == 422
