@@ -30,7 +30,7 @@ uvicorn app.main:app --reload
 
 Mở http://127.0.0.1:8000 và tài liệu API tại http://127.0.0.1:8000/docs.
 
-Đặt `JWT_SECRET` trong file `.env` thành chuỗi ngẫu nhiên dài tối thiểu 32 ký tự trước khi dùng ngoài demo. Không commit file `.env`.
+Đặt `JWT_SECRET` trong file `.env` thành chuỗi ngẫu nhiên riêng dài tối thiểu 32 ký tự. Khi triển khai production, đặt thêm `APP_ENV=production`; ứng dụng sẽ từ chối khởi động nếu còn dùng secret mặc định hoặc giá trị placeholder trong `.env.example`. Khi chạy demo/local có thể giữ môi trường mặc định, nhưng không dùng secret mặc định cho dữ liệu thật. Không commit file `.env`.
 
 ## Tạo tài khoản demo (dữ liệu giả lập)
 Trong terminal thứ hai:
