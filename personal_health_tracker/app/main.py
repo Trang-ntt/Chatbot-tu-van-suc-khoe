@@ -17,7 +17,6 @@ load_dotenv()
 SECRET=os.getenv("JWT_SECRET","local-development-secret-not-for-deployment")
 TOKEN_EXPIRE_MINUTES=max(5,int(os.getenv("TOKEN_EXPIRE_MINUTES","720")))
 if len(SECRET)<32: raise RuntimeError("JWT_SECRET must contain at least 32 characters.")
-security=HTTPBearer()
 app=FastAPI(title="Personal Health Tracker",description="Dữ liệu giả lập; không chẩn đoán.")
 METRICS={"blood_pressure","weight","glucose","heart_rate","sleep"}
 
