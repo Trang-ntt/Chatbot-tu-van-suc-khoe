@@ -210,6 +210,9 @@ def add_metric(x:Measurement,u=Depends(only_user)):
 @app.delete("/api/metrics/{mid}")
 def delete_metric(mid:int,u=Depends(only_user)):
     with connect() as db:
+        # Alerts reference metric_id without a foreign-key constraint; remove
+        # the owner's related alerts in the same transaction to avoid orphans.
+        db.execute("DELETE FROM alerts WHERE metric_id=? AND user_id=?",(mid,u["id"]))
         c=db.execute("DELETE FROM metrics WHERE id=? AND user_id=?",(mid,u["id"]))
         if not c.rowcount: raise HTTPException(404,"Không tìm thấy.")
     return {"message":"Đã xóa."}

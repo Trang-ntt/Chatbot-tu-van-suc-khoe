@@ -759,3 +759,41 @@ def test_sudden_change_alert_uses_previous_chronological_measurement(tmp_path, m
         alerts = client.get("/api/alerts", headers=with_previous)
         assert alerts.status_code == 200
         assert any(item["alert_type"] == "change" for item in alerts.json())
+
+
+def test_deleting_measurement_removes_its_generated_alerts(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "metric-alert-cleanup.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "alertcleanup")
+
+    with TestClient(app) as client:
+        headers = auth(client, "alertcleanup")
+        threshold = client.post("/api/thresholds", headers=headers, json={
+            "metric": "weight",
+            "min_value": 50,
+            "max_value": 80,
+            "source_name": "Nguồn kiểm thử",
+            "source_url": "https://example.org/reference"
+        })
+        assert threshold.status_code == 200, threshold.text
+
+        recorded = client.post("/api/metrics", headers=headers, json={
+            "metric": "weight",
+            "value": 90,
+            "unit": "kg",
+            "measured_at": "2026-12-20T08:00:00+07:00",
+            "note": "Dữ liệu kiểm thử"
+        })
+        assert recorded.status_code == 200, recorded.text
+        metric_id = recorded.json()["id"]
+
+        alerts_before = client.get("/api/alerts", headers=headers)
+        assert alerts_before.status_code == 200
+        assert any(item["metric_id"] == metric_id for item in alerts_before.json())
+
+        deleted = client.delete(f"/api/metrics/{metric_id}", headers=headers)
+        assert deleted.status_code == 200, deleted.text
+        alerts_after = client.get("/api/alerts", headers=headers)
+        assert alerts_after.status_code == 200
+        assert all(item["metric_id"] != metric_id for item in alerts_after.json())
