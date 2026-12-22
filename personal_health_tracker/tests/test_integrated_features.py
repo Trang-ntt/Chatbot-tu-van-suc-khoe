@@ -564,3 +564,18 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+
+def test_profile_birth_date_requires_exact_iso_calendar_date(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "profile-birth-date.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "profilebirth")
+    with TestClient(app) as client:
+        headers = auth(client, "profilebirth")
+        base = {"full_name": "Test User", "birth_date": "2000-01-01", "sex": "", "height_cm": None, "medical_history": "", "health_goals": ""}
+        assert client.put("/api/profile", headers=headers, json=base).status_code == 200
+        for invalid in ("20000101", "2000-1-01", "2026-W52-3", "2026-02-30", "2099-01-01"):
+            response = client.put("/api/profile", headers=headers, json={**base, "birth_date": invalid})
+            assert response.status_code == 400, (invalid, response.text)
+        assert client.put("/api/profile", headers=headers, json={**base, "birth_date": ""}).status_code == 200
