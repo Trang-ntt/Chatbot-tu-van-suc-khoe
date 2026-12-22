@@ -579,7 +579,7 @@ def test_sudden_change_alert_uses_previous_chronological_measurement(tmp_path, m
         # The only existing record is in the future relative to this import.
         future = client.post("/api/metrics", headers=no_previous, json={
             "metric": "weight", "value": 200, "unit": "kg",
-            "measured_at": "2026-12-03T08:00:00+07:00"
+            "measured_at": "2026-12-02T02:00:00+00:00"
         })
         assert future.status_code == 200, future.text
         historical = client.post("/api/metrics", headers=no_previous, json={
@@ -598,7 +598,7 @@ def test_sudden_change_alert_uses_previous_chronological_measurement(tmp_path, m
         assert later.status_code == 200, later.text
         earlier = client.post("/api/metrics", headers=with_previous, json={
             "metric": "weight", "value": 100, "unit": "kg",
-            "measured_at": "2026-12-01T08:00:00+07:00"
+            "measured_at": "2026-12-01T23:00:00+07:00"
         })
         assert earlier.status_code == 200, earlier.text
         inserted_between = client.post("/api/metrics", headers=with_previous, json={
