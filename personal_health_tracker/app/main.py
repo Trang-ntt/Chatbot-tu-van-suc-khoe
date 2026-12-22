@@ -305,7 +305,7 @@ def revoke(sid:int,u=Depends(only_user)):
 def my_shared_owners(u=Depends(current_user)):
     if u["role"]!="viewer": raise HTTPException(403,"Chỉ viewer.")
     with connect() as db:
-        return [dict(r) for r in db.execute("SELECT s.owner_id,s.scope,s.consented_at FROM shares s WHERE s.viewer_id=? AND s.revoked_at IS NULL",(u["id"],)).fetchall()]
+        return [dict(r) for r in db.execute("SELECT s.owner_id,s.scope,s.consented_at FROM shares s JOIN users owner ON owner.id=s.owner_id WHERE s.viewer_id=? AND s.revoked_at IS NULL AND owner.active=1 AND owner.role='user'",(u["id"],)).fetchall()]
 
 @app.get("/api/shared/{owner_id}/metrics")
 def shared_metrics(owner_id: int, u=Depends(current_user)):
@@ -315,7 +315,8 @@ def shared_metrics(owner_id: int, u=Depends(current_user)):
     with connect() as db:
         s = db.execute(
             """
-            SELECT 1 FROM shares
+            SELECT 1 FROM shares s
+            JOIN users owner ON owner.id=s.owner_id AND owner.active=1 AND owner.role='user'
             WHERE owner_id=?
               AND viewer_id=?
               AND revoked_at IS NULL
