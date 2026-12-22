@@ -564,3 +564,64 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+
+
+def test_reminders_are_owner_scoped_and_validate_schedule(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "reminder-owner.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "reminderowner")
+        make_user(conn, "reminderother")
+
+    with TestClient(app) as client:
+        owner = auth(client, "reminderowner")
+        other = auth(client, "reminderother")
+        created = client.post("/api/reminders", headers=owner, json={
+            "reminder_type": "measure",
+            "title": "Theo dõi chỉ số",
+            "due_at": "2027-01-10T08:00:00+07:00",
+            "repeat_rule": "weekly"
+        })
+        assert created.status_code == 200, created.text
+        reminder_id = created.json()["id"]
+
+        own_list = client.get("/api/reminders", headers=owner)
+        assert own_list.status_code == 200
+        assert [item["id"] for item in own_list.json()] == [reminder_id]
+        assert client.get("/api/reminders", headers=other).json() == []
+
+        # A different account cannot deactivate the owner's reminder.
+        assert client.delete(
+            f"/api/reminders/{reminder_id}", headers=other
+        ).status_code == 404
+        assert client.get("/api/reminders", headers=owner).json()[0]["active"] == 1
+
+        assert client.delete(
+            f"/api/reminders/{reminder_id}", headers=owner
+        ).status_code == 200
+        assert client.get("/api/reminders", headers=owner).json() == []
+
+        invalid_type = client.post("/api/reminders", headers=owner, json={
+            "reminder_type": "unknown",
+            "title": "Invalid type",
+            "due_at": "2027-01-10T08:00:00+07:00",
+            "repeat_rule": "none"
+        })
+        assert invalid_type.status_code == 400
+
+        invalid_repeat = client.post("/api/reminders", headers=owner, json={
+            "reminder_type": "measure",
+            "title": "Invalid repeat",
+            "due_at": "2027-01-10T08:00:00+07:00",
+            "repeat_rule": "monthly"
+        })
+        assert invalid_repeat.status_code == 400
+
+        invalid_date = client.post("/api/reminders", headers=owner, json={
+            "reminder_type": "measure",
+            "title": "Invalid date",
+            "due_at": "not-a-date",
+            "repeat_rule": "none"
+        })
+        assert invalid_date.status_code == 400
