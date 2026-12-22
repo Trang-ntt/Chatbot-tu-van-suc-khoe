@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 import os, io, csv
 import bcrypt, jwt
@@ -17,11 +18,18 @@ load_dotenv()
 SECRET=os.getenv("JWT_SECRET","local-development-secret-not-for-deployment")
 TOKEN_EXPIRE_MINUTES=max(5,int(os.getenv("TOKEN_EXPIRE_MINUTES","720")))
 if len(SECRET)<32: raise RuntimeError("JWT_SECRET must contain at least 32 characters.")
-app=FastAPI(title="Personal Health Tracker",description="Dữ liệu giả lập; không chẩn đoán.")
-METRICS={"blood_pressure","weight","glucose","heart_rate","sleep"}
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    seed()
+    yield
 
-@app.on_event("startup")
-def startup(): seed()
+app = FastAPI(
+    title="Personal Health Tracker",
+    description="Dữ liệu giả lập; không chẩn đoán.",
+    lifespan=lifespan
+)
+
+METRICS={"blood_pressure","weight","glucose","heart_rate","sleep"}
 
 class Credentials(BaseModel):
     username:str=Field(min_length=3,max_length=40)
@@ -300,21 +308,78 @@ def my_shared_owners(u=Depends(current_user)):
         return [dict(r) for r in db.execute("SELECT s.owner_id,s.scope,s.consented_at FROM shares s WHERE s.viewer_id=? AND s.revoked_at IS NULL",(u["id"],)).fetchall()]
 
 @app.get("/api/shared/{owner_id}/metrics")
-def shared_metrics(owner_id:int,u=Depends(current_user)):
-    if u["role"]!="viewer": raise HTTPException(403,"Chỉ viewer.")
+def shared_metrics(owner_id: int, u=Depends(current_user)):
+    if u["role"] != "viewer":
+        raise HTTPException(403, "Chỉ viewer.")
+
     with connect() as db:
-        s=db.execute("SELECT scope FROM shares WHERE owner_id=? AND viewer_id=? AND revoked_at IS NULL",(owner_id,u["id"])).fetchone()
-        if not s or s["scope"] not in {"metrics","profile_and_metrics"}: raise HTTPException(403,"Chưa được chủ tài khoản cho phép.")
-        return [dict(r) for r in db.execute("SELECT metric,value,secondary_value,unit,measured_at FROM metrics WHERE user_id=? ORDER BY measured_at DESC",(owner_id,)).fetchall()]
+        s = db.execute(
+            """
+            SELECT 1 FROM shares
+            WHERE owner_id=?
+              AND viewer_id=?
+              AND revoked_at IS NULL
+              AND scope IN ('metrics', 'profile_and_metrics')
+            LIMIT 1
+            """,
+            (owner_id, u["id"])
+        ).fetchone()
+
+        if not s:
+            raise HTTPException(
+                403,
+                "Chưa được chủ tài khoản cho phép."
+            )
+
+        rows = db.execute(
+            """
+            SELECT metric, value, secondary_value, unit, measured_at
+            FROM metrics
+            WHERE user_id=?
+            ORDER BY measured_at DESC
+            """,
+            (owner_id,)
+        ).fetchall()
+
+        return [dict(r) for r in rows]
+
 
 @app.get("/api/shared/{owner_id}/profile")
-def shared_profile(owner_id:int,u=Depends(current_user)):
-    if u["role"]!="viewer": raise HTTPException(403,"Chỉ viewer.")
+def shared_profile(owner_id: int, u=Depends(current_user)):
+    if u["role"] != "viewer":
+        raise HTTPException(403, "Chỉ viewer.")
+
     with connect() as db:
-        s=db.execute("SELECT scope FROM shares WHERE owner_id=? AND viewer_id=? AND revoked_at IS NULL",(owner_id,u["id"])).fetchone()
-        if not s or s["scope"]!="profile_and_metrics": raise HTTPException(403,"Chủ tài khoản chưa đồng ý chia sẻ hồ sơ.")
-        p=db.execute("SELECT full_name,birth_date,sex,height_cm,medical_history,health_goals FROM profiles WHERE user_id=?",(owner_id,)).fetchone()
+        s = db.execute(
+            """
+            SELECT 1 FROM shares
+            WHERE owner_id=?
+              AND viewer_id=?
+              AND revoked_at IS NULL
+              AND scope = 'profile_and_metrics'
+            LIMIT 1
+            """,
+            (owner_id, u["id"])
+        ).fetchone()
+
+        if not s:
+            raise HTTPException(
+                403,
+                "Chủ tài khoản chưa đồng ý chia sẻ hồ sơ."
+            )
+
+        p = db.execute(
+            """
+            SELECT full_name, birth_date, sex, height_cm,
+                   medical_history, health_goals
+            FROM profiles
+            WHERE user_id=?
+            """,
+            (owner_id,)
+        ).fetchone()
+
         return dict(p) if p else {}
+
 
 @app.get("/api/reports/export.xlsx")
 def export_xlsx(u=Depends(only_user)):

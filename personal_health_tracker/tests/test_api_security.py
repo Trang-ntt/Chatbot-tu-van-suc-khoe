@@ -42,6 +42,55 @@ def test_viewer_requires_scope_and_consent_and_can_be_revoked(tmp_path, monkeypa
             conn.execute("UPDATE shares SET revoked_at=CURRENT_TIMESTAMP WHERE id=?", (share_id,))
         assert client.get(f"/api/shared/{owner}/metrics", headers=headers).status_code == 403
 
+
+def test_viewer_with_multiple_share_scopes(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "multi_share.db"))
+    db.init_db()
+
+    with db.connect() as conn:
+        owner = make_user(conn, "multi_owner")
+        viewer = make_user(conn, "multi_viewer", "viewer")
+
+        conn.execute(
+            "INSERT INTO profiles(user_id,full_name) VALUES(?,?)",
+            (owner, "Demo Owner")
+        )
+        conn.execute(
+            """
+            INSERT INTO metrics(user_id,metric,value,unit,measured_at)
+            VALUES(?,?,?,?,?)
+            """,
+            (owner, "weight", 60.0, "kg", "2026-11-20T08:00:00+00:00")
+        )
+
+        conn.execute(
+            "INSERT INTO shares(owner_id,viewer_id,scope) VALUES(?,?,?)",
+            (owner, viewer, "metrics")
+        )
+        conn.execute(
+            "INSERT INTO shares(owner_id,viewer_id,scope) VALUES(?,?,?)",
+            (owner, viewer, "profile_and_metrics")
+        )
+
+    with TestClient(app) as client:
+        headers = login(client, "multi_viewer")
+
+        metrics = client.get(
+            f"/api/shared/{owner}/metrics",
+            headers=headers
+        )
+        profile = client.get(
+            f"/api/shared/{owner}/profile",
+            headers=headers
+        )
+
+        assert metrics.status_code == 200, metrics.text
+        assert len(metrics.json()) == 1
+
+        assert profile.status_code == 200, profile.text
+        assert profile.json()["full_name"] == "Demo Owner"
+
+
 def test_blood_pressure_secondary_threshold_creates_alert(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "bp.db"))
     db.init_db()
