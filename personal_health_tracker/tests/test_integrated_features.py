@@ -587,3 +587,37 @@ def test_json_measurement_rejects_non_finite_values(tmp_path, monkeypatch):
         })
         assert pressure.status_code == 400
         assert client.get("/api/metrics", headers=headers).json() == []
+
+
+def test_threshold_api_rejects_non_finite_bounds(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "finite-thresholds.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "thresholdfinite")
+
+    with TestClient(app) as client:
+        headers = auth(client, "thresholdfinite")
+        base = {
+            "metric": "weight",
+            "min_value": 50,
+            "max_value": 80,
+            "sudden_change_pct": 20,
+            "source_name": "Nguồn kiểm thử",
+            "source_url": "https://example.org/reference",
+            "context": "Dữ liệu kiểm thử, không phải khuyến nghị y tế"
+        }
+        for field, value in (
+            ("min_value", float("nan")),
+            ("max_value", float("inf")),
+            ("min_value", float("-inf")),
+        ):
+            payload = {**base, field: value}
+            response = client.post("/api/thresholds", headers=headers, json=payload)
+            assert response.status_code == 400, (field, value, response.text)
+
+        valid = client.post("/api/thresholds", headers=headers, json=base)
+        assert valid.status_code == 200, valid.text
+        saved = client.get("/api/thresholds", headers=headers)
+        assert saved.status_code == 200
+        assert len(saved.json()) == 1
+        assert saved.json()[0]["min_value"] == 50
