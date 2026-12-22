@@ -27,16 +27,6 @@ class ChatMessage(BaseModel):
     message: str = Field(min_length=1, max_length=MAX_CHAT_TEXT)
 
 
-class AppointmentRequest(BaseModel):
-    specialty: str = Field(min_length=2, max_length=100)
-    preferred_at: str
-    reason: str = Field(min_length=3, max_length=1000)
-    note: str = Field(default="", max_length=1000)
-    doctor_name: str = Field(default="", max_length=160)
-    location: str = Field(default="", max_length=240)
-    remind_before_minutes: int = Field(default=60, ge=0, le=10080)
-
-
 class MedicationRequest(BaseModel):
     name: str = Field(min_length=1, max_length=160)
     instructions: str = Field(default="", max_length=500)
@@ -410,76 +400,6 @@ def personal_assistant_message(x: ChatMessage, u=Depends(only_user)):
     return response
 
 
-@router.get("/api/appointments")
-def list_appointments(u=Depends(only_user)):
-    with connect() as db:
-        return [dict(r) for r in db.execute(
-            "SELECT * FROM appointments WHERE user_id=? ORDER BY created_at DESC", (u["id"],)
-        ).fetchall()]
-
-
-@router.post("/api/appointments")
-def request_appointment(x: AppointmentRequest, u=Depends(only_user)):
-    try:
-        dt = datetime.fromisoformat(x.preferred_at.replace("Z", "+00:00"))
-    except ValueError:
-        raise HTTPException(400, "Thời gian mong muốn phải theo định dạng ISO.")
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    if dt <= datetime.now(timezone.utc):
-        raise HTTPException(400, "Hãy chọn thời gian trong tương lai.")
-    with connect() as db:
-        cur = db.execute(
-            """INSERT INTO appointments(
-                user_id,specialty,preferred_at,reason,note,doctor_name,location,remind_before_minutes,status
-            ) VALUES(?,?,?,?,?,?,?,?, 'pending')""",
-            (u["id"], x.specialty, x.preferred_at, x.reason, x.note,
-             x.doctor_name.strip(), x.location.strip(), x.remind_before_minutes)
-        )
-    return {"id": cur.lastrowid, "status": "pending",
-            "message": "Đã lưu yêu cầu khám mô phỏng. Đây chưa phải lịch hẹn được bệnh viện xác nhận."}
-
-
-@router.get("/api/appointments/due")
-def due_appointments(local_time: Optional[str] = None, u=Depends(only_user)):
-    try:
-        now = datetime.fromisoformat(local_time.replace("Z", "+00:00")) if local_time else datetime.now(timezone.utc)
-    except ValueError:
-        raise HTTPException(400, "Thời gian thiết bị phải theo định dạng ISO.")
-    if now.tzinfo is None:
-        now = now.replace(tzinfo=timezone.utc)
-    with connect() as db:
-        rows = db.execute(
-            "SELECT id,specialty,preferred_at,doctor_name,location,remind_before_minutes "
-            "FROM appointments WHERE user_id=? AND status='pending'",
-            (u["id"],)
-        ).fetchall()
-    due = []
-    for row in rows:
-        try:
-            scheduled = datetime.fromisoformat(row["preferred_at"].replace("Z", "+00:00"))
-            if scheduled.tzinfo is None:
-                scheduled = scheduled.replace(tzinfo=timezone.utc)
-        except ValueError:
-            continue
-        minutes = (scheduled - now).total_seconds() / 60
-        if 0 <= minutes <= row["remind_before_minutes"]:
-            due.append(dict(row))
-    return due
-
-
-@router.delete("/api/appointments/{appointment_id}")
-def cancel_appointment(appointment_id: int, u=Depends(only_user)):
-    with connect() as db:
-        cur = db.execute(
-            "UPDATE appointments SET status='cancelled' WHERE id=? AND user_id=? AND status='pending'",
-            (appointment_id, u["id"])
-        )
-    if not cur.rowcount:
-        raise HTTPException(404, "Không tìm thấy yêu cầu đang chờ.")
-    return {"message": "Đã hủy yêu cầu."}
-
-
 @router.get("/api/medications")
 def list_medications(u=Depends(only_user)):
     with connect() as db:
@@ -582,3 +502,8 @@ def mark_medication_taken(medication_id: int, u=Depends(only_user)):
         db.execute("INSERT INTO medication_logs(user_id,medication_id,taken_at) VALUES(?,?,?)",
                    (u["id"], medication_id, datetime.now(timezone.utc).isoformat()))
     return {"message": "Đã ghi nhận bạn đánh dấu đã uống."}
+
+
+# Appointment endpoints are maintained in their own feature module.
+from .appointments import router as appointments_router
+router.include_router(appointments_router)
