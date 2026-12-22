@@ -58,6 +58,8 @@ CREATE TABLE IF NOT EXISTS appointments (
  doctor_name TEXT DEFAULT '', location TEXT DEFAULT '', remind_before_minutes INTEGER NOT NULL DEFAULT 60,
  status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_appointments_user_time ON appointments(user_id, preferred_at);
+CREATE INDEX IF NOT EXISTS idx_appointments_user_status ON appointments(user_id, status);
 CREATE TABLE IF NOT EXISTS medications (
  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  name TEXT NOT NULL, instructions TEXT DEFAULT '', schedule_times TEXT NOT NULL,
@@ -98,9 +100,12 @@ def init_db():
             ("doctor_name", "TEXT DEFAULT ''"),
             ("location", "TEXT DEFAULT ''"),
             ("remind_before_minutes", "INTEGER NOT NULL DEFAULT 60"),
+            ("status", "TEXT NOT NULL DEFAULT 'pending'"),
         ):
             if column not in appointment_columns:
                 conn.execute(f"ALTER TABLE appointments ADD COLUMN {column} {declaration}")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_appointments_user_time ON appointments(user_id, preferred_at)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_appointments_user_status ON appointments(user_id, status)")
 
 def rowdict(row):
     return dict(row) if row else None
