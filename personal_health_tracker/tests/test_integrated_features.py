@@ -586,7 +586,7 @@ def test_appointment_create_list_due_cancel_and_account_isolation(tmp_path, monk
         assert cancelled.status_code == 200, cancelled.text
         assert cancelled.json()["status"] == "cancelled"
         assert client.get(
-            "/api/appointments/due?local_time=" + reminder_time.isoformat(), headers=owner
+            "/api/appointments/due?local_time=" + reminder_time.isoformat().replace("+", "%2B"), headers=owner
         ).json() == []
         assert client.delete(f"/api/appointments/{appointment_id}", headers=owner).status_code == 404
 
