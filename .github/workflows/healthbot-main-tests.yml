@@ -43,3 +43,11 @@ jobs:
           python -m venv /tmp/clean
           /tmp/clean/bin/pip install -q -r requirements.txt
           /tmp/clean/bin/python -c "import main"
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build --tag healthbot:ci .
