@@ -45,11 +45,13 @@ def current_user(c: Optional[HTTPAuthorizationCredentials] = Depends(security)):
     from .db import connect
     with connect() as db:
         user = db.execute(
-            "SELECT id,username,role,active FROM users WHERE id=?",
+            "SELECT id,username,role,active,email,token_version FROM users WHERE id=?",
             (subject,)
         ).fetchone()
     if not user or not user["active"]:
         raise HTTPException(401, "Tài khoản không hoạt động.")
+    if payload.get("ver", 0) != user["token_version"]:
+        raise HTTPException(401, "Phiên đăng nhập đã hết hiệu lực.")
     return dict(user)
 
 

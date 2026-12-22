@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
-import os, io, csv, math
+import os, io, csv, math, re, time
 import bcrypt, jwt
 from dotenv import load_dotenv
 from fastapi.exceptions import RequestValidationError
@@ -12,6 +12,7 @@ from openpyxl import Workbook
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from .db import connect, init_db
+from . import db as DB_FILE
 from .analytics import analyze_series
 from .seed_demo import seed
 from .deps import current_user, only_user
@@ -80,6 +81,15 @@ class ShareRequest(BaseModel):
     scope:str="metrics"
     consent:bool=False
 
+class ShareUpdate(BaseModel):
+    scope:str
+    expires_at:str|None=None
+class PasswordChange(BaseModel):
+    current_password:str=Field(min_length=8,max_length=100)
+    new_password:str=Field(min_length=8,max_length=100)
+class AccountUpdate(BaseModel):
+    email:str=Field(default="",max_length=254)
+
 class RoleUpdate(BaseModel):
     role:str
 class DeleteAccountRequest(BaseModel):
@@ -96,15 +106,40 @@ def register(x:Credentials):
         db.execute("INSERT INTO profiles(user_id) VALUES(?)",(cur.lastrowid,))
     return {"message":"Đăng ký thành công."}
 
+# Chặn dò mật khẩu: tối đa 10 lần sai trong 5 phút cho mỗi tài khoản (bộ nhớ của một tiến trình).
+FAILED_LOGINS:dict={}
+LOGIN_LIMIT,LOGIN_WINDOW=10,300
+
 @app.post("/api/auth/login")
 def login(x:Credentials):
+    key=(str(DB_FILE.DB_PATH),x.username); now=time.monotonic()
+    recent=[t for t in FAILED_LOGINS.get(key,[]) if now-t<LOGIN_WINDOW]
+    if len(recent)>=LOGIN_LIMIT: raise HTTPException(429,"Đăng nhập sai quá nhiều lần. Hãy thử lại sau 5 phút.")
     with connect() as db: u=db.execute("SELECT * FROM users WHERE username=? AND active=1",(x.username,)).fetchone()
-    if not u or not bcrypt.checkpw(x.password.encode(),u["password_hash"].encode()): raise HTTPException(401,"Sai tài khoản hoặc mật khẩu.")
-    token=jwt.encode({"sub":str(u["id"]),"exp":datetime.now(timezone.utc)+timedelta(minutes=TOKEN_EXPIRE_MINUTES)},SECRET,algorithm="HS256")
+    if not u or not bcrypt.checkpw(x.password.encode(),u["password_hash"].encode()):
+        FAILED_LOGINS[key]=recent+[now]; raise HTTPException(401,"Sai tài khoản hoặc mật khẩu.")
+    FAILED_LOGINS.pop(key,None)
+    token=jwt.encode({"sub":str(u["id"]),"ver":u["token_version"],"exp":datetime.now(timezone.utc)+timedelta(minutes=TOKEN_EXPIRE_MINUTES)},SECRET,algorithm="HS256")
     return {"access_token":token,"token_type":"bearer","role":u["role"],"username":u["username"]}
 
 @app.get("/api/me")
-def me(u=Depends(current_user)): return {k:u[k] for k in ("id","username","role")}
+def me(u=Depends(current_user)): return {k:u[k] for k in ("id","username","role","email")}
+
+@app.put("/api/account")
+def update_account(x:AccountUpdate,u=Depends(current_user)):
+    email=x.email.strip()
+    if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",email): raise HTTPException(400,"Email không hợp lệ.")
+    with connect() as db: db.execute("UPDATE users SET email=? WHERE id=?",(email,u["id"]))
+    return {"message":"Đã cập nhật tài khoản."}
+
+@app.put("/api/account/password")
+def change_password(x:PasswordChange,u=Depends(current_user)):
+    with connect() as db:
+        row=db.execute("SELECT password_hash FROM users WHERE id=?",(u["id"],)).fetchone()
+        if not bcrypt.checkpw(x.current_password.encode(),row["password_hash"].encode()):
+            raise HTTPException(400,"Mật khẩu hiện tại không đúng.")
+        db.execute("UPDATE users SET password_hash=?,token_version=token_version+1 WHERE id=?",(bcrypt.hashpw(x.new_password.encode(),bcrypt.gensalt()).decode(),u["id"]))
+    return {"message":"Đã đổi mật khẩu. Hãy đăng nhập lại."}
 
 @app.delete("/api/account")
 def delete_account(x:DeleteAccountRequest,u=Depends(only_user)):
@@ -174,6 +209,10 @@ def metrics(metric:str|None=None,u=Depends(only_user)):
 def store_measurement(db,user_id,metric,value,secondary_value,unit,measured_at,note):
     cur=db.execute("INSERT INTO metrics(user_id,metric,value,secondary_value,unit,measured_at,note) VALUES(?,?,?,?,?,?,?)",(user_id,metric,value,secondary_value,unit,measured_at,note))
     metric_id=cur.lastrowid
+    evaluate_alerts(db,user_id,metric_id,metric,value,secondary_value,measured_at)
+    return metric_id
+
+def evaluate_alerts(db,user_id,metric_id,metric,value,secondary_value,measured_at):
     limit_row=db.execute("SELECT * FROM thresholds WHERE user_id=? AND metric=?",(user_id,metric)).fetchone()
     primary_out=bool(limit_row and ((limit_row["min_value"] is not None and value<limit_row["min_value"]) or (limit_row["max_value"] is not None and value>limit_row["max_value"])))
     secondary_out=bool(limit_row and secondary_value is not None and ((limit_row["min_secondary"] is not None and secondary_value<limit_row["min_secondary"]) or (limit_row["max_secondary"] is not None and secondary_value>limit_row["max_secondary"])))
@@ -196,10 +235,8 @@ def store_measurement(db,user_id,metric,value,secondary_value,unit,measured_at,n
         changed=changed or abs(secondary_value-prev["secondary_value"])/abs(prev["secondary_value"])*100>=pct
     if changed:
         db.execute("INSERT INTO alerts(user_id,metric,metric_id,alert_type,message,severity) VALUES(?,?,?,?,?,?)",(user_id,metric,metric_id,"change","Chỉ số thay đổi đột ngột so với lần đo trước; hãy đo lại đúng cách và theo dõi.","warning"))
-    return metric_id
 
-@app.post("/api/metrics")
-def add_metric(x:Measurement,u=Depends(only_user)):
+def validate_measurement(x):
     if x.metric not in METRICS: raise HTTPException(400,"Loại chỉ số không hợp lệ.")
     if not math.isfinite(x.value) or (x.secondary_value is not None and not math.isfinite(x.secondary_value)):
         raise HTTPException(400,"Giá trị đo phải là số hữu hạn.")
@@ -208,9 +245,24 @@ def add_metric(x:Measurement,u=Depends(only_user)):
     except ValueError: raise HTTPException(400,"Thời điểm phải ở dạng ISO.")
     if x.metric=="blood_pressure" and x.secondary_value is None: raise HTTPException(400,"Huyết áp cần tâm thu và tâm trương.")
     if x.metric!="blood_pressure" and x.secondary_value is not None: raise HTTPException(400,"Chỉ số này không nhận giá trị phụ.")
+
+@app.post("/api/metrics")
+def add_metric(x:Measurement,u=Depends(only_user)):
+    validate_measurement(x)
     with connect() as db:
         metric_id=store_measurement(db,u["id"],x.metric,x.value,x.secondary_value,x.unit,x.measured_at,x.note)
     return {"id":metric_id,"message":"Đã lưu."}
+
+@app.put("/api/metrics/{mid}")
+def update_metric(mid:int,x:Measurement,u=Depends(only_user)):
+    validate_measurement(x)
+    with connect() as db:
+        c=db.execute("UPDATE metrics SET metric=?,value=?,secondary_value=?,unit=?,measured_at=?,note=? WHERE id=? AND user_id=?",(x.metric,x.value,x.secondary_value,x.unit,x.measured_at,x.note,mid,u["id"]))
+        if not c.rowcount: raise HTTPException(404,"Không tìm thấy.")
+        # Cảnh báo cũ dựa trên số liệu trước khi sửa nên phải tính lại.
+        db.execute("DELETE FROM alerts WHERE metric_id=? AND user_id=?",(mid,u["id"]))
+        evaluate_alerts(db,u["id"],mid,x.metric,x.value,x.secondary_value,x.measured_at)
+    return {"message":"Đã cập nhật số đo."}
 
 @app.delete("/api/metrics/{mid}")
 def delete_metric(mid:int,u=Depends(only_user)):
@@ -347,18 +399,29 @@ def trends(metric:str,period:str="month",u=Depends(only_user)):
     if metric=="blood_pressure": result["diastolic"]=analyze_series([r["secondary_value"] for r in rows if r["secondary_value"] is not None])
     return {"metric":metric,"records":rows,"analysis":result}
 
-@app.post("/api/reminders")
-def add_reminder(x:Reminder,u=Depends(only_user)):
+def validate_reminder(x):
     if x.reminder_type not in {"measure","medicine","exercise","other"}: raise HTTPException(400,"Loại nhắc không hợp lệ.")
     if x.repeat_rule not in {"none","daily","weekly"}: raise HTTPException(400,"Chu kỳ nhắc không hợp lệ.")
     try: datetime.fromisoformat(x.due_at.replace("Z","+00:00"))
     except ValueError: raise HTTPException(400,"Thời điểm nhắc phải ở dạng ISO.")
+
+@app.post("/api/reminders")
+def add_reminder(x:Reminder,u=Depends(only_user)):
+    validate_reminder(x)
     with connect() as db: c=db.execute("INSERT INTO reminders(user_id,reminder_type,title,due_at,repeat_rule) VALUES(?,?,?,?,?)",(u["id"],x.reminder_type,x.title,x.due_at,x.repeat_rule))
     return {"id":c.lastrowid}
 
 @app.get("/api/reminders")
 def reminders(u=Depends(only_user)):
     with connect() as db: return [dict(r) for r in db.execute("SELECT * FROM reminders WHERE user_id=? AND active=1 ORDER BY due_at",(u["id"],)).fetchall()]
+
+@app.put("/api/reminders/{rid}")
+def update_reminder(rid:int,x:Reminder,u=Depends(only_user)):
+    validate_reminder(x)
+    with connect() as db:
+        c=db.execute("UPDATE reminders SET reminder_type=?,title=?,due_at=?,repeat_rule=? WHERE id=? AND user_id=? AND active=1",(x.reminder_type,x.title,x.due_at,x.repeat_rule,rid,u["id"]))
+    if not c.rowcount: raise HTTPException(404,"Không tìm thấy.")
+    return {"message":"Đã cập nhật nhắc nhở."}
 
 @app.delete("/api/reminders/{rid}")
 def remove_reminder(rid:int,u=Depends(only_user)):
@@ -373,12 +436,30 @@ def share(x:ShareRequest,u=Depends(only_user)):
     with connect() as db:
         v=db.execute("SELECT id,role FROM users WHERE username=? AND active=1",(x.viewer_username,)).fetchone()
         if not v or v["role"]!="viewer": raise HTTPException(404,"Không tìm thấy tài khoản viewer.")
-        db.execute("INSERT INTO shares(owner_id,viewer_id,scope,revoked_at) VALUES(?,?,?,NULL) ON CONFLICT(owner_id,viewer_id,scope) DO UPDATE SET consented_at=CURRENT_TIMESTAMP,revoked_at=NULL",(u["id"],v["id"],x.scope))
+        db.execute("INSERT INTO shares(owner_id,viewer_id,scope,revoked_at) VALUES(?,?,?,NULL) ON CONFLICT(owner_id,viewer_id,scope) DO UPDATE SET consented_at=CURRENT_TIMESTAMP,revoked_at=NULL,expires_at=NULL",(u["id"],v["id"],x.scope))
     return {"message":"Đã chia sẻ theo sự đồng ý."}
 
 @app.get("/api/shares")
 def shares(u=Depends(only_user)):
     with connect() as db: return [dict(r) for r in db.execute("SELECT s.*,v.username viewer_username FROM shares s JOIN users v ON v.id=s.viewer_id WHERE owner_id=?",(u["id"],)).fetchall()]
+
+@app.put("/api/shares/{sid}")
+def update_share(sid:int,x:ShareUpdate,u=Depends(only_user)):
+    if x.scope not in {"metrics","profile_and_metrics"}: raise HTTPException(400,"Phạm vi chia sẻ không hợp lệ.")
+    expires=None
+    if x.expires_at:
+        try: when=datetime.fromisoformat(x.expires_at.replace("Z","+00:00"))
+        except ValueError: raise HTTPException(400,"Thời hạn phải ở dạng ISO.")
+        if when.tzinfo is None: when=when.replace(tzinfo=timezone.utc)
+        if when<=datetime.now(timezone.utc): raise HTTPException(400,"Thời hạn phải ở tương lai.")
+        expires=when.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    with connect() as db:
+        row=db.execute("SELECT viewer_id FROM shares WHERE id=? AND owner_id=? AND revoked_at IS NULL",(sid,u["id"])).fetchone()
+        if not row: raise HTTPException(404,"Không có quyền chia sẻ.")
+        if db.execute("SELECT 1 FROM shares WHERE owner_id=? AND viewer_id=? AND scope=? AND id<>?",(u["id"],row["viewer_id"],x.scope,sid)).fetchone():
+            raise HTTPException(409,"Đã có bản ghi chia sẻ phạm vi này; hãy thu hồi rồi chia sẻ lại.")
+        db.execute("UPDATE shares SET scope=?,expires_at=? WHERE id=?",(x.scope,expires,sid))
+    return {"message":"Đã cập nhật quyền chia sẻ."}
 
 @app.delete("/api/shares/{sid}")
 def revoke(sid:int,u=Depends(only_user)):
@@ -390,7 +471,7 @@ def revoke(sid:int,u=Depends(only_user)):
 def my_shared_owners(u=Depends(current_user)):
     if u["role"]!="viewer": raise HTTPException(403,"Chỉ viewer.")
     with connect() as db:
-        return [dict(r) for r in db.execute("SELECT s.owner_id,s.scope,s.consented_at FROM shares s JOIN users owner ON owner.id=s.owner_id WHERE s.viewer_id=? AND s.revoked_at IS NULL AND owner.active=1 AND owner.role='user'",(u["id"],)).fetchall()]
+        return [dict(r) for r in db.execute("SELECT s.owner_id,s.scope,s.consented_at FROM shares s JOIN users owner ON owner.id=s.owner_id WHERE s.viewer_id=? AND s.revoked_at IS NULL AND (s.expires_at IS NULL OR s.expires_at>datetime('now')) AND owner.active=1 AND owner.role='user'",(u["id"],)).fetchall()]
 
 @app.get("/api/shared/{owner_id}/metrics")
 def shared_metrics(owner_id: int, u=Depends(current_user)):
@@ -405,6 +486,7 @@ def shared_metrics(owner_id: int, u=Depends(current_user)):
             WHERE owner_id=?
               AND viewer_id=?
               AND revoked_at IS NULL
+              AND (s.expires_at IS NULL OR s.expires_at>datetime('now'))
               AND scope IN ('metrics', 'profile_and_metrics')
             LIMIT 1
             """,
@@ -443,6 +525,7 @@ def shared_profile(owner_id: int, u=Depends(current_user)):
             WHERE owner_id=?
               AND viewer_id=?
               AND revoked_at IS NULL
+              AND (s.expires_at IS NULL OR s.expires_at>datetime('now'))
               AND scope = 'profile_and_metrics'
             LIMIT 1
             """,
@@ -475,9 +558,18 @@ def _excel_safe(value):
     return value
 
 
+def report_rows(user_id,metric,from_date,to_date):
+    if metric and metric not in METRICS: raise HTTPException(400,"Loại chỉ số không hợp lệ.")
+    if from_date and to_date and from_date>to_date: raise HTTPException(400,"Khoảng ngày không hợp lệ.")
+    sql="SELECT metric,value,secondary_value,unit,measured_at,note FROM metrics WHERE user_id=?";args=[user_id]
+    if metric: sql+=" AND metric=?";args.append(metric)
+    if from_date: sql+=" AND substr(measured_at,1,10)>=?";args.append(from_date.isoformat())
+    if to_date: sql+=" AND substr(measured_at,1,10)<=?";args.append(to_date.isoformat())
+    with connect() as db: return db.execute(sql+" ORDER BY measured_at",args).fetchall()
+
 @app.get("/api/reports/export.xlsx")
-def export_xlsx(u=Depends(only_user)):
-    with connect() as db: rows=db.execute("SELECT metric,value,secondary_value,unit,measured_at,note FROM metrics WHERE user_id=? ORDER BY measured_at",(u["id"],)).fetchall()
+def export_xlsx(metric:str|None=None,from_date:date|None=None,to_date:date|None=None,u=Depends(only_user)):
+    rows=report_rows(u["id"],metric,from_date,to_date)
     w=Workbook();s=w.active;s.title="Health metrics";s.append(["Metric","Value","Secondary value","Unit","Measured at","Note"])
     for r in rows:s.append([_excel_safe(value) for value in r])
     ai=w.create_sheet("AI methods and sources")
@@ -493,11 +585,10 @@ def export_xlsx(u=Depends(only_user)):
     return StreamingResponse(b,media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",headers={"Content-Disposition":"attachment; filename=health_report.xlsx"})
 
 @app.get("/api/reports/export.pdf")
-def export_pdf(u=Depends(only_user)):
+def export_pdf(metric:str|None=None,from_date:date|None=None,to_date:date|None=None,u=Depends(only_user)):
     from fastapi.responses import StreamingResponse
     buffer=io.BytesIO()
-    with connect() as db:
-        rows=db.execute("SELECT metric,value,secondary_value,unit,measured_at FROM metrics WHERE user_id=? ORDER BY measured_at",(u["id"],)).fetchall()
+    rows=report_rows(u["id"],metric,from_date,to_date)
     pdf=canvas.Canvas(buffer,pagesize=A4)
     width,height=A4
     y=height-45

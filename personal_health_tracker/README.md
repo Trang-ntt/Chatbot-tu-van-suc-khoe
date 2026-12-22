@@ -141,3 +141,20 @@ Script dùng cùng một phép chia train/test, cùng 2.000 mẫu test cố đ�
 2. Chờ cài thư viện; ứng dụng tự chạy ở cổng 8000 (tab **Ports**).
 
 Giới hạn: đây là bản demo, không dùng cho dữ liệu sức khỏe thật. Cấu hình Render hiện lưu SQLite ở `/tmp`, dữ liệu sẽ mất khi dịch vụ khởi động lại.
+
+## Chỉnh sửa dữ liệu
+
+`PUT` cho `/api/profile`, `/api/metrics/{id}`, `/api/reminders/{id}`, `/api/appointments/{id}`, `/api/medications/{id}`, `/api/shares/{id}`, `/api/account` (email), `/api/account/password`. Xem tài liệu API đầy đủ tại `/docs` khi ứng dụng đang chạy.
+
+Đổi mật khẩu sẽ làm mọi phiên đăng nhập cũ hết hiệu lực.
+
+## Sao lưu và khôi phục
+
+```bash
+python scripts/backup_db.py health_tracker.db backup.db   # sao lưu
+python scripts/backup_db.py backup.db health_tracker.db   # khôi phục (dừng ứng dụng trước)
+```
+
+## Lưu dữ liệu bền vững trên Render
+
+Cần gói trả phí có persistent disk: gắn disk (ví dụ tại `/var/data`) và đặt `DATABASE_PATH=/var/data/health_tracker.db`.
