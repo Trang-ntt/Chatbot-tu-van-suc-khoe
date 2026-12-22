@@ -1,0 +1,34 @@
+"""Shared authentication dependencies for API routers (avoids circular imports)."""
+import os
+from dotenv import load_dotenv
+import jwt
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+load_dotenv()
+SECRET = os.getenv("JWT_SECRET", "local-development-secret-not-for-deployment")
+if len(SECRET) < 32:
+    raise RuntimeError("JWT_SECRET must contain at least 32 characters.")
+
+security = HTTPBearer()
+
+def current_user(c: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        payload = jwt.decode(c.credentials, SECRET, algorithms=["HS256"])
+    except jwt.PyJWTError:
+        raise HTTPException(401, "Token không hợp lệ.")
+    # Import locally to keep the dependency module independent of app startup.
+    from .db import connect
+    with connect() as db:
+        user = db.execute(
+            "SELECT id,username,role,active FROM users WHERE id=?",
+            (payload["sub"],)
+        ).fetchone()
+    if not user or not user["active"]:
+        raise HTTPException(401, "Tài khoản không hoạt động.")
+    return dict(user)
+
+def only_user(user=Depends(current_user)):
+    if user["role"] != "user":
+        raise HTTPException(403, "Chức năng dành cho người dùng.")
+    return user
