@@ -379,11 +379,12 @@ from .features.chatbot import router as chatbot_router
 
 app.include_router(chatbot_router)
 
-# Dedicated routers are registered before legacy routes so their richer APIs take precedence.
-from .integrated import router as integrated_router
+# Dedicated feature routers are registered exactly once.
+# Chatbot routes live in features/chatbot.py; medication and appointment
+# routes live in their own modules. The older integrated router duplicated
+# these endpoints and could silently shadow the dedicated implementations.
 from .medications import router as medications_router
 from .appointments import router as appointments_router
 
 app.include_router(medications_router)
 app.include_router(appointments_router)
-app.include_router(integrated_router)
