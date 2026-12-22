@@ -463,11 +463,18 @@ def shared_profile(owner_id: int, u=Depends(current_user)):
         return dict(p) if p else {}
 
 
+def _excel_safe(value):
+    """Keep user-controlled text from being interpreted as an Excel formula."""
+    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
+
+
 @app.get("/api/reports/export.xlsx")
 def export_xlsx(u=Depends(only_user)):
     with connect() as db: rows=db.execute("SELECT metric,value,secondary_value,unit,measured_at,note FROM metrics WHERE user_id=? ORDER BY measured_at",(u["id"],)).fetchall()
     w=Workbook();s=w.active;s.title="Health metrics";s.append(["Metric","Value","Secondary value","Unit","Measured at","Note"])
-    for r in rows:s.append(list(r))
+    for r in rows:s.append([_excel_safe(value) for value in r])
     ai=w.create_sheet("AI methods and sources")
     ai.append(["Item","Disclosure"])
     ai.append(["Trend analysis","Moving average (up to 3 samples), ordinary least squares linear regression, Z-score outlier flag (at least 5 samples)."])
@@ -493,22 +500,30 @@ def export_pdf(u=Depends(only_user)):
     pdf.drawString(40,y,"PERSONAL HEALTH SUMMARY")
     y-=25
     pdf.setFont("Helvetica",9)
-    pdf.drawString(40,y,"Synthetic demo data - informational only")
+    pdf.drawString(40,y,"Personal records - informational only; not a medical diagnosis")
     y-=16
     pdf.drawString(40,y,"AI: moving average, OLS linear regression and Z-score; see docs/AI_USAGE.md")
     y-=16
     pdf.drawString(40,y,"Sources: WHO hypertension/diabetes; CDC sleep. Details in project README.")
     y-=25
+    def draw_pdf_header():
+        pdf.setFont("Helvetica-Bold", 15)
+        pdf.drawString(40, height-45, "PERSONAL HEALTH SUMMARY")
+        pdf.setFont("Helvetica", 9)
+        pdf.drawString(40, height-70, "Personal records - informational only; not a medical diagnosis")
+        pdf.drawString(40, height-86, "AI: moving average, OLS linear regression and Z-score; see docs/AI_USAGE.md")
+        pdf.drawString(40, height-102, "Sources: WHO hypertension/diabetes; CDC sleep. Details in project README.")
+
     for row in rows:
         line=str(row["measured_at"])[:16]+" | "+str(row["metric"])+": "+str(row["value"])+" "+str(row["unit"])
         if row["secondary_value"] is not None:
             line += " / "+str(row["secondary_value"])
-        pdf.drawString(40,y,line[:115])
-        y-=14
-        if y<45:
+        if y < 45:
             pdf.showPage()
-            pdf.setFont("Helvetica",9)
-            y=height-45
+            draw_pdf_header()
+            y = height - 125
+        pdf.drawString(40, y, line[:115])
+        y -= 14
     pdf.save()
     buffer.seek(0)
     return StreamingResponse(buffer,media_type="application/pdf",headers={"Content-Disposition":"attachment; filename=health_report.pdf"})
