@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from app import db
 from app.main import app
-from app import integrated
+from app.features import chatbot
 from app.symptom_engine import bot
 
 
@@ -37,7 +37,7 @@ def test_guest_session_accumulates_symptoms_across_messages(tmp_path, monkeypatc
         )
         assert second.status_code == 200, second.text
 
-        state = integrated._load_session(sid, None)
+        state = chatbot._load_session(sid, None)
         confirmed = set(state["co"])
         assert _symptom_index("fever") in confirmed
         assert _symptom_index("cough") in confirmed
