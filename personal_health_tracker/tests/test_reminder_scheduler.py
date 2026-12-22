@@ -39,7 +39,13 @@ def test_dispatch_due_one_time_and_daily_reminders(monkeypatch, tmp_path):
         ((now + timedelta(minutes=10)).isoformat(),),
     )
     connection.commit()
-    monkeypatch.setattr(reminder_scheduler, "connect", lambda: sqlite3.connect(db_path))
+
+    def connect_test_db():
+        db = sqlite3.connect(db_path)
+        db.row_factory = sqlite3.Row
+        return db
+
+    monkeypatch.setattr(reminder_scheduler, "connect", connect_test_db)
     reminder_scheduler.dispatch_due_reminders(now)
 
     check = sqlite3.connect(db_path)
