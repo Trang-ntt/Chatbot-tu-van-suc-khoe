@@ -353,7 +353,8 @@ def shared_profile(owner_id: int, u=Depends(current_user)):
     with connect() as db:
         s = db.execute(
             """
-            SELECT 1 FROM shares
+            SELECT 1 FROM shares s
+            JOIN users owner ON owner.id=s.owner_id AND owner.active=1 AND owner.role='user'
             WHERE owner_id=?
               AND viewer_id=?
               AND revoked_at IS NULL
