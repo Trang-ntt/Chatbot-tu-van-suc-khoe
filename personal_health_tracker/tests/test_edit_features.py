@@ -140,3 +140,15 @@ def test_navigation_ids_do_not_overwrite_content():
     page = Path("app/static/index.html").read_text(encoding="utf-8")
     nav_ids = re.findall(r"\['[^'\[\]]*','(card-[a-z]+)'\]", page)
     assert {"card-history", "card-reminders", "card-alerts", "card-shares"} <= set(nav_ids)
+
+
+def test_clearing_profile_only_affects_owner_and_keeps_metrics(client):
+    owner, other = login(client, "owner9"), login(client, "other9")
+    for h in (owner, other):
+        client.put("/api/profile", headers=h, json={"full_name": "Tên thử", "height_cm": 165})
+    client.post("/api/metrics", headers=owner, json=METRIC)
+    assert client.delete("/api/profile").status_code == 401
+    assert client.delete("/api/profile", headers=owner).status_code == 200
+    assert client.get("/api/profile", headers=owner).json()["full_name"] == ""
+    assert client.get("/api/profile", headers=other).json()["full_name"] == "Tên thử"
+    assert len(client.get("/api/metrics", headers=owner).json()) == 1
