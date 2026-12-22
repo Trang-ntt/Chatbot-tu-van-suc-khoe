@@ -32,7 +32,7 @@ jobs:
       - name: Audit Vietnamese symptom and disease labels
         run: python scripts/audit_translations.py
 
-      - name: Run automated tests
+      - name: Run automated tests (including SQLite backup and restore)
         run: python -m pytest -q
 
       - name: Verify clean install and startup from repository root
@@ -44,10 +44,28 @@ jobs:
           /tmp/clean/bin/pip install -q -r requirements.txt
           /tmp/clean/bin/python -c "import main"
 
-  docker-build:
+  docker-runtime-smoke:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Build Docker image
         run: docker build --tag healthbot:ci .
+      - name: Start container and verify health endpoint
+        env:
+          JWT_SECRET: ci-only-secret-value-that-is-long-enough-1234
+        run: |
+          docker run --detach --name healthbot-ci \
+            --publish 127.0.0.1:8000:8000 \
+            --env JWT_SECRET="$JWT_SECRET" \
+            healthbot:ci
+          trap 'docker logs healthbot-ci; docker rm -f healthbot-ci >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/api/health; then
+              echo
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Container did not become healthy in 60 seconds."
+          exit 1
