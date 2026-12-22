@@ -77,7 +77,7 @@ def test_appointment_and_medication_workflows_are_user_scoped(tmp_path, monkeypa
         h1, h2 = auth(client, "careuser"), auth(client, "otheruser")
         appointment = client.post("/api/appointments", headers=h1, json={
             "specialty": "Nội tổng quát", "preferred_at": "2027-01-15T09:00:00+07:00",
-            "reason": "Khám sức khỏe định kỳ"
+            "reason": "Khám sức khỏe định kỳ", "doctor_name": "Bác sĩ mong muốn"
         })
         assert appointment.status_code == 200, appointment.text
         appointment_id = appointment.json()["id"]
@@ -573,13 +573,13 @@ def test_appointment_create_list_due_cancel_and_account_isolation(tmp_path, monk
 
         reminder_time = scheduled - timedelta(minutes=30)
         due = client.get(
-            "/api/appointments/due?local_time=" + reminder_time.isoformat(), headers=owner
+            "/api/appointments/due?local_time=" + reminder_time.isoformat().replace("+", "%2B"), headers=owner
         )
         assert due.status_code == 200, due.text
         assert len(due.json()) == 1
         assert due.json()[0]["id"] == appointment_id
         assert client.get(
-            "/api/appointments/due?local_time=" + reminder_time.isoformat(), headers=other
+            "/api/appointments/due?local_time=" + reminder_time.isoformat().replace("+", "%2B"), headers=other
         ).json() == []
 
         cancelled = client.delete(f"/api/appointments/{appointment_id}", headers=owner)
