@@ -1055,3 +1055,47 @@ def test_reminders_are_owner_scoped_and_validate_schedule(tmp_path, monkeypatch)
             "repeat_rule": "none"
         })
         assert invalid_date.status_code == 400
+
+
+def test_share_revocation_blocks_viewer_until_owner_reconsents(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "share-revocation.db"))
+    db.init_db()
+    with db.connect() as conn:
+        owner_id = make_user(conn, "shareowner")
+        viewer_id = make_user(conn, "shareviewer", role="viewer")
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at) VALUES(?,?,?,?,?)",
+            (owner_id, "weight", 64, "kg", "2026-12-01T08:00:00+00:00")
+        )
+        share_id = conn.execute(
+            "INSERT INTO shares(owner_id,viewer_id,scope) VALUES(?,?,?)",
+            (owner_id, viewer_id, "metrics")
+        ).lastrowid
+
+    with TestClient(app) as client:
+        owner_headers = auth(client, "shareowner")
+        viewer_headers = auth(client, "shareviewer")
+        endpoint = f"/api/shared/{owner_id}/metrics"
+
+        assert client.get(endpoint, headers=viewer_headers).status_code == 200
+        assert len(client.get("/api/shared/mine", headers=viewer_headers).json()) == 1
+
+        revoked = client.delete(f"/api/shares/{share_id}", headers=owner_headers)
+        assert revoked.status_code == 200, revoked.text
+        assert client.get(endpoint, headers=viewer_headers).status_code == 403
+        assert client.get("/api/shared/mine", headers=viewer_headers).json() == []
+
+        denied_reconsent = client.post("/api/shares", headers=owner_headers, json={
+            "viewer_username": "shareviewer", "scope": "metrics", "consent": False
+        })
+        assert denied_reconsent.status_code == 400
+        assert client.get(endpoint, headers=viewer_headers).status_code == 403
+
+        renewed = client.post("/api/shares", headers=owner_headers, json={
+            "viewer_username": "shareviewer", "scope": "metrics", "consent": True
+        })
+        assert renewed.status_code == 200, renewed.text
+        assert client.get(endpoint, headers=viewer_headers).status_code == 200
+        assert len(client.get("/api/shared/mine", headers=viewer_headers).json()) == 1
+
+        assert client.delete(f"/api/shares/{share_id}", headers=viewer_headers).status_code == 403
