@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from .db import connect
-from .main import only_user
+from .deps import only_user
 
 router = APIRouter()
 
