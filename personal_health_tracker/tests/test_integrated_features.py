@@ -1099,3 +1099,46 @@ def test_share_revocation_blocks_viewer_until_owner_reconsents(tmp_path, monkeyp
         assert len(client.get("/api/shared/mine", headers=viewer_headers).json()) == 1
 
         assert client.delete(f"/api/shares/{share_id}", headers=viewer_headers).status_code == 403
+
+
+def test_share_scope_separates_profile_from_metrics(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "share-scope.db"))
+    db.init_db()
+    with db.connect() as conn:
+        owner_id = make_user(conn, "scopeowner")
+        viewer_id = make_user(conn, "scopeviewer", role="viewer")
+        conn.execute(
+            "INSERT INTO profiles(user_id,birth_date,sex,health_goals) VALUES(?,?,?,?)",
+            (owner_id, "2000-01-01", "Không muốn trả lời", "Theo dõi sức khỏe")
+        )
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at) VALUES(?,?,?,?,?)",
+            (owner_id, "weight", 62, "kg", "2026-12-01T08:00:00+00:00")
+        )
+    with TestClient(app) as client:
+        owner_headers = auth(client, "scopeowner")
+        viewer_headers = auth(client, "scopeviewer")
+        profile_url = f"/api/shared/{owner_id}/profile"
+        metrics_url = f"/api/shared/{owner_id}/metrics"
+
+        metrics_grant = client.post("/api/shares", headers=owner_headers, json={
+            "viewer_username": "scopeviewer", "scope": "metrics", "consent": True
+        })
+        assert metrics_grant.status_code == 200, metrics_grant.text
+        assert client.get(metrics_url, headers=viewer_headers).status_code == 200
+        assert client.get(profile_url, headers=viewer_headers).status_code == 403
+
+        profile_grant = client.post("/api/shares", headers=owner_headers, json={
+            "viewer_username": "scopeviewer", "scope": "profile_and_metrics", "consent": True
+        })
+        assert profile_grant.status_code == 200, profile_grant.text
+        profile = client.get(profile_url, headers=viewer_headers)
+        assert profile.status_code == 200, profile.text
+        assert profile.json()["health_goals"] == "Theo dõi sức khỏe"
+
+        # Revoking the broader grant must leave the independent metrics grant active.
+        grants = client.get("/api/shares", headers=owner_headers).json()
+        broad = next(row for row in grants if row["scope"] == "profile_and_metrics")
+        assert client.delete(f"/api/shares/{broad['id']}", headers=owner_headers).status_code == 200
+        assert client.get(profile_url, headers=viewer_headers).status_code == 403
+        assert client.get(metrics_url, headers=viewer_headers).status_code == 200
