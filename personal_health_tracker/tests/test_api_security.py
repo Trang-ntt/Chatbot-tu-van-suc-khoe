@@ -204,3 +204,35 @@ def test_reminder_validates_schedule_and_saves_repeat_rule(tmp_path, monkeypatch
         })
         assert good.status_code == 200
         assert client.get("/api/reminders", headers=headers).json()[0]["repeat_rule"] == "daily"
+
+def test_chatbot_session_save_is_scoped_to_owner(tmp_path, monkeypatch):
+    from fastapi import HTTPException
+    from app.features import chatbot as chatbot_feature
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "chat-save-owner.db"))
+    db.init_db()
+    with db.connect() as conn:
+        owner_id = make_user(conn, "chat_save_owner")
+        other_id = make_user(conn, "chat_save_other")
+        conn.execute(
+            "INSERT INTO chat_sessions(id,owner_id,age,sex,state_json) VALUES(?,?,?,?,?)",
+            ("owner-session", owner_id, 30, "other", '{"messages":[],"title":"Original"}')
+        )
+
+    try:
+        chatbot_feature._save(
+            "owner-session",
+            {"messages": [], "title": "Tampered"},
+            other_id
+        )
+        assert False, "Expected owner-scoped save to reject a different account"
+    except HTTPException as exc:
+        assert exc.status_code == 404
+
+    with db.connect() as conn:
+        row = conn.execute(
+            "SELECT state_json FROM chat_sessions WHERE id=?", ("owner-session",)
+        ).fetchone()
+    assert '"Original"' in row["state_json"]
+    assert "Tampered" not in row["state_json"]
+
