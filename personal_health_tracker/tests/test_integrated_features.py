@@ -1174,3 +1174,18 @@ def test_csv_import_skips_non_finite_measurements(tmp_path, monkeypatch):
         assert len(rows) == 1
         assert rows[0]["value"] == 60
         assert rows[0]["secondary_value"] is None
+
+
+def test_production_jwt_secret_rejects_demo_and_placeholder_values():
+    import pytest
+    from app.deps import validate_jwt_secret
+    with pytest.raises(RuntimeError, match="unique JWT_SECRET"):
+        validate_jwt_secret("local-development-secret-not-for-deployment", "production")
+    with pytest.raises(RuntimeError, match="unique JWT_SECRET"):
+        validate_jwt_secret("replace-with-a-random-secret-at-least-32-characters", "prod")
+
+
+def test_production_jwt_secret_accepts_unique_long_value():
+    from app.deps import validate_jwt_secret
+    secret = "a-unique-production-secret-with-more-than-32-characters"
+    assert validate_jwt_secret(secret, "production") == secret

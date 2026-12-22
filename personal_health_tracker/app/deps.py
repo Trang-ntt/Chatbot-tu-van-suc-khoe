@@ -7,9 +7,27 @@ from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 load_dotenv()
-SECRET = os.getenv("JWT_SECRET", "local-development-secret-not-for-deployment")
-if len(SECRET) < 32:
-    raise RuntimeError("JWT_SECRET must contain at least 32 characters.")
+
+_DEVELOPMENT_SECRET = "local-development-secret-not-for-deployment"
+
+
+def validate_jwt_secret(secret: str, app_env: str = "development") -> str:
+    """Validate JWT signing configuration; production must never use a demo secret."""
+    if len(secret) < 32:
+        raise RuntimeError("JWT_SECRET must contain at least 32 characters.")
+    if app_env.strip().lower() in {"production", "prod"}:
+        if secret == _DEVELOPMENT_SECRET or secret.startswith("replace-with-"):
+            raise RuntimeError(
+                "Production requires a unique JWT_SECRET; replace the example/default secret."
+            )
+    return secret
+
+
+APP_ENV = os.getenv("APP_ENV", "development")
+SECRET = validate_jwt_secret(
+    os.getenv("JWT_SECRET", _DEVELOPMENT_SECRET),
+    APP_ENV,
+)
 
 security = HTTPBearer(auto_error=False)
 
@@ -33,6 +51,7 @@ def current_user(c: Optional[HTTPAuthorizationCredentials] = Depends(security)):
     if not user or not user["active"]:
         raise HTTPException(401, "Tài khoản không hoạt động.")
     return dict(user)
+
 
 def only_user(user=Depends(current_user)):
     if user["role"] != "user":
