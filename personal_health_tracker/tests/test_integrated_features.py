@@ -564,3 +564,26 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+
+def test_json_measurement_rejects_non_finite_values(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "finite-measurements.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "finiteuser")
+    with TestClient(app) as client:
+        headers = auth(client, "finiteuser")
+        base = {
+            "metric": "weight", "value": 60, "unit": "kg",
+            "measured_at": "2026-12-20T08:00:00+07:00"
+        }
+        primary = client.post("/api/metrics", headers=headers,
+                              json={**base, "value": float("inf")})
+        assert primary.status_code == 400
+        pressure = client.post("/api/metrics", headers=headers, json={
+            "metric": "blood_pressure", "value": 120,
+            "secondary_value": float("inf"), "unit": "mmHg",
+            "measured_at": "2026-12-20T08:00:00+07:00"
+        })
+        assert pressure.status_code == 400
+        assert client.get("/api/metrics", headers=headers).json() == []
