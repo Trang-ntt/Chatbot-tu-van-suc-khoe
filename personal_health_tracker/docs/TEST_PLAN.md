@@ -44,3 +44,17 @@ Chỉ dùng dữ liệu giả lập. Chạy tại thư mục dự án: `pytest -
 Kiểm thử bảo mật: token sai/hết hạn phải bị từ chối; mọi truy vấn riêng tư lọc theo ID lấy từ JWT; viewer cần consent còn hiệu lực; admin không mặc nhiên được xem số đo riêng tư.
 
 Lưu ý: kiểm thử PhoBERT thực tế cần cài `requirements-phobert.txt` và tải trọng số. Bộ kiểm thử CI dùng mock/fallback để không tải mô hình 135M tham số trên mỗi lần chạy; chất lượng trích xuất cần được đánh giá thêm bằng tập câu tiếng Việt có gán nhãn.
+
+
+## Phân tích chỉ số sức khỏe
+
+| ID | Ca kiểm thử | Kết quả mong đợi |
+|---|---|---|
+| A01 | Đổi đường huyết mg/dL sang mmol/L | Chia cho 18; đơn vị mmol/L giữ nguyên |
+| A02 | Gộp số đo theo ngày/tháng | Nhãn thời gian và trung bình đúng |
+| A03 | Gộp huyết áp | Giữ riêng trung bình tâm thu và tâm trương |
+| A04 | Dữ liệu nhập không theo thứ tự thời gian | Sắp xếp theo measured_at trước khi phân tích |
+| A05 | Kỳ gộp không hợp lệ | Báo ValueError |
+| A06 | Xu hướng có ít hơn 3 lần đo | Không kết luận xu hướng |
+| A07 | Kết quả phân tích | Có cảnh báo rằng thống kê không phải chẩn đoán |
+
