@@ -564,3 +564,23 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+
+def test_auth_rejects_jwt_without_valid_user_subject(tmp_path, monkeypatch):
+    import jwt
+    from datetime import datetime, timedelta, timezone
+    from app.deps import SECRET
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "jwt-subject.db"))
+    db.init_db()
+    malformed_tokens = [
+        jwt.encode({"exp": datetime.now(timezone.utc) + timedelta(minutes=5)},
+                   SECRET, algorithm="HS256"),
+        jwt.encode({"sub": "not-a-user-id",
+                    "exp": datetime.now(timezone.utc) + timedelta(minutes=5)},
+                   SECRET, algorithm="HS256"),
+    ]
+    with TestClient(app) as client:
+        for token in malformed_tokens:
+            response = client.get("/api/me", headers={"Authorization": f"Bearer {token}"})
+            assert response.status_code == 401, response.text
