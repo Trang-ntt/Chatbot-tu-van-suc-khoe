@@ -564,3 +564,24 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+
+def test_excel_export_escapes_formula_like_user_notes(tmp_path, monkeypatch):
+    from io import BytesIO
+    from openpyxl import load_workbook
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "excel-safe.db"))
+    db.init_db()
+    with db.connect() as conn:
+        uid = make_user(conn, "exceluser")
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at,note) VALUES(?,?,?,?,?,?)",
+            (uid, "weight", 60, "kg", "2026-12-20T08:00:00+07:00", "=1+1")
+        )
+    with TestClient(app) as client:
+        headers = auth(client, "exceluser")
+        response = client.get("/api/reports/export.xlsx", headers=headers)
+        assert response.status_code == 200, response.text
+        workbook = load_workbook(BytesIO(response.content), data_only=False)
+        cell = workbook["Health metrics"]["F2"]
+        assert cell.value == "'=1+1"
+        assert cell.data_type == "s"
