@@ -797,3 +797,59 @@ def test_deleting_measurement_removes_its_generated_alerts(tmp_path, monkeypatch
         alerts_after = client.get("/api/alerts", headers=headers)
         assert alerts_after.status_code == 200
         assert all(item["metric_id"] != metric_id for item in alerts_after.json())
+
+
+def test_alert_history_paginates_and_acknowledges_only_owner_alerts(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "alert-history.db"))
+    db.init_db()
+    with db.connect() as conn:
+        owner = make_user(conn, "alerthistoryowner")
+        other = make_user(conn, "alerthistoryother")
+        ids = []
+        for index in range(3):
+            ids.append(conn.execute(
+                "INSERT INTO alerts(user_id,metric,alert_type,message,severity) "
+                "VALUES(?,?,?,?,?)",
+                (owner, "weight", "threshold", f"Alert {index}", "warning")
+            ).lastrowid)
+        other_alert = conn.execute(
+            "INSERT INTO alerts(user_id,metric,alert_type,message,severity) "
+            "VALUES(?,?,?,?,?)",
+            (other, "weight", "threshold", "Private alert", "warning")
+        ).lastrowid
+
+    with TestClient(app) as client:
+        owner_headers = auth(client, "alerthistoryowner")
+        other_headers = auth(client, "alerthistoryother")
+
+        # Existing endpoint keeps returning a list for dashboard compatibility.
+        legacy = client.get("/api/alerts", headers=owner_headers)
+        assert legacy.status_code == 200
+        assert isinstance(legacy.json(), list)
+        assert len(legacy.json()) == 3
+
+        page = client.get("/api/alerts/history?limit=2&offset=0", headers=owner_headers)
+        assert page.status_code == 200
+        assert page.json()["total"] == 3
+        assert len(page.json()["items"]) == 2
+        assert len({item["id"] for item in page.json()["items"]}) == 2
+
+        assert client.patch(
+            f"/api/alerts/{ids[0]}/acknowledge", headers=other_headers
+        ).status_code == 404
+        assert client.patch(
+            f"/api/alerts/{other_alert}/acknowledge", headers=owner_headers
+        ).status_code == 404
+        assert client.patch(
+            f"/api/alerts/{ids[0]}/acknowledge", headers=owner_headers
+        ).status_code == 200
+
+        unread = client.get(
+            "/api/alerts/history?unread_only=true", headers=owner_headers
+        )
+        assert unread.status_code == 200
+        assert unread.json()["total"] == 2
+        assert all(item["acknowledged"] == 0 for item in unread.json()["items"])
+
+        invalid = client.get("/api/alerts/history?limit=201", headers=owner_headers)
+        assert invalid.status_code == 400
