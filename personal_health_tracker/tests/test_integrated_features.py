@@ -564,3 +564,31 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+
+
+def test_demo_accounts_are_not_seeded_on_startup_by_default(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "no-demo-seed.db"))
+    monkeypatch.delenv("SEED_DEMO_DATA", raising=False)
+    with TestClient(app):
+        with db.connect() as conn:
+            count = conn.execute(
+                "SELECT COUNT(*) FROM users WHERE username IN "
+                "('admin_demo','user_demo','viewer_demo')"
+            ).fetchone()[0]
+    assert count == 0
+
+
+def test_demo_accounts_are_seeded_only_when_explicitly_enabled(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "demo-seed-enabled.db"))
+    monkeypatch.setenv("SEED_DEMO_DATA", "1")
+    with TestClient(app):
+        with db.connect() as conn:
+            users = conn.execute(
+                "SELECT username,role FROM users WHERE username IN "
+                "('admin_demo','user_demo','viewer_demo')"
+            ).fetchall()
+    assert {row["username"] for row in users} == {
+        "admin_demo", "user_demo", "viewer_demo"
+    }
+    assert next(row["role"] for row in users if row["username"] == "admin_demo") == "admin"
