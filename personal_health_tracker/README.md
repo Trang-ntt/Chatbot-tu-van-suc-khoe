@@ -33,11 +33,22 @@ Mở http://127.0.0.1:8000 và tài liệu API tại http://127.0.0.1:8000/docs.
 Đặt `JWT_SECRET` trong file `.env` thành chuỗi ngẫu nhiên dài tối thiểu 32 ký tự trước khi dùng ngoài demo. Không commit file `.env`.
 
 ## Tạo tài khoản demo (dữ liệu giả lập)
-Trong terminal thứ hai:
+
+Ứng dụng không tự tạo tài khoản demo khi khởi động. Đây là mặc định an toàn để tránh tài khoản quản trị có mật khẩu mẫu xuất hiện trên môi trường triển khai.
+
+Chỉ bật dữ liệu demo trên máy local/trình diễn bằng cách đặt trong file `.env`:
+
+```env
+SEED_DEMO_DATA=1
+```
+
+Sau đó khởi động lại ứng dụng. Hoặc tạo dữ liệu demo một lần bằng lệnh:
 
 ```powershell
 python -m app.seed_demo
 ```
+
+Khi triển khai production, giữ `SEED_DEMO_DATA=0` hoặc không khai báo biến này. Không sử dụng các tài khoản demo bên dưới trên hệ thống có dữ liệu thật.
 
 Tài khoản:
 - Admin: `admin_demo` / `AdminDemo!2026`
