@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
-import os, io, csv
+import os, io, csv, math
 import bcrypt, jwt
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
@@ -202,7 +202,7 @@ async def import_csv(file:UploadFile=File(...),u=Depends(only_user)):
                 measured_at=(r.get("measured_at") or "").strip()
                 datetime.fromisoformat(measured_at.replace("Z","+00:00"))
                 v=float(r["value"]); sv=float(r["secondary_value"]) if (r.get("secondary_value") or "").strip() else None
-                if v<=0 or (sv is not None and sv<=0): raise ValueError()
+                if not math.isfinite(v) or v<=0 or (sv is not None and (not math.isfinite(sv) or sv<=0)): raise ValueError()
                 if metric=="blood_pressure" and sv is None: raise ValueError()
                 if metric!="blood_pressure" and sv is not None: raise ValueError()
                 store_measurement(db,u["id"],metric,v,sv,(r.get("unit") or "").strip(),measured_at,(r.get("note") or "CSV")[:500])
