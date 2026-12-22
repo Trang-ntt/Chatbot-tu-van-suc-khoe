@@ -42,7 +42,7 @@ def analyze_series(values: list[float]) -> dict:
 
 # Các hàm bổ sung được chuẩn hóa từ nhánh Phân-tích-triệu-chứng.
 # Dữ liệu đầu vào dùng tên cột thống nhất với bảng metrics trong db.py.
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from statistics import fmean
 
 
@@ -52,11 +52,21 @@ def to_mmol(value: float, unit: str | None) -> float:
 
 
 def _record_time(record: dict) -> datetime:
-    """Đọc measured_at theo định dạng ISO từ bản ghi metrics."""
+    """Parse measured_at and normalize it to UTC for safe chronological ordering.
+
+    Legacy timestamps without an explicit offset are interpreted as UTC. New
+    clients should send timezone-aware ISO 8601 timestamps.
+    """
     value = record.get("measured_at") or record.get("measuredAt")
     if not value:
         raise ValueError("Bản ghi thiếu measured_at.")
-    return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("measured_at phải là thời gian ISO 8601 hợp lệ.") from exc
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
 
 
 def _record_values(record: dict) -> list[float]:
