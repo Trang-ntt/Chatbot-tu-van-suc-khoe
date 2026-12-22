@@ -199,6 +199,7 @@ def add_metric(x:Measurement,u=Depends(only_user)):
     if x.metric not in METRICS: raise HTTPException(400,"Loại chỉ số không hợp lệ.")
     if not math.isfinite(x.value) or (x.secondary_value is not None and not math.isfinite(x.secondary_value)):
         raise HTTPException(400,"Giá trị đo phải là số hữu hạn.")
+    if not x.unit.strip(): raise HTTPException(400,"Đơn vị đo không được để trống.")
     try: datetime.fromisoformat(x.measured_at.replace("Z","+00:00"))
     except ValueError: raise HTTPException(400,"Thời điểm phải ở dạng ISO.")
     if x.metric=="blood_pressure" and x.secondary_value is None: raise HTTPException(400,"Huyết áp cần tâm thu và tâm trương.")
