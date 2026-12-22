@@ -118,6 +118,7 @@ def init_db():
             ("doctor_name", "TEXT DEFAULT ''"),
             ("location", "TEXT DEFAULT ''"),
             ("remind_before_minutes", "INTEGER NOT NULL DEFAULT 60"),
+            ("reminder_sent_at", "TEXT"),
         ):
             if column not in appointment_columns:
                 conn.execute(f"ALTER TABLE appointments ADD COLUMN {column} {declaration}")
