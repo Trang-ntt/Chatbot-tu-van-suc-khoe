@@ -410,6 +410,10 @@ def list_appointments(u=Depends(only_user)):
 
 @router.post("/api/appointments")
 def request_appointment(x: AppointmentRequest, u=Depends(only_user)):
+    doctor_name = x.doctor_name.strip()
+    location = x.location.strip()
+    if not doctor_name and not location:
+        raise HTTPException(400, "Vui lòng nhập tên bác sĩ hoặc cơ sở khám.")
     try:
         dt = datetime.fromisoformat(x.preferred_at.replace("Z", "+00:00"))
     except ValueError:
@@ -424,7 +428,7 @@ def request_appointment(x: AppointmentRequest, u=Depends(only_user)):
                 user_id,specialty,preferred_at,reason,note,doctor_name,location,remind_before_minutes,status
             ) VALUES(?,?,?,?,?,?,?,?, 'pending')""",
             (u["id"], x.specialty, x.preferred_at, x.reason, x.note,
-             x.doctor_name.strip(), x.location.strip(), x.remind_before_minutes)
+             doctor_name, location, x.remind_before_minutes)
         )
     return {"id": cur.lastrowid, "status": "pending",
             "message": "Đã lưu yêu cầu khám mô phỏng. Đây chưa phải lịch hẹn được bệnh viện xác nhận."}
