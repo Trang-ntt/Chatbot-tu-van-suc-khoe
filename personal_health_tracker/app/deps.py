@@ -20,12 +20,15 @@ def current_user(c: Optional[HTTPAuthorizationCredentials] = Depends(security)):
         payload = jwt.decode(c.credentials, SECRET, algorithms=["HS256"])
     except jwt.PyJWTError:
         raise HTTPException(401, "Token không hợp lệ.")
+    subject = payload.get("sub")
+    if not isinstance(subject, str) or not subject.isdecimal():
+        raise HTTPException(401, "Token không hợp lệ.")
     # Import locally to keep the dependency module independent of app startup.
     from .db import connect
     with connect() as db:
         user = db.execute(
             "SELECT id,username,role,active FROM users WHERE id=?",
-            (payload["sub"],)
+            (subject,)
         ).fetchone()
     if not user or not user["active"]:
         raise HTTPException(401, "Tài khoản không hoạt động.")

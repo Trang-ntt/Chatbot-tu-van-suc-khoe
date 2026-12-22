@@ -629,3 +629,23 @@ def test_protected_endpoints_return_401_without_authorization_header(tmp_path, m
     with TestClient(app) as client:
         assert client.get("/api/me").status_code == 401
         assert client.get("/api/profile").status_code == 401
+
+
+def test_auth_rejects_jwt_without_valid_user_subject(tmp_path, monkeypatch):
+    import jwt
+    from datetime import datetime, timedelta, timezone
+    from app.deps import SECRET
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "jwt-subject.db"))
+    db.init_db()
+    malformed_tokens = [
+        jwt.encode({"exp": datetime.now(timezone.utc) + timedelta(minutes=5)},
+                   SECRET, algorithm="HS256"),
+        jwt.encode({"sub": "not-a-user-id",
+                    "exp": datetime.now(timezone.utc) + timedelta(minutes=5)},
+                   SECRET, algorithm="HS256"),
+    ]
+    with TestClient(app) as client:
+        for token in malformed_tokens:
+            response = client.get("/api/me", headers={"Authorization": f"Bearer {token}"})
+            assert response.status_code == 401, response.text
