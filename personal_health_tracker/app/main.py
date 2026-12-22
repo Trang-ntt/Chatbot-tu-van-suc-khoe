@@ -232,12 +232,24 @@ def limits(u=Depends(only_user)):
     with connect() as db: return [dict(r) for r in db.execute("SELECT * FROM thresholds WHERE user_id=?",(u["id"],)).fetchall()]
 
 @app.get("/api/alerts")
-def alerts(
-    limit: int = Query(50, ge=1, le=200),
-    offset: int = Query(0, ge=0),
+def alerts(u=Depends(only_user)):
+    # Preserve the original list response for existing dashboard clients.
+    with connect() as db:
+        return [dict(r) for r in db.execute(
+            "SELECT * FROM alerts WHERE user_id=? ORDER BY created_at DESC, id DESC",
+            (u["id"],)
+        ).fetchall()]
+
+
+@app.get("/api/alerts/history")
+def alert_history(
+    limit: int = 50,
+    offset: int = 0,
     unread_only: bool = False,
     u=Depends(only_user),
 ):
+    if limit < 1 or limit > 200 or offset < 0:
+        raise HTTPException(400, "Phân trang không hợp lệ.")
     with connect() as db:
         where = "user_id=?"
         params = [u["id"]]
