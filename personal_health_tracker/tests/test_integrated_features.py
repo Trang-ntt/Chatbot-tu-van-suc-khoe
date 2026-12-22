@@ -564,3 +564,57 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+
+def test_auth_rejects_expired_and_wrong_signature_tokens(tmp_path, monkeypatch):
+    import jwt
+    from app import deps
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "jwt-invalid.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "jwtinvalid")
+    expired = jwt.encode(
+        {"sub": "1", "exp": datetime.now(timezone.utc) - timedelta(minutes=1)},
+        deps.SECRET, algorithm="HS256"
+    )
+    wrong_signature = jwt.encode(
+        {"sub": "1", "exp": datetime.now(timezone.utc) + timedelta(minutes=10)},
+        "different-signing-secret-that-is-long-enough", algorithm="HS256"
+    )
+    with TestClient(app) as client:
+        for token in (expired, wrong_signature):
+            response = client.get("/api/me", headers={"Authorization": f"Bearer {token}"})
+            assert response.status_code == 401
+
+
+def test_deactivated_account_rejects_previously_issued_token(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "jwt-deactivated.db"))
+    db.init_db()
+    with db.connect() as conn:
+        uid = make_user(conn, "deactivated")
+    with TestClient(app) as client:
+        headers = auth(client, "deactivated")
+        assert client.get("/api/me", headers=headers).status_code == 200
+        with db.connect() as conn:
+            conn.execute("UPDATE users SET active=0 WHERE id=?", (uid,))
+        response = client.get("/api/me", headers=headers)
+        assert response.status_code == 401
+
+
+def test_role_change_takes_effect_for_existing_access_token(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "jwt-role-change.db"))
+    db.init_db()
+    with db.connect() as conn:
+        uid = make_user(conn, "rolechange")
+        conn.execute("INSERT INTO profiles(user_id,birth_date,sex) VALUES(?,?,?)",
+                     (uid, "2000-01-01", "Không muốn trả lời"))
+    with TestClient(app) as client:
+        headers = auth(client, "rolechange")
+        assert client.get("/api/profile", headers=headers).status_code == 200
+        with db.connect() as conn:
+            conn.execute("UPDATE users SET role='viewer' WHERE id=?", (uid,))
+        me = client.get("/api/me", headers=headers)
+        assert me.status_code == 200
+        assert me.json()["role"] == "viewer"
+        assert client.get("/api/profile", headers=headers).status_code == 403
+
