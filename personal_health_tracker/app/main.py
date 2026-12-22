@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
-import os, io, csv
+import os, io, csv, math
 import bcrypt, jwt
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
@@ -214,6 +214,8 @@ async def import_csv(file:UploadFile=File(...),u=Depends(only_user)):
 @app.post("/api/thresholds")
 def set_limit(x:Limit,u=Depends(only_user)):
     if x.metric not in METRICS: raise HTTPException(400,"Loại chỉ số không hợp lệ.")
+    threshold_values=(x.min_value,x.max_value,x.min_secondary,x.max_secondary,x.sudden_change_pct)
+    if any(v is not None and not math.isfinite(v) for v in threshold_values): raise HTTPException(400,"Các ngưỡng phải là số hữu hạn.")
     if all(v is None for v in (x.min_value,x.max_value,x.min_secondary,x.max_secondary)): raise HTTPException(400,"Cần nhập ít nhất một ngưỡng.")
     if x.min_value is not None and x.max_value is not None and x.min_value>=x.max_value: raise HTTPException(400,"Ngưỡng dưới phải nhỏ hơn ngưỡng trên.")
     if x.min_secondary is not None and x.max_secondary is not None and x.min_secondary>=x.max_secondary: raise HTTPException(400,"Ngưỡng phụ dưới phải nhỏ hơn ngưỡng phụ trên.")
