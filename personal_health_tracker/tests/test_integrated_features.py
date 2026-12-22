@@ -1189,3 +1189,18 @@ def test_production_jwt_secret_accepts_unique_long_value():
     from app.deps import validate_jwt_secret
     secret = "a-unique-production-secret-with-more-than-32-characters"
     assert validate_jwt_secret(secret, "production") == secret
+
+
+def test_profile_birth_date_requires_exact_iso_calendar_date(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "profile-birth-date.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "profilebirth")
+    with TestClient(app) as client:
+        headers = auth(client, "profilebirth")
+        base = {"full_name": "Test User", "birth_date": "2000-01-01", "sex": "", "height_cm": None, "medical_history": "", "health_goals": ""}
+        assert client.put("/api/profile", headers=headers, json=base).status_code == 200
+        for invalid in ("20000101", "2000-1-01", "2026-W52-3", "2026-02-30", "2099-01-01"):
+            response = client.put("/api/profile", headers=headers, json={**base, "birth_date": invalid})
+            assert response.status_code == 400, (invalid, response.text)
+        assert client.put("/api/profile", headers=headers, json={**base, "birth_date": ""}).status_code == 200
