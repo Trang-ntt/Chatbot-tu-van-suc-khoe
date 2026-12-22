@@ -262,7 +262,7 @@ def test_medication_and_appointment_endpoints_are_owner_scoped(tmp_path, monkeyp
         "reason": "Synthetic test appointment",
         "note": "",
         "doctor_name": "",
-        "location": "",
+        "location": "Phòng khám A",
         "remind_before_minutes": 60
     }
 

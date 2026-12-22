@@ -21,6 +21,11 @@ class AppointmentRequest(BaseModel):
     remind_before_minutes: int = Field(default=60, ge=0, le=10080)
 
 
+def _require_doctor_or_location(x: AppointmentRequest) -> None:
+    if not x.doctor_name.strip() and not x.location.strip():
+        raise HTTPException(400, "Hãy nhập tên bác sĩ hoặc cơ sở khám mong muốn.")
+
+
 def _parse_datetime(value: str, field_label: str) -> datetime:
     try:
         parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
@@ -44,6 +49,7 @@ def list_appointments(u=Depends(only_user)):
 
 @router.post("/api/appointments")
 def request_appointment(x: AppointmentRequest, u=Depends(only_user)):
+    _require_doctor_or_location(x)
     doctor_name = x.doctor_name.strip()
     location = x.location.strip()
     scheduled = _parse_datetime(x.preferred_at, "Thời gian khám")
@@ -90,6 +96,7 @@ def due_appointments(local_time: Optional[str] = None, u=Depends(only_user)):
 
 @router.put("/api/appointments/{appointment_id}")
 def update_appointment(appointment_id: int, x: AppointmentRequest, u=Depends(only_user)):
+    _require_doctor_or_location(x)
     scheduled = _parse_datetime(x.preferred_at, "Thời gian khám")
     if scheduled <= datetime.now(timezone.utc):
         raise HTTPException(400, "Hãy chọn thời gian khám trong tương lai.")

@@ -7,7 +7,7 @@ from app.main import app
 PASSWORD = "Edit-test-123"
 METRIC = {"metric": "weight", "value": 60, "unit": "kg", "measured_at": "2026-12-01T08:00:00+07:00"}
 REMINDER = {"reminder_type": "measure", "title": "Đo cân", "due_at": "2099-01-01T08:00:00+07:00"}
-VISIT = {"specialty": "Nội tổng quát", "preferred_at": "2099-01-01T08:00:00+07:00", "reason": "Khám định kỳ"}
+VISIT = {"specialty": "Nội tổng quát", "preferred_at": "2099-01-01T08:00:00+07:00", "reason": "Khám định kỳ", "location": "Phòng khám A"}
 
 
 @pytest.fixture
