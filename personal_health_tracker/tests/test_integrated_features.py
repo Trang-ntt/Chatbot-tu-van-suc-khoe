@@ -572,11 +572,11 @@ def test_csv_import_skips_non_finite_measurements(tmp_path, monkeypatch):
         make_user(conn, "csv_finite_user")
 
     csv_content = (
-        "metric,value,secondary_value,unit,measured_at,note\\n"
-        "weight,NaN,,kg,2026-12-23T08:00:00,not finite\\n"
-        "weight,Infinity,,kg,2026-12-23T08:01:00,infinite\\n"
-        "blood_pressure,120,Infinity,mmHg,2026-12-23T08:02:00,infinite secondary\\n"
-        "weight,60,,kg,2026-12-23T08:03:00,valid\\n"
+        "metric,value,secondary_value,unit,measured_at,note\n"
+        "weight,NaN,,kg,2026-12-23T08:00:00,not finite\n"
+        "weight,Infinity,,kg,2026-12-23T08:01:00,infinite\n"
+        "blood_pressure,120,Infinity,mmHg,2026-12-23T08:02:00,infinite secondary\n"
+        "weight,60,,kg,2026-12-23T08:03:00,valid\n"
     )
     with TestClient(app) as client:
         headers = auth(client, "csv_finite_user")
