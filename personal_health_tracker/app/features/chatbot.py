@@ -266,10 +266,15 @@ def _load_session(session_id, owner_id):
     return json.loads(row["state_json"])
 
 
-def _save(session_id, state):
+def _save(session_id, state, owner_id):
     with connect() as db:
-        db.execute("UPDATE chat_sessions SET state_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?",
-                   (json.dumps(state, ensure_ascii=False), session_id))
+        cursor = db.execute(
+            "UPDATE chat_sessions SET state_json=?,updated_at=CURRENT_TIMESTAMP "
+            "WHERE id=? AND owner_id IS ?",
+            (json.dumps(state, ensure_ascii=False), session_id, owner_id)
+        )
+    if not cursor.rowcount:
+        raise HTTPException(404, "Không tìm thấy phiên trò chuyện hoặc bạn không có quyền truy cập.")
 
 
 def _message(session_id, owner_id, message):
@@ -305,7 +310,7 @@ def _message(session_id, owner_id, message):
                                  "Ưu tiên an toàn: gọi cấp cứu tại địa phương hoặc nhờ người bên cạnh đưa đến cơ sở y tế ngay. Không tự lái xe nếu đang choáng, ngất hoặc khó thở nặng.")
         }
         state["messages"].append({"role": "assistant", "response": response})
-        _save(session_id, state)
+        _save(session_id, state, owner_id)
         return response
 
     if warning == "can_danh_gia_som":
