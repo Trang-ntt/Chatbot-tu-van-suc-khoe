@@ -86,3 +86,10 @@ def test_analytics_treats_legacy_naive_timestamps_as_utc():
     assert daily[0]["count"] == 3
     result = analyze_metric_records(rows)
     assert result["count"] == 3
+
+
+
+def test_analytics_rejects_malformed_measurement_timestamp():
+    import pytest
+    with pytest.raises(ValueError, match="ISO 8601"):
+        analyze_metric_records([_metric(10, "not-a-timestamp")])
