@@ -75,6 +75,8 @@ class ShareRequest(BaseModel):
 
 class RoleUpdate(BaseModel):
     role:str
+class DeleteAccountRequest(BaseModel):
+    password:str=Field(min_length=8,max_length=100)
 
 @app.get("/api/health")
 def health(): return {"status":"ok","database":"SQLite","demo_data_only":True}
@@ -96,6 +98,18 @@ def login(x:Credentials):
 
 @app.get("/api/me")
 def me(u=Depends(current_user)): return {k:u[k] for k in ("id","username","role")}
+
+@app.delete("/api/account")
+def delete_account(x:DeleteAccountRequest,u=Depends(only_user)):
+    """Permanently delete the authenticated user's account and owned data."""
+    with connect() as db:
+        account=db.execute("SELECT password_hash FROM users WHERE id=? AND active=1",(u["id"],)).fetchone()
+        if not account or not bcrypt.checkpw(x.password.encode(),account["password_hash"].encode()):
+            raise HTTPException(401,"Mật khẩu xác nhận không chính xác.")
+        db.execute("DELETE FROM users WHERE id=?",(u["id"],))
+    return {"message":"Tài khoản và dữ liệu cá nhân liên quan đã được xóa."}
+
+
 
 @app.get("/api/admin/users")
 def users(u=Depends(current_user)):
