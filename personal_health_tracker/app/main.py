@@ -169,6 +169,7 @@ def store_measurement(db,user_id,metric,value,secondary_value,unit,measured_at,n
 @app.post("/api/metrics")
 def add_metric(x:Measurement,u=Depends(only_user)):
     if x.metric not in METRICS: raise HTTPException(400,"Loại chỉ số không hợp lệ.")
+    if not x.unit.strip(): raise HTTPException(400,"Đơn vị đo không được để trống.")
     try: datetime.fromisoformat(x.measured_at.replace("Z","+00:00"))
     except ValueError: raise HTTPException(400,"Thời điểm phải ở dạng ISO.")
     if x.metric=="blood_pressure" and x.secondary_value is None: raise HTTPException(400,"Huyết áp cần tâm thu và tâm trương.")
@@ -202,10 +203,12 @@ async def import_csv(file:UploadFile=File(...),u=Depends(only_user)):
                 measured_at=(r.get("measured_at") or "").strip()
                 datetime.fromisoformat(measured_at.replace("Z","+00:00"))
                 v=float(r["value"]); sv=float(r["secondary_value"]) if (r.get("secondary_value") or "").strip() else None
+                unit=(r.get("unit") or "").strip()
+                if not unit or len(unit)>20: raise ValueError()
                 if v<=0 or (sv is not None and sv<=0): raise ValueError()
                 if metric=="blood_pressure" and sv is None: raise ValueError()
                 if metric!="blood_pressure" and sv is not None: raise ValueError()
-                store_measurement(db,u["id"],metric,v,sv,(r.get("unit") or "").strip(),measured_at,(r.get("note") or "CSV")[:500])
+                store_measurement(db,u["id"],metric,v,sv,unit,measured_at,(r.get("note") or "CSV")[:500])
                 count+=1
             except (ValueError,KeyError,TypeError):
                 skipped+=1
