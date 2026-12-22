@@ -65,7 +65,7 @@ def test_aggregate_records_rejects_unknown_period():
 
 def test_analytics_normalizes_mixed_timezone_offsets_before_sorting():
     rows = [
-        _metric(30, "2026-12-02T08:00:00+07:00"),
+        _metric(30, "2026-12-02T07:00:00+07:00"),
         _metric(10, "2026-12-02T00:00:00+00:00"),
         _metric(20, "2026-12-02T02:00:00+02:00"),
     ]
