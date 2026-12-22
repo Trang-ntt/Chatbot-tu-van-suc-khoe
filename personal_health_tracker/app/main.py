@@ -36,7 +36,7 @@ class Credentials(BaseModel):
     password:str=Field(min_length=8,max_length=100)
 class Profile(BaseModel):
     full_name:str=""
-    birth_date:str=""
+    birth_date:str=Field(default="",max_length=10)
     sex:str=""
     height_cm:float|None=Field(default=None,gt=0,le=250)
     medical_history:str=""
@@ -130,7 +130,9 @@ def put_profile(x:Profile,u=Depends(only_user)):
     if x.sex not in {"","Nam","Nữ","Khác","Không muốn trả lời"}: raise HTTPException(400,"Giới tính không hợp lệ.")
     if x.birth_date:
         try:
-            if date.fromisoformat(x.birth_date)>date.today(): raise HTTPException(400,"Ngày sinh không thể ở tương lai.")
+            born=date.fromisoformat(x.birth_date)
+            if born.isoformat()!=x.birth_date: raise ValueError()
+            if born>date.today(): raise HTTPException(400,"Ngày sinh không thể ở tương lai.")
         except ValueError: raise HTTPException(400,"Ngày sinh phải theo định dạng YYYY-MM-DD.")
     with connect() as db:
         db.execute("""INSERT INTO profiles VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET
