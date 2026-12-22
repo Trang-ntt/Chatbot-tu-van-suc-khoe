@@ -513,3 +513,54 @@ def test_yes_no_parser_accepts_natural_short_vietnamese_answers():
     assert bot.tra_loi_co_khong("Mình không") is False
     assert bot.tra_loi_co_khong("Không có") is False
     assert bot.tra_loi_co_khong("Mình có đau đầu") is None
+
+
+def test_medication_crud_status_history_and_owner_scope(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "medication-crud.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "medowner")
+        make_user(conn, "medother")
+    with TestClient(app) as client:
+        owner, other = auth(client, "medowner"), auth(client, "medother")
+        payload = {"name":"Vitamin demo","dose":"1 viên/lần","instructions":"Theo đơn",
+                   "schedule_times":["08:00","20:00"],"start_date":date.today().isoformat(),
+                   "end_date":"","repeat_rule":"daily","notes":"Kiểm thử"}
+        created = client.post("/api/medications", headers=owner, json=payload)
+        assert created.status_code == 200, created.text
+        mid = created.json()["id"]
+        assert client.get("/api/medications", headers=owner).json()[0]["dose"] == "1 viên/lần"
+        changed = {**payload,"name":"Vitamin đã sửa","dose":"2 viên/lần"}
+        assert client.put(f"/api/medications/{mid}", headers=owner, json=changed).status_code == 200
+        assert client.get("/api/medications", headers=owner).json()[0]["dose"] == "2 viên/lần"
+        today = date.today().isoformat()
+        assert client.post(f"/api/medications/{mid}/logs", headers=owner,
+                           json={"status":"taken","scheduled_for":today+"T08:00"}).status_code == 200
+        assert client.post(f"/api/medications/{mid}/logs", headers=owner,
+                           json={"status":"not_taken","scheduled_for":today+"T20:00"}).status_code == 200
+        assert client.post(f"/api/medications/{mid}/logs", headers=owner,
+                           json={"status":"missed","scheduled_for":today+"T22:00"}).status_code == 200
+        history = client.get(f"/api/medications/{mid}/logs", headers=owner).json()
+        assert {row["status"] for row in history} == {"taken","not_taken","missed"}
+        assert client.get(f"/api/medications/{mid}/logs", headers=other).status_code == 404
+        assert client.put(f"/api/medications/{mid}", headers=other, json=changed).status_code == 404
+        assert client.delete(f"/api/medications/{mid}", headers=other).status_code == 404
+        assert client.delete(f"/api/medications/{mid}", headers=owner).status_code == 200
+
+
+def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "medication-due-logged.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "meddue")
+    with TestClient(app) as client:
+        headers = auth(client, "meddue")
+        today = date.today().isoformat()
+        created = client.post("/api/medications", headers=headers, json={
+            "name":"Thuốc giờ cố định","dose":"1 viên","schedule_times":["08:00"],
+            "start_date":today,"repeat_rule":"daily"})
+        mid = created.json()["id"]
+        assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()
+        client.post(f"/api/medications/{mid}/logs",headers=headers,
+                    json={"status":"taken","scheduled_for":today+"T08:00"})
+        assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
