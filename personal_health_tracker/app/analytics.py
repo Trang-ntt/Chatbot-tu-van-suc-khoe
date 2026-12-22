@@ -52,10 +52,11 @@ def to_mmol(value: float, unit: str | None) -> float:
 
 
 def _record_time(record: dict) -> datetime:
-    """Parse measured_at and normalize it to UTC for safe chronological ordering.
+    """Parse measured_at as timezone-aware for safe chronological ordering.
 
-    Legacy timestamps without an explicit offset are interpreted as UTC. New
-    clients should send timezone-aware ISO 8601 timestamps.
+    Existing offsets are preserved so calendar aggregation keeps the recorded
+    local date. Legacy naive timestamps are interpreted as UTC; new clients
+    should send timezone-aware ISO 8601 timestamps.
     """
     value = record.get("measured_at") or record.get("measuredAt")
     if not value:
@@ -66,7 +67,7 @@ def _record_time(record: dict) -> datetime:
         raise ValueError("measured_at phải là thời gian ISO 8601 hợp lệ.") from exc
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+    return parsed
 
 
 def _record_values(record: dict) -> list[float]:
