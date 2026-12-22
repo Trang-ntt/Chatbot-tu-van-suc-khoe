@@ -52,7 +52,7 @@ Chỉ dùng các tài khoản và dữ liệu này để trình diễn. Đổi m
 | Auth | `POST /api/auth/register`, `POST /api/auth/login` |
 | Hồ sơ | `GET/PUT /api/profile` |
 | Chỉ số | `GET/POST /api/metrics`, `DELETE /api/metrics/{id}`, `POST /api/metrics/import-csv` |
-| Ngưỡng/cảnh báo | `GET/POST /api/thresholds`, `GET /api/alerts` |
+| Ngưỡng/cảnh báo | `GET/POST /api/thresholds`, `GET /api/alerts`, `GET /api/alerts/history`, `PATCH /api/alerts/{id}/acknowledge` |
 | Mục tiêu | `GET/POST /api/goals` |
 | AI xu hướng | `GET /api/analytics/trends?metric=weight&period=week` (day/week/month/all) |
 | Nhắc nhở | `GET/POST /api/reminders`, `DELETE /api/reminders/{id}` |
