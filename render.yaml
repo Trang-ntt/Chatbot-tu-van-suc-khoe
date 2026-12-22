@@ -14,5 +14,7 @@ services:
         value: "0"
       - key: JWT_SECRET
         generateValue: true
+      - key: APP_ENV
+        value: production
       - key: DATABASE_PATH
         value: /tmp/health_tracker.db

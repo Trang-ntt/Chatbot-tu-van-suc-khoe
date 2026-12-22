@@ -16,7 +16,7 @@ def validate_jwt_secret(secret: str, app_env: str = "development") -> str:
     if len(secret) < 32:
         raise RuntimeError("JWT_SECRET must contain at least 32 characters.")
     if app_env.strip().lower() in {"production", "prod"}:
-        if secret == _DEVELOPMENT_SECRET or secret.startswith("replace-with-"):
+        if secret == _DEVELOPMENT_SECRET or secret.startswith(("replace-with-", "thay-bang-")):
             raise RuntimeError(
                 "Production requires a unique JWT_SECRET; replace the example/default secret."
             )

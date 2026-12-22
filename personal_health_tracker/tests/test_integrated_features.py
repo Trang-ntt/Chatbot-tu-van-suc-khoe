@@ -577,14 +577,14 @@ def test_json_measurement_rejects_non_finite_values(tmp_path, monkeypatch):
             "metric": "weight", "value": 60, "unit": "kg",
             "measured_at": "2026-12-20T08:00:00+07:00"
         }
-        primary = client.post("/api/metrics", headers=headers,
-                              json={**base, "value": float("inf")})
+        primary = client.post("/api/metrics", headers={**headers,"Content-Type":"application/json"},
+                              content=__import__("json").dumps({**base, "value": float("inf")}))
         assert primary.status_code == 400
-        pressure = client.post("/api/metrics", headers=headers, json={
+        pressure = client.post("/api/metrics", headers={**headers,"Content-Type":"application/json"}, content=__import__("json").dumps({
             "metric": "blood_pressure", "value": 120,
             "secondary_value": float("inf"), "unit": "mmHg",
             "measured_at": "2026-12-20T08:00:00+07:00"
-        })
+        }))
         assert pressure.status_code == 400
         assert client.get("/api/metrics", headers=headers).json() == []
 
@@ -612,7 +612,7 @@ def test_threshold_api_rejects_non_finite_bounds(tmp_path, monkeypatch):
             ("min_value", float("-inf")),
         ):
             payload = {**base, field: value}
-            response = client.post("/api/thresholds", headers=headers, json=payload)
+            response = client.post("/api/thresholds", headers={**headers,"Content-Type":"application/json"}, content=__import__("json").dumps(payload))
             assert response.status_code == 400, (field, value, response.text)
 
         valid = client.post("/api/thresholds", headers=headers, json=base)

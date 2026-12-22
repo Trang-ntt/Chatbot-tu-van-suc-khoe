@@ -3,6 +3,8 @@ from datetime import date, datetime, timedelta, timezone
 import os, io, csv, math
 import bcrypt, jwt
 from dotenv import load_dotenv
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -553,3 +555,9 @@ from .appointments import router as appointments_router
 
 app.include_router(medications_router)
 app.include_router(appointments_router)
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request, exc):
+    # Không lặp lại dữ liệu đầu vào: NaN/Infinity không mã hóa được sang JSON.
+    errors=[{"loc":list(e.get("loc",())),"msg":e.get("msg",""),"type":e.get("type","")} for e in exc.errors()]
+    return JSONResponse(status_code=422,content={"detail":errors})

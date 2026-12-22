@@ -134,3 +134,10 @@ python scripts/benchmark_algorithms.py --data path/to/data_en.csv
 ```
 
 Script dùng cùng một phép chia train/test, cùng 2.000 mẫu test cố định cho mô hình Naive Bayes hiện tại, Bernoulli Naive Bayes và Multinomial Naive Bayes. Dữ liệu gốc không bị sửa.
+
+## Chạy demo bằng GitHub Codespaces
+
+1. Trên trang repository chọn **Code → Codespaces → Create codespace on main**.
+2. Chờ cài thư viện; ứng dụng tự chạy ở cổng 8000 (tab **Ports**).
+
+Giới hạn: đây là bản demo, không dùng cho dữ liệu sức khỏe thật. Cấu hình Render hiện lưu SQLite ở `/tmp`, dữ liệu sẽ mất khi dịch vụ khởi động lại.

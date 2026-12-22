@@ -342,7 +342,7 @@ def _message(session_id, owner_id, message):
             "xuất hiện khó thở dữ dội, đau ngực dữ dội, ngất hoặc dấu hiệu đột quỵ, hãy gọi cấp cứu ngay."
         )
     state["messages"].append({"role": "assistant", "response": response})
-    _save(session_id, state)
+    _save(session_id, state, owner_id)
     return response
 
 def _personal_context(user_id):
@@ -458,7 +458,7 @@ def _update_intake(session_id, owner_id, x):
     state = _load_session(session_id, owner_id)
     state["thong_tin"] = bot.hop_nhat_thong_tin(
         state.get("thong_tin"), _intake_from_form(x.duration, x.severity, x.conditions, x.no_conditions))
-    _save(session_id, state)
+    _save(session_id, state, owner_id)
     return {"da_luu": True, "thong_tin_tiep_nhan": _tom_tat_tiep_nhan(state)}
 
 

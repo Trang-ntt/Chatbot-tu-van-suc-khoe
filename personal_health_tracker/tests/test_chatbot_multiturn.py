@@ -70,7 +70,7 @@ def test_user_correction_moves_symptom_from_present_to_absent(tmp_path, monkeypa
         )
         assert correction.status_code == 200, correction.text
 
-        state = integrated._load_session(sid, None)
+        state = chatbot._load_session(sid, None)
         fever = _symptom_index("fever")
         assert fever not in set(state["co"])
         assert fever in set(state["khong"])
