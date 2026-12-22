@@ -158,3 +158,21 @@ python scripts/backup_db.py backup.db health_tracker.db   # khôi phục (dừng
 ## Lưu dữ liệu bền vững trên Render
 
 Cần gói trả phí có persistent disk: gắn disk (ví dụ tại `/var/data`) và đặt `DATABASE_PATH=/var/data/health_tracker.db`.
+
+## Cài đặt và chạy (tại thư mục gốc repository)
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # thay JWT_SECRET
+uvicorn main:app --port 8000
+```
+
+Docker:
+
+```bash
+docker build -t healthbot .
+docker run -p 8000:8000 -e JWT_SECRET="chuoi-ngau-nhien-it-nhat-32-ky-tu" -v healthbot-data:/data healthbot
+```
+
+Tài liệu: `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/TEST_REPORT.md`.

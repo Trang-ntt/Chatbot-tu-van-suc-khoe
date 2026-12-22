@@ -181,6 +181,13 @@ def get_profile(u=Depends(only_user)):
             result["age"]=None
     return result
 
+@app.delete("/api/profile")
+def clear_profile(u=Depends(only_user)):
+    """Xóa thông tin hồ sơ, giữ tài khoản và số đo."""
+    with connect() as db:
+        db.execute("UPDATE profiles SET full_name='',birth_date='',sex='',height_cm=NULL,medical_history='',health_goals='' WHERE user_id=?",(u["id"],))
+    return {"message":"Đã xóa thông tin hồ sơ."}
+
 @app.put("/api/profile")
 def put_profile(x:Profile,u=Depends(only_user)):
     if x.sex not in {"","Nam","Nữ","Khác","Không muốn trả lời"}: raise HTTPException(400,"Giới tính không hợp lệ.")
