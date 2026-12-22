@@ -44,3 +44,25 @@ Chỉ dùng dữ liệu giả lập. Chạy tại thư mục dự án: `pytest -
 Kiểm thử bảo mật: token sai/hết hạn phải bị từ chối; mọi truy vấn riêng tư lọc theo ID lấy từ JWT; viewer cần consent còn hiệu lực; admin không mặc nhiên được xem số đo riêng tư.
 
 Lưu ý: kiểm thử PhoBERT thực tế cần cài `requirements-phobert.txt` và tải trọng số. Bộ kiểm thử CI dùng mock/fallback để không tải mô hình 135M tham số trên mỗi lần chạy; chất lượng trích xuất cần được đánh giá thêm bằng tập câu tiếng Việt có gán nhãn.
+
+
+## Kiểm thử bổ sung — Nhắc tái khám
+
+| ID | Ca kiểm thử | Kết quả mong đợi |
+|---|---|---|
+| AP01 | Tạo lịch có tên bác sĩ | Lưu yêu cầu trạng thái `pending` |
+| AP02 | Tạo lịch có cơ sở khám | Lưu yêu cầu trạng thái `pending` |
+| AP03 | Bỏ trống cả bác sĩ và cơ sở | HTTP 400 |
+| AP04 | Chọn ngày giờ trong quá khứ | HTTP 400 |
+| AP05 | Ngày giờ sai định dạng | HTTP 400 |
+| AP06 | User xem lịch của mình | Chỉ trả về lịch thuộc JWT hiện tại |
+| AP07 | User A xem lịch User B | Danh sách rỗng, không lộ dữ liệu |
+| AP08 | User A hủy lịch User B | HTTP 404 |
+| AP09 | Viewer gọi API lịch khám | HTTP 403 |
+| AP10 | Đến khoảng nhắc trước giờ khám | API due trả lịch đang chờ của đúng user |
+| AP11 | Lịch đã hủy đến giờ nhắc | Không còn trong API due |
+| AP12 | Gửi giờ thiết bị không hợp lệ | HTTP 400 |
+| AP13 | Hủy lịch đang chờ của chính mình | Trạng thái chuyển thành `cancelled` |
+| AP14 | Hủy lại lịch đã hủy | HTTP 404 |
+
+Thông báo trình duyệt cần kiểm tra thủ công trên trình duyệt hỗ trợ Notification API: cấp quyền, giữ trang ứng dụng mở, tạo lịch trong khoảng nhắc, kiểm tra thông báo và xác nhận lịch đã hủy không phát thông báo. Bộ kiểm thử API không giả lập hệ điều hành/trình duyệt hiển thị notification.
