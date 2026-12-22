@@ -232,8 +232,39 @@ def limits(u=Depends(only_user)):
     with connect() as db: return [dict(r) for r in db.execute("SELECT * FROM thresholds WHERE user_id=?",(u["id"],)).fetchall()]
 
 @app.get("/api/alerts")
-def alerts(u=Depends(only_user)):
-    with connect() as db: return [dict(r) for r in db.execute("SELECT * FROM alerts WHERE user_id=? ORDER BY created_at DESC",(u["id"],)).fetchall()]
+def alerts(
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    unread_only: bool = False,
+    u=Depends(only_user),
+):
+    with connect() as db:
+        where = "user_id=?"
+        params = [u["id"]]
+        if unread_only:
+            where += " AND acknowledged=0"
+        total = db.execute(
+            f"SELECT COUNT(*) FROM alerts WHERE {where}", params
+        ).fetchone()[0]
+        rows = db.execute(
+            f"SELECT * FROM alerts WHERE {where} "
+            "ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
+            (*params, limit, offset),
+        ).fetchall()
+        return {"items": [dict(row) for row in rows], "total": total,
+                "limit": limit, "offset": offset}
+
+
+@app.patch("/api/alerts/{alert_id}/acknowledge")
+def acknowledge_alert(alert_id: int, u=Depends(only_user)):
+    with connect() as db:
+        cursor = db.execute(
+            "UPDATE alerts SET acknowledged=1 WHERE id=? AND user_id=?",
+            (alert_id, u["id"]),
+        )
+        if not cursor.rowcount:
+            raise HTTPException(404, "Không tìm thấy cảnh báo.")
+    return {"message": "Đã đánh dấu cảnh báo đã đọc."}
 
 @app.get("/api/goals")
 def get_goals(u=Depends(only_user)):
