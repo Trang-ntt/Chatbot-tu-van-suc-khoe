@@ -513,3 +513,90 @@ def test_yes_no_parser_accepts_natural_short_vietnamese_answers():
     assert bot.tra_loi_co_khong("Mình không") is False
     assert bot.tra_loi_co_khong("Không có") is False
     assert bot.tra_loi_co_khong("Mình có đau đầu") is None
+
+
+def test_appointment_requires_provider_and_future_time(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "appointment-validation.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "apptvalidation")
+    with TestClient(app) as client:
+        headers = auth(client, "apptvalidation")
+        future = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()
+        missing_provider = client.post("/api/appointments", headers=headers, json={
+            "specialty": "Nội tổng quát", "preferred_at": future,
+            "reason": "Khám định kỳ"
+        })
+        assert missing_provider.status_code == 400
+        past = client.post("/api/appointments", headers=headers, json={
+            "specialty": "Nội tổng quát",
+            "preferred_at": (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat(),
+            "reason": "Khám định kỳ", "location": "Phòng khám demo"
+        })
+        assert past.status_code == 400
+        invalid = client.post("/api/appointments", headers=headers, json={
+            "specialty": "Nội tổng quát", "preferred_at": "khong-phai-ngay",
+            "reason": "Khám định kỳ", "doctor_name": "Bác sĩ demo"
+        })
+        assert invalid.status_code == 400
+
+
+def test_appointment_create_list_due_cancel_and_account_isolation(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "appointment-isolation.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "apptowner")
+        make_user(conn, "apptother")
+        make_user(conn, "apptviewer", role="viewer")
+    with TestClient(app) as client:
+        owner = auth(client, "apptowner")
+        other = auth(client, "apptother")
+        viewer = auth(client, "apptviewer")
+        now = datetime.now(timezone.utc)
+        scheduled = now + timedelta(minutes=45)
+        created = client.post("/api/appointments", headers=owner, json={
+            "specialty": "Tim mạch", "preferred_at": scheduled.isoformat(),
+            "reason": "Tái khám theo lịch", "doctor_name": "Bác sĩ A",
+            "remind_before_minutes": 60
+        })
+        assert created.status_code == 200, created.text
+        appointment_id = created.json()["id"]
+
+        own_list = client.get("/api/appointments", headers=owner)
+        assert own_list.status_code == 200
+        assert len(own_list.json()) == 1
+        assert own_list.json()[0]["doctor_name"] == "Bác sĩ A"
+        assert own_list.json()[0]["reason"] == "Tái khám theo lịch"
+        assert client.get("/api/appointments", headers=other).json() == []
+        assert client.get("/api/appointments", headers=viewer).status_code == 403
+        assert client.delete(f"/api/appointments/{appointment_id}", headers=other).status_code == 404
+
+        reminder_time = scheduled - timedelta(minutes=30)
+        due = client.get(
+            "/api/appointments/due?local_time=" + reminder_time.isoformat(), headers=owner
+        )
+        assert due.status_code == 200, due.text
+        assert len(due.json()) == 1
+        assert due.json()[0]["id"] == appointment_id
+        assert client.get(
+            "/api/appointments/due?local_time=" + reminder_time.isoformat(), headers=other
+        ).json() == []
+
+        cancelled = client.delete(f"/api/appointments/{appointment_id}", headers=owner)
+        assert cancelled.status_code == 200, cancelled.text
+        assert cancelled.json()["status"] == "cancelled"
+        assert client.get(
+            "/api/appointments/due?local_time=" + reminder_time.isoformat(), headers=owner
+        ).json() == []
+        assert client.delete(f"/api/appointments/{appointment_id}", headers=owner).status_code == 404
+
+
+def test_appointment_due_rejects_invalid_device_time(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "appointment-due-invalid.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "apptdueinvalid")
+    with TestClient(app) as client:
+        headers = auth(client, "apptdueinvalid")
+        response = client.get("/api/appointments/due?local_time=not-a-time", headers=headers)
+        assert response.status_code == 400
