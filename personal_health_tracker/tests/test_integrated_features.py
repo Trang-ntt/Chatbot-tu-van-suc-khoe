@@ -564,3 +564,49 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+
+
+def test_sudden_change_alert_uses_previous_chronological_measurement(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "chronological-alerts.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "backfillnone")
+        make_user(conn, "backfillprevious")
+
+    with TestClient(app) as client:
+        no_previous = auth(client, "backfillnone")
+        # The only existing record is in the future relative to this import.
+        future = client.post("/api/metrics", headers=no_previous, json={
+            "metric": "weight", "value": 200, "unit": "kg",
+            "measured_at": "2026-12-03T08:00:00+07:00"
+        })
+        assert future.status_code == 200, future.text
+        historical = client.post("/api/metrics", headers=no_previous, json={
+            "metric": "weight", "value": 105, "unit": "kg",
+            "measured_at": "2026-12-02T08:00:00+07:00"
+        })
+        assert historical.status_code == 200, historical.text
+        assert client.get("/api/alerts", headers=no_previous).json() == []
+
+        with_previous = auth(client, "backfillprevious")
+        # Insert out of order: the future record must not be used as predecessor.
+        later = client.post("/api/metrics", headers=with_previous, json={
+            "metric": "weight", "value": 120, "unit": "kg",
+            "measured_at": "2026-12-03T08:00:00+07:00"
+        })
+        assert later.status_code == 200, later.text
+        earlier = client.post("/api/metrics", headers=with_previous, json={
+            "metric": "weight", "value": 100, "unit": "kg",
+            "measured_at": "2026-12-01T08:00:00+07:00"
+        })
+        assert earlier.status_code == 200, earlier.text
+        inserted_between = client.post("/api/metrics", headers=with_previous, json={
+            "metric": "weight", "value": 125, "unit": "kg",
+            "measured_at": "2026-12-02T08:00:00+07:00"
+        })
+        assert inserted_between.status_code == 200, inserted_between.text
+
+        alerts = client.get("/api/alerts", headers=with_previous)
+        assert alerts.status_code == 200
+        assert any(item["alert_type"] == "change" for item in alerts.json())
