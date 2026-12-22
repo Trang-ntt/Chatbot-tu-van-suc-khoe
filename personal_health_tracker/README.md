@@ -32,6 +32,12 @@ Mở http://127.0.0.1:8000 và tài liệu API tại http://127.0.0.1:8000/docs.
 
 Đặt `JWT_SECRET` trong file `.env` thành chuỗi ngẫu nhiên riêng dài tối thiểu 32 ký tự. Khi triển khai production, đặt thêm `APP_ENV=production`; ứng dụng sẽ từ chối khởi động nếu còn dùng secret mặc định hoặc giá trị placeholder trong `.env.example`. Khi chạy demo/local có thể giữ môi trường mặc định, nhưng không dùng secret mặc định cho dữ liệu thật. Không commit file `.env`.
 
+## Triển khai production
+
+Cấu hình Render trong `render.yaml` đặt `APP_ENV=production`, tự sinh `JWT_SECRET` và tắt nạp tài khoản demo. Khi triển khai ở nền tảng khác, cũng phải đặt `APP_ENV=production` và cung cấp secret riêng dài tối thiểu 32 ký tự.
+
+Lưu ý: cấu hình Render hiện tại dùng `DATABASE_PATH=/tmp/health_tracker.db` trên gói free; thư mục `/tmp` không phải lưu trữ bền vững và dữ liệu có thể mất khi dịch vụ khởi động lại hoặc triển khai lại. Cấu hình này chỉ phù hợp demo với dữ liệu giả lập. Trước khi lưu dữ liệu thật, phải chuyển sang database/lưu trữ bền vững, có backup và kiểm tra khôi phục.
+
 ## Tạo tài khoản demo (dữ liệu giả lập)
 Trong terminal thứ hai:
 
