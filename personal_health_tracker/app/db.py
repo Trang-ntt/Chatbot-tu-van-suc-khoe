@@ -89,6 +89,13 @@ def init_db():
     with connect() as conn:
         conn.executescript(SCHEMA)
         # Migrate databases created by earlier project versions without losing data.
+        for table, column, declaration in (
+            ("users", "email", "TEXT NOT NULL DEFAULT ''"),
+            ("users", "token_version", "INTEGER NOT NULL DEFAULT 0"),
+            ("shares", "expires_at", "TEXT"),
+        ):
+            if column not in {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {declaration}")
         columns = {row["name"] for row in conn.execute("PRAGMA table_info(thresholds)")}
         if "min_secondary" not in columns:
             conn.execute("ALTER TABLE thresholds ADD COLUMN min_secondary REAL")

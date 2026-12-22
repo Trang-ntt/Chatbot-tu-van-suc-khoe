@@ -88,6 +88,24 @@ def due_appointments(local_time: Optional[str] = None, u=Depends(only_user)):
     return due
 
 
+@router.put("/api/appointments/{appointment_id}")
+def update_appointment(appointment_id: int, x: AppointmentRequest, u=Depends(only_user)):
+    scheduled = _parse_datetime(x.preferred_at, "Thời gian khám")
+    if scheduled <= datetime.now(timezone.utc):
+        raise HTTPException(400, "Hãy chọn thời gian khám trong tương lai.")
+    with connect() as db:
+        cur = db.execute(
+            """UPDATE appointments SET specialty=?,preferred_at=?,reason=?,note=?,doctor_name=?,
+               location=?,remind_before_minutes=? WHERE id=? AND user_id=? AND status='pending'""",
+            (x.specialty.strip(), scheduled.isoformat(), x.reason.strip(), x.note.strip(),
+             x.doctor_name.strip(), x.location.strip(), x.remind_before_minutes,
+             appointment_id, u["id"])
+        )
+    if not cur.rowcount:
+        raise HTTPException(404, "Không tìm thấy yêu cầu đang chờ hoặc bạn không có quyền sửa.")
+    return {"message": "Đã cập nhật lịch hẹn."}
+
+
 @router.delete("/api/appointments/{appointment_id}")
 def cancel_appointment(appointment_id: int, u=Depends(only_user)):
     with connect() as db:
