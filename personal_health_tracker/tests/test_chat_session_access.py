@@ -57,7 +57,7 @@ def test_personal_chat_history_is_restorable_only_by_owner(tmp_path, monkeypatch
         assert restored.status_code == 200, restored.text
         history = restored.json()
         assert history["session_id"] == session_id
-        assert history["message_count"] if "message_count" in history else len(history["messages"]) == 2
+        assert len(history["messages"]) == 2
         assert history["messages"][0]["content"] == "Tôi bị sốt và ho"
         assert history["messages"][1]["role"] == "assistant"
 
