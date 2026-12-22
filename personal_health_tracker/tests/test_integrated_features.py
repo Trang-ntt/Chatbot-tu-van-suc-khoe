@@ -76,7 +76,7 @@ def test_appointment_and_medication_workflows_are_user_scoped(tmp_path, monkeypa
     with TestClient(app) as client:
         h1, h2 = auth(client, "careuser"), auth(client, "otheruser")
         appointment = client.post("/api/appointments", headers=h1, json={
-            "specialty": "Nội tổng quát", "preferred_at": "2027-01-15T09:00:00+07:00",
+            "specialty": "Nội tổng quát", "location": "Phòng khám A", "preferred_at": "2027-01-15T09:00:00+07:00",
             "reason": "Khám sức khỏe định kỳ"
         })
         assert appointment.status_code == 200, appointment.text
@@ -266,7 +266,7 @@ def test_appointment_provider_and_browser_reminder_fields(tmp_path, monkeypatch)
         now = datetime.now(timezone.utc)
         preferred = (now + timedelta(minutes=30)).isoformat()
         created = client.post("/api/appointments", headers=headers, json={
-            "specialty": "Tim mạch", "preferred_at": preferred,
+            "specialty": "Tim mạch", "location": "Phòng khám A", "preferred_at": preferred,
             "reason": "Tái khám huyết áp", "doctor_name": "Bác sĩ thử nghiệm",
             "location": "Cơ sở mô phỏng", "remind_before_minutes": 60
         })
