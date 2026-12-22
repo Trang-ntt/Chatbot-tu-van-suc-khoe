@@ -564,3 +564,11 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+
+def test_protected_endpoints_return_401_without_authorization_header(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "missing-auth.db"))
+    db.init_db()
+    with TestClient(app) as client:
+        assert client.get("/api/me").status_code == 401
+        assert client.get("/api/profile").status_code == 401
