@@ -11,11 +11,14 @@ from pydantic import BaseModel, Field
 from openpyxl import Workbook
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from .db import connect, init_db
 from . import db as DB_FILE
 from .analytics import analyze_series
 from .seed_demo import seed
 from .deps import current_user, only_user
+from .reminder_scheduler import start_reminder_scheduler, stop_reminder_scheduler
 
 load_dotenv()
 SECRET=os.getenv("JWT_SECRET","local-development-secret-not-for-deployment")
@@ -29,7 +32,11 @@ async def lifespan(app: FastAPI):
     }
     if seed_enabled:
         seed()
-    yield
+    start_reminder_scheduler()
+    try:
+        yield
+    finally:
+        stop_reminder_scheduler()
 
 app = FastAPI(
     title="Personal Health Tracker",
@@ -599,10 +606,18 @@ def export_pdf(metric:str|None=None,from_date:date|None=None,to_date:date|None=N
     pdf=canvas.Canvas(buffer,pagesize=A4)
     width,height=A4
     y=height-45
-    pdf.setFont("Helvetica-Bold",15)
+    # Embed DejaVu Sans so Vietnamese tone marks render in the Docker image.
+    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    if os.path.exists(font_path):
+        if "HealthBotDejaVu" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("HealthBotDejaVu", font_path))
+        body_font = heading_font = "HealthBotDejaVu"
+    else:
+        body_font, heading_font = "Helvetica", "Helvetica-Bold"
+    pdf.setFont(heading_font,15)
     pdf.drawString(40,y,"PERSONAL HEALTH SUMMARY")
     y-=25
-    pdf.setFont("Helvetica",9)
+    pdf.setFont(body_font,9)
     pdf.drawString(40,y,"Personal records - informational only; not a medical diagnosis")
     y-=16
     pdf.drawString(40,y,"AI: moving average, OLS linear regression and Z-score; see docs/AI_USAGE.md")
@@ -610,9 +625,9 @@ def export_pdf(metric:str|None=None,from_date:date|None=None,to_date:date|None=N
     pdf.drawString(40,y,"Sources: WHO hypertension/diabetes; CDC sleep. Details in project README.")
     y-=25
     def draw_pdf_header():
-        pdf.setFont("Helvetica-Bold", 15)
+        pdf.setFont(heading_font, 15)
         pdf.drawString(40, height-45, "PERSONAL HEALTH SUMMARY")
-        pdf.setFont("Helvetica", 9)
+        pdf.setFont(body_font, 9)
         pdf.drawString(40, height-70, "Personal records - informational only; not a medical diagnosis")
         pdf.drawString(40, height-86, "AI: moving average, OLS linear regression and Z-score; see docs/AI_USAGE.md")
         pdf.drawString(40, height-102, "Sources: WHO hypertension/diabetes; CDC sleep. Details in project README.")
