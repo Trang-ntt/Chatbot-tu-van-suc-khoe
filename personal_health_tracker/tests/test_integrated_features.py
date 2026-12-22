@@ -649,3 +649,41 @@ def test_auth_rejects_jwt_without_valid_user_subject(tmp_path, monkeypatch):
         for token in malformed_tokens:
             response = client.get("/api/me", headers={"Authorization": f"Bearer {token}"})
             assert response.status_code == 401, response.text
+
+
+def test_shared_health_access_stops_when_owner_is_inactive(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "inactive-share-owner.db"))
+    db.init_db()
+    with db.connect() as conn:
+        owner_id = make_user(conn, "inactiveowner")
+        make_user(conn, "inactiveviewer", role="viewer")
+        conn.execute(
+            "INSERT INTO profiles(user_id,birth_date,sex) VALUES(?,?,?)",
+            (owner_id, "1990-01-01", "Nữ")
+        )
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at) VALUES(?,?,?,?,?)",
+            (owner_id, "weight", 60, "kg", "2026-12-01T08:00:00+00:00")
+        )
+        viewer_id = conn.execute(
+            "SELECT id FROM users WHERE username=?", ("inactiveviewer",)
+        ).fetchone()["id"]
+        conn.execute(
+            "INSERT INTO shares(owner_id,viewer_id,scope) VALUES(?,?,?)",
+            (owner_id, viewer_id, "profile_and_metrics")
+        )
+
+    with TestClient(app) as client:
+        viewer_headers = auth(client, "inactiveviewer")
+        assert len(client.get("/api/shared/mine", headers=viewer_headers).json()) == 1
+
+        with db.connect() as conn:
+            conn.execute("UPDATE users SET active=0 WHERE username=?", ("inactiveowner",))
+
+        assert client.get("/api/shared/mine", headers=viewer_headers).json() == []
+        assert client.get(
+            f"/api/shared/{owner_id}/metrics", headers=viewer_headers
+        ).status_code == 403
+        assert client.get(
+            f"/api/shared/{owner_id}/profile", headers=viewer_headers
+        ).status_code == 403
