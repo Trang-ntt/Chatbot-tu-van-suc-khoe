@@ -37,16 +37,6 @@ class AppointmentRequest(BaseModel):
     remind_before_minutes: int = Field(default=60, ge=0, le=10080)
 
 
-class MedicationRequest(BaseModel):
-    name: str = Field(min_length=1, max_length=160)
-    instructions: str = Field(default="", max_length=500)
-    schedule_times: list[str] = Field(min_length=1, max_length=8)
-    start_date: str
-    end_date: str = ""
-    repeat_rule: str = "daily"
-    notes: str = Field(default="", max_length=500)
-
-
 def _sex(value: str) -> str:
     s = (value or "").strip().lower()
     if s in {"nam", "male", "m"}:
@@ -479,106 +469,6 @@ def cancel_appointment(appointment_id: int, u=Depends(only_user)):
         raise HTTPException(404, "Không tìm thấy yêu cầu đang chờ.")
     return {"message": "Đã hủy yêu cầu."}
 
-
-@router.get("/api/medications")
-def list_medications(u=Depends(only_user)):
-    with connect() as db:
-        return [dict(r) for r in db.execute(
-            "SELECT * FROM medications WHERE user_id=? AND active=1 ORDER BY start_date,name", (u["id"],)
-        ).fetchall()]
-
-
-@router.post("/api/medications")
-def add_medication(x: MedicationRequest, u=Depends(only_user)):
-    try:
-        start = date.fromisoformat(x.start_date)
-        end = date.fromisoformat(x.end_date) if x.end_date else None
-    except ValueError:
-        raise HTTPException(400, "Ngày bắt đầu/kết thúc phải theo định dạng YYYY-MM-DD.")
-    if end and end < start:
-        raise HTTPException(400, "Ngày kết thúc không thể trước ngày bắt đầu.")
-    if x.repeat_rule not in {"daily", "weekly", "once"}:
-        raise HTTPException(400, "Chu kỳ nhắc không hợp lệ.")
-    times = []
-    for t in x.schedule_times:
-        try:
-            datetime.strptime(t, "%H:%M")
-        except ValueError:
-            raise HTTPException(400, "Giờ nhắc phải theo dạng HH:MM.")
-        if t not in times:
-            times.append(t)
-    with connect() as db:
-        cur = db.execute(
-            "INSERT INTO medications(user_id,name,instructions,schedule_times,start_date,end_date,repeat_rule,notes) "
-            "VALUES(?,?,?,?,?,?,?,?)",
-            (u["id"], x.name, x.instructions, json.dumps(times), x.start_date, x.end_date, x.repeat_rule, x.notes)
-        )
-    return {"id": cur.lastrowid, "message":
-            "Đã lưu lịch nhắc. Tên thuốc, hướng dẫn và giờ uống phải theo đơn/chỉ dẫn của nhân viên y tế."}
-
-
-@router.delete("/api/medications/{medication_id}")
-def deactivate_medication(medication_id: int, u=Depends(only_user)):
-    with connect() as db:
-        cur = db.execute("UPDATE medications SET active=0 WHERE id=? AND user_id=? AND active=1",
-                         (medication_id, u["id"]))
-    if not cur.rowcount:
-        raise HTTPException(404, "Không tìm thấy lịch thuốc đang hoạt động.")
-    return {"message": "Đã tắt lịch nhắc."}
-
-
-@router.get("/api/medications/due")
-def due_medications(local_time: Optional[str] = None, u=Depends(only_user)):
-    try:
-        # Browser supplies local wall-clock time so reminders work when the host runs in UTC.
-        now = datetime.fromisoformat(local_time) if local_time else datetime.now()
-    except ValueError:
-        raise HTTPException(400, "Thời gian thiết bị phải theo định dạng YYYY-MM-DDTHH:MM.")
-    today = now.date().isoformat()
-    clock = now.strftime("%H:%M")
-    with connect() as db:
-        rows = db.execute(
-            "SELECT * FROM medications WHERE user_id=? AND active=1 AND start_date<=? "
-            "AND (end_date='' OR end_date IS NULL OR end_date>=?)",
-            (u["id"], today, today)
-        ).fetchall()
-    due = []
-    for row in rows:
-        times = json.loads(row["schedule_times"])
-        for scheduled in times:
-            scheduled_dt = datetime.strptime(scheduled, "%H:%M").replace(
-                year=now.year, month=now.month, day=now.day
-            )
-            minutes_apart = abs((now - scheduled_dt).total_seconds()) / 60
-            start_day = date.fromisoformat(row["start_date"])
-            valid_day = (row["repeat_rule"] != "weekly" or now.weekday() == start_day.weekday())
-            valid_day = valid_day and (row["repeat_rule"] != "once" or row["start_date"] == today)
-            if minutes_apart <= 2 and valid_day:
-                due.append({"id": row["id"], "name": row["name"], "time": scheduled,
-                            "instructions": row["instructions"]})
-    return due
-
-
-@router.get("/api/medications/{medication_id}/logs")
-def medication_logs(medication_id: int, u=Depends(only_user)):
-    with connect() as db:
-        med = db.execute("SELECT id FROM medications WHERE id=? AND user_id=?",
-                         (medication_id, u["id"])).fetchone()
-        if not med:
-            raise HTTPException(404, "Không tìm thấy lịch thuốc.")
-        return [dict(row) for row in db.execute(
-            "SELECT id,taken_at FROM medication_logs WHERE medication_id=? AND user_id=? ORDER BY taken_at DESC LIMIT 100",
-            (medication_id, u["id"])
-        ).fetchall()]
-
-
-@router.post("/api/medications/{medication_id}/taken")
-def mark_medication_taken(medication_id: int, u=Depends(only_user)):
-    with connect() as db:
-        med = db.execute("SELECT id FROM medications WHERE id=? AND user_id=? AND active=1",
-                         (medication_id, u["id"])).fetchone()
-        if not med:
-            raise HTTPException(404, "Không tìm thấy lịch thuốc.")
-        db.execute("INSERT INTO medication_logs(user_id,medication_id,taken_at) VALUES(?,?,?)",
-                   (u["id"], medication_id, datetime.now(timezone.utc).isoformat()))
-    return {"message": "Đã ghi nhận bạn đánh dấu đã uống."}
+# Medication workflows live in a dedicated router to avoid conflicts with other teams.
+from .medications import router as medication_router
+router.include_router(medication_router)
