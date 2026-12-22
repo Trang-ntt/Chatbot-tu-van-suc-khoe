@@ -621,3 +621,11 @@ def test_threshold_api_rejects_non_finite_bounds(tmp_path, monkeypatch):
         assert saved.status_code == 200
         assert len(saved.json()) == 1
         assert saved.json()[0]["min_value"] == 50
+
+
+def test_protected_endpoints_return_401_without_authorization_header(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "missing-auth.db"))
+    db.init_db()
+    with TestClient(app) as client:
+        assert client.get("/api/me").status_code == 401
+        assert client.get("/api/profile").status_code == 401

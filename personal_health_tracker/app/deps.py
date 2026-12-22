@@ -1,5 +1,6 @@
 """Shared authentication dependencies for API routers (avoids circular imports)."""
 import os
+from typing import Optional
 from dotenv import load_dotenv
 import jwt
 from fastapi import Depends, HTTPException
@@ -10,9 +11,11 @@ SECRET = os.getenv("JWT_SECRET", "local-development-secret-not-for-deployment")
 if len(SECRET) < 32:
     raise RuntimeError("JWT_SECRET must contain at least 32 characters.")
 
-security = HTTPBearer()
+security = HTTPBearer(auto_error=False)
 
-def current_user(c: HTTPAuthorizationCredentials = Depends(security)):
+def current_user(c: Optional[HTTPAuthorizationCredentials] = Depends(security)):
+    if c is None:
+        raise HTTPException(401, 'Thiếu thông tin xác thực.')
     try:
         payload = jwt.decode(c.credentials, SECRET, algorithms=["HS256"])
     except jwt.PyJWTError:
