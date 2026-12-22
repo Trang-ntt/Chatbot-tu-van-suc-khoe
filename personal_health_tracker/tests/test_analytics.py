@@ -60,3 +60,36 @@ def test_aggregate_records_rejects_unknown_period():
     import pytest
     with pytest.raises(ValueError):
         aggregate_records([_metric(50, "2026-12-01T07:00:00")], "year")
+
+
+
+def test_analytics_normalizes_mixed_timezone_offsets_before_sorting():
+    rows = [
+        _metric(30, "2026-12-02T07:00:00+07:00"),
+        _metric(10, "2026-12-02T00:00:00+00:00"),
+        _metric(20, "2026-12-02T02:00:00+02:00"),
+    ]
+    result = analyze_metric_records(rows)
+    assert result["count"] == 3
+    # All three timestamps represent the same instant; stable ordering is safe.
+    assert result["slope_per_week"] == 0.0
+
+
+def test_analytics_treats_legacy_naive_timestamps_as_utc():
+    rows = [
+        _metric(20, "2026-12-02T01:00:00+01:00"),
+        _metric(10, "2026-12-02T00:00:00"),
+        _metric(30, "2026-12-02T02:00:00+00:00"),
+    ]
+    daily = aggregate_records(rows, "day")
+    assert len(daily) == 1
+    assert daily[0]["count"] == 3
+    result = analyze_metric_records(rows)
+    assert result["count"] == 3
+
+
+
+def test_analytics_rejects_malformed_measurement_timestamp():
+    import pytest
+    with pytest.raises(ValueError, match="ISO 8601"):
+        analyze_metric_records([_metric(10, "not-a-timestamp")])
