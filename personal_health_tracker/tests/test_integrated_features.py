@@ -564,3 +564,19 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+
+def test_production_jwt_secret_rejects_demo_and_placeholder_values():
+    import pytest
+    from app.deps import validate_jwt_secret
+    with pytest.raises(RuntimeError, match="unique JWT_SECRET"):
+        validate_jwt_secret("local-development-secret-not-for-deployment", "production")
+    with pytest.raises(RuntimeError, match="unique JWT_SECRET"):
+        validate_jwt_secret("replace-with-a-random-secret-at-least-32-characters", "prod")
+
+
+def test_production_jwt_secret_accepts_unique_long_value():
+    from app.deps import validate_jwt_secret
+    secret = "a-unique-production-secret-with-more-than-32-characters"
+    assert validate_jwt_secret(secret, "production") == secret
+
