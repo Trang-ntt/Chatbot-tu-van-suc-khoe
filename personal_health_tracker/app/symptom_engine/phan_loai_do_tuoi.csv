@@ -17,3 +17,33 @@ juvenile rheumatoid arthritis,0,15,Trẻ em và thanh thiếu niên,"Bệnh kh�
 cerebral palsy,0,18,Khởi phát từ giai đoạn phát triển sớm,Bệnh bắt nguồn từ tổn thương não đang phát triển; người bệnh có thể sống đến tuổi trưởng thành. Tuổi hiện tại không loại trừ người đã mắc từ trước.,CDC,https://www.cdc.gov/cerebral-palsy/about/index.html,Mọi giới,Độ tuổi khởi phát
 cystic fibrosis,0,119,"Bệnh di truyền, thường được phát hiện sớm",Bệnh di truyền; thường được phát hiện sớm nhưng có thể được chẩn đoán ở tuổi trưởng thành. Tuổi hiện tại không loại trừ bệnh.,NHLBI,https://www.nhlbi.nih.gov/health/cystic-fibrosis,Mọi giới,Độ tuổi khởi phát
 chickenpox,0,119,Thường gặp ở trẻ em nhưng có thể ở mọi tuổi,"Thủy đậu phổ biến ở trẻ chưa tiêm chủng, nhưng người lớn vẫn có thể mắc và có nguy cơ biến chứng cao hơn.",CDC,https://www.cdc.gov/chickenpox/about/index.html,Mọi giới,Độ tuổi thường gặp
+whooping cough,0,119,"Mọi lứa tuổi, nặng nhất ở trẻ nhỏ",Nguy hiểm nhất với trẻ dưới 1 tuổi; người lớn thường bệnh nhẹ hơn.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+osteoporosis,50,119,Thường từ 50 tuổi trở lên,Nguy cơ tăng rõ ở phụ nữ sau mãn kinh và người cao tuổi.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+menopause,45,56,Phụ nữ khoảng 45–56 tuổi,Tuổi mãn kinh trung bình khoảng 50; mãn kinh sớm/muộn vẫn có thể xảy ra.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+cataract,55,119,Thường từ 55–60 tuổi trở lên,"Có thể xuất hiện sớm hơn do chấn thương, bệnh nền hoặc bẩm sinh.",Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+osteoarthritis,45,119,Thường từ 45 tuổi trở lên,Tăng theo tuổi; vẫn có thể gặp sau chấn thương khớp ở người trẻ.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+heart attack,40,119,Nguy cơ tăng từ trung niên,"Có thể gặp sớm hơn nếu có yếu tố nguy cơ (hút thuốc, đái tháo đường, di truyền).",Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+stroke,55,119,Nguy cơ tăng rõ từ 55 tuổi,Vẫn có thể gặp ở người trẻ; mọi dấu hiệu đột ngột đều cần cấp cứu.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+atrial fibrillation,60,119,Thường ở người trên 60 tuổi,Tỷ lệ tăng theo tuổi.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+gout,30,119,"Thường ở người trưởng thành, nam giới trung niên",Hay gặp ở nam giới 30–50 tuổi và phụ nữ sau mãn kinh.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+endometriosis,15,49,Phụ nữ trong độ tuổi sinh sản,Liên quan đến chu kỳ kinh nguyệt.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Nữ,Độ tuổi thường gặp
+polycystic ovarian syndrome (pcos),15,45,Phụ nữ trong độ tuổi sinh sản,Thường được phát hiện sau tuổi dậy thì.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Nữ,Độ tuổi thường gặp
+uterine fibroids,30,50,Phụ nữ khoảng 30–50 tuổi,Thường giảm sau mãn kinh.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Nữ,Độ tuổi thường gặp
+preeclampsia,15,49,Phụ nữ mang thai (thường sau tuần 20),Chỉ liên quan đến thai kỳ hoặc sau sinh.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Nữ,Độ tuổi thường gặp
+acute otitis media,0,10,Chủ yếu ở trẻ nhỏ,Hay gặp nhất ở trẻ 6 tháng – 3 tuổi; người lớn vẫn có thể mắc.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+tonsillitis,3,25,Thường ở trẻ em và thanh thiếu niên,Người lớn vẫn có thể mắc.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+strep throat,5,15,Thường ở trẻ 5–15 tuổi,Có thể gặp ở mọi lứa tuổi.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+diaper rash,0,3,Trẻ còn dùng tã,Hăm tã do tã ẩm; đa số ở trẻ dưới 3 tuổi.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+teething syndrome,0,3,Trẻ nhỏ đang mọc răng,Thường 6 tháng – 3 tuổi.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+pyelonephritis,0,119,Mọi lứa tuổi,Phụ nữ trẻ và trẻ nhỏ gặp nhiều hơn.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+testicular torsion,10,25,Thường ở thiếu niên và nam trẻ,Cần cấp cứu ở mọi lứa tuổi.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Nam,Độ tuổi thường gặp
+prostate cancer,50,119,Thường từ 50 tuổi trở lên,Nguy cơ tăng theo tuổi.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Nam / người có tuyến tiền liệt,Độ tuổi thường gặp
+prostatitis,20,119,Nam giới mọi lứa tuổi trưởng thành,Gặp ở nam giới trưởng thành.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Nam / người có tuyến tiền liệt,Độ tuổi thường gặp
+pulmonary fibrosis,50,119,Thường từ 50 tuổi trở lên,Tham khảo chung; không dùng để loại trừ bệnh.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+heart failure,60,119,Thường ở người lớn tuổi,Tỷ lệ tăng rõ sau 60–65 tuổi.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+hypothyroidism,30,119,"Thường ở người trưởng thành, nhiều hơn ở phụ nữ",Tham khảo chung; không dùng để loại trừ bệnh.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+sepsis,0,119,Mọi lứa tuổi,Nguy cơ cao ở trẻ nhỏ và người cao tuổi hoặc suy giảm miễn dịch.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+migraine,10,55,Thường khởi phát từ tuổi dậy thì đến trung niên,Tham khảo chung; không dùng để loại trừ bệnh.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+sciatica,30,64,Thường ở người 30–64 tuổi,Tham khảo chung; không dùng để loại trừ bệnh.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+herniated disk,30,50,Thường ở người 30–50 tuổi,Tham khảo chung; không dùng để loại trừ bệnh.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp
+spinal stenosis,50,119,Thường từ 50 tuổi trở lên,Tham khảo chung; không dùng để loại trừ bệnh.,Y văn tổng quát (chưa gắn liên kết nguồn cụ thể; cần thẩm định),,Mọi giới,Độ tuổi thường gặp

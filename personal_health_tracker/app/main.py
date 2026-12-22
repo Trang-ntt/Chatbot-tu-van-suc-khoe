@@ -387,6 +387,10 @@ def home():
 
 
 # Feature routers are imported after core auth dependencies are defined.
+from .features.chatbot import router as chatbot_router
+
+app.include_router(chatbot_router)
+
 # Dedicated routers are registered before legacy routes so their richer APIs take precedence.
 from .integrated import router as integrated_router
 from .medications import router as medications_router
