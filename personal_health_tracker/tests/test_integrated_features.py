@@ -564,3 +564,34 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+def test_csv_import_skips_non_finite_measurements(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "csv-finite.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "csv_finite_user")
+
+    csv_content = (
+        "metric,value,secondary_value,unit,measured_at,note\\n"
+        "weight,NaN,,kg,2026-12-23T08:00:00,not finite\\n"
+        "weight,Infinity,,kg,2026-12-23T08:01:00,infinite\\n"
+        "blood_pressure,120,Infinity,mmHg,2026-12-23T08:02:00,infinite secondary\\n"
+        "weight,60,,kg,2026-12-23T08:03:00,valid\\n"
+    )
+    with TestClient(app) as client:
+        headers = auth(client, "csv_finite_user")
+        response = client.post(
+            "/api/metrics/import-csv",
+            headers=headers,
+            files={"file": ("measurements.csv", csv_content.encode(), "text/csv")}
+        )
+        assert response.status_code == 200, response.text
+        assert response.json() == {"inserted": 1, "skipped": 3}
+        with db.connect() as conn:
+            rows = conn.execute(
+                "SELECT value,secondary_value FROM metrics WHERE user_id=(SELECT id FROM users WHERE username=?)",
+                ("csv_finite_user",)
+            ).fetchall()
+        assert len(rows) == 1
+        assert rows[0]["value"] == 60
+        assert rows[0]["secondary_value"] is None
