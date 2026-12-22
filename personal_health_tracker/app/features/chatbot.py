@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from ..db import connect
 from ..analytics import analyze_series
-from ..deps import current_user, only_user
+from ..main import current_user, only_user
 from ..symptom_engine import bot
 from ..symptom_engine import conversation
 
