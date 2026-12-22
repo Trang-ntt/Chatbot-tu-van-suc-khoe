@@ -45,6 +45,32 @@ def dispatch_due_reminders(now=None):
             else:
                 db.execute("UPDATE reminders SET active=0 WHERE id=?", (row["id"],))
 
+        appointments = db.execute(
+            "SELECT id,user_id,specialty,preferred_at,doctor_name,location,remind_before_minutes "
+            "FROM appointments WHERE status='pending' AND reminder_sent_at IS NULL"
+        ).fetchall()
+        for appointment in appointments:
+            try:
+                scheduled = datetime.fromisoformat(appointment["preferred_at"].replace("Z", "+00:00"))
+                if scheduled.tzinfo is None:
+                    scheduled = scheduled.replace(tzinfo=timezone.utc)
+                scheduled = scheduled.astimezone(timezone.utc)
+            except (TypeError, ValueError, AttributeError):
+                continue
+            notify_at = scheduled - timedelta(minutes=appointment["remind_before_minutes"])
+            if notify_at <= now < scheduled:
+                place = appointment["doctor_name"] or appointment["location"] or appointment["specialty"]
+                db.execute(
+                    "INSERT INTO alerts(user_id,metric,metric_id,alert_type,message,severity) "
+                    "VALUES(?, 'appointment', NULL, 'reminder', ?, 'info')",
+                    (appointment["user_id"], "Sắp đến lịch hẹn: " + place),
+                )
+                db.execute(
+                    "UPDATE appointments SET reminder_sent_at=? "
+                    "WHERE id=? AND reminder_sent_at IS NULL",
+                    (now.isoformat(), appointment["id"]),
+                )
+
 
 def start_reminder_scheduler():
     global _scheduler
