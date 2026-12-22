@@ -3,7 +3,6 @@ import os, io, csv
 import bcrypt, jwt
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from openpyxl import Workbook
@@ -12,6 +11,7 @@ from reportlab.pdfgen import canvas
 from .db import connect, init_db
 from .analytics import analyze_series
 from .seed_demo import seed
+from .deps import current_user, only_user
 
 load_dotenv()
 SECRET=os.getenv("JWT_SECRET","local-development-secret-not-for-deployment")
@@ -23,17 +23,6 @@ METRICS={"blood_pressure","weight","glucose","heart_rate","sleep"}
 
 @app.on_event("startup")
 def startup(): seed()
-
-def current_user(c:HTTPAuthorizationCredentials=Depends(security)):
-    try: p=jwt.decode(c.credentials,SECRET,algorithms=["HS256"])
-    except jwt.PyJWTError: raise HTTPException(401,"Token không hợp lệ.")
-    with connect() as db: u=db.execute("SELECT id,username,role,active FROM users WHERE id=?",(p["sub"],)).fetchone()
-    if not u or not u["active"]: raise HTTPException(401,"Tài khoản không hoạt động.")
-    return dict(u)
-
-def only_user(u=Depends(current_user)):
-    if u["role"]!="user": raise HTTPException(403,"Chức năng dành cho người dùng.")
-    return u
 
 class Credentials(BaseModel):
     username:str=Field(min_length=3,max_length=40)
