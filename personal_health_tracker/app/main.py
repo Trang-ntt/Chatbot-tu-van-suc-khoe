@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
-import os, io, csv
+import os, io, csv, math
 import bcrypt, jwt
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
@@ -186,7 +186,7 @@ def delete_metric(mid:int,u=Depends(only_user)):
 
 @app.post("/api/metrics/import-csv")
 async def import_csv(file:UploadFile=File(...),u=Depends(only_user)):
-    if not file.filename.lower().endswith(".csv"): raise HTTPException(400,"Chỉ nhận CSV.")
+    if not file.filename or not file.filename.lower().endswith(".csv"): raise HTTPException(400,"Chỉ nhận CSV.")
     raw=await file.read()
     if len(raw)>2_000_000: raise HTTPException(413,"File quá lớn.")
     try: rows=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
@@ -202,10 +202,12 @@ async def import_csv(file:UploadFile=File(...),u=Depends(only_user)):
                 measured_at=(r.get("measured_at") or "").strip()
                 datetime.fromisoformat(measured_at.replace("Z","+00:00"))
                 v=float(r["value"]); sv=float(r["secondary_value"]) if (r.get("secondary_value") or "").strip() else None
-                if v<=0 or (sv is not None and sv<=0): raise ValueError()
+                if not math.isfinite(v) or v<=0 or (sv is not None and (not math.isfinite(sv) or sv<=0)): raise ValueError()
+                unit=(r.get("unit") or "").strip()
+                if not unit or len(unit)>20: raise ValueError()
                 if metric=="blood_pressure" and sv is None: raise ValueError()
                 if metric!="blood_pressure" and sv is not None: raise ValueError()
-                store_measurement(db,u["id"],metric,v,sv,(r.get("unit") or "").strip(),measured_at,(r.get("note") or "CSV")[:500])
+                store_measurement(db,u["id"],metric,v,sv,unit,measured_at,(r.get("note") or "CSV")[:500])
                 count+=1
             except (ValueError,KeyError,TypeError):
                 skipped+=1
