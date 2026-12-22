@@ -162,8 +162,9 @@ def store_measurement(db,user_id,metric,value,secondary_value,unit,measured_at,n
     prev=db.execute(
         "SELECT value,secondary_value FROM metrics "
         "WHERE user_id=? AND metric=? AND id<>? "
-        "AND (measured_at < ? OR (measured_at = ? AND id < ?)) "
-        "ORDER BY measured_at DESC,id DESC LIMIT 1",
+        "AND (julianday(measured_at) < julianday(?) "
+        "OR (julianday(measured_at) = julianday(?) AND id < ?)) "
+        "ORDER BY julianday(measured_at) DESC,id DESC LIMIT 1",
         (user_id,metric,metric_id,measured_at,measured_at,metric_id)
     ).fetchone()
     pct=limit_row["sudden_change_pct"] if limit_row else 20
