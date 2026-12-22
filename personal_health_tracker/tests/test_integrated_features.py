@@ -564,3 +564,47 @@ def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
         client.post(f"/api/medications/{mid}/logs",headers=headers,
                     json={"status":"taken","scheduled_for":today+"T08:00"})
         assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+def test_health_report_exports_are_account_scoped_and_user_only(tmp_path, monkeypatch):
+    from io import BytesIO
+    from openpyxl import load_workbook
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "export-scope.db"))
+    db.init_db()
+    with db.connect() as conn:
+        owner_id = make_user(conn, "exportowner")
+        other_id = make_user(conn, "exportother")
+        viewer_id = make_user(conn, "exportviewer", role="viewer")
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at,note) VALUES(?,?,?,?,?,?)",
+            (owner_id, "weight", 61, "kg", "2026-12-01T08:00:00+00:00", "OWNER-ONLY-RECORD")
+        )
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at,note) VALUES(?,?,?,?,?,?)",
+            (other_id, "weight", 74, "kg", "2026-12-02T08:00:00+00:00", "OTHER-ONLY-RECORD")
+        )
+
+    with TestClient(app) as client:
+        owner_headers = auth(client, "exportowner")
+        other_headers = auth(client, "exportother")
+        viewer_headers = auth(client, "exportviewer")
+
+        owner_response = client.get("/api/reports/export.xlsx", headers=owner_headers)
+        other_response = client.get("/api/reports/export.xlsx", headers=other_headers)
+        assert owner_response.status_code == 200
+        assert other_response.status_code == 200
+
+        owner_sheet = load_workbook(BytesIO(owner_response.content), read_only=True)["Health metrics"]
+        other_sheet = load_workbook(BytesIO(other_response.content), read_only=True)["Health metrics"]
+        owner_rows = list(owner_sheet.values)
+        other_rows = list(other_sheet.values)
+        owner_text = repr(owner_rows)
+        other_text = repr(other_rows)
+        assert "OWNER-ONLY-RECORD" in owner_text
+        assert "OTHER-ONLY-RECORD" not in owner_text
+        assert "OTHER-ONLY-RECORD" in other_text
+        assert "OWNER-ONLY-RECORD" not in other_text
+
+        assert client.get("/api/reports/export.xlsx", headers=viewer_headers).status_code == 403
+        assert client.get("/api/reports/export.pdf", headers=viewer_headers).status_code == 403
+
