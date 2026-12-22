@@ -40,12 +40,12 @@ class Credentials(BaseModel):
     username:str=Field(min_length=3,max_length=40)
     password:str=Field(min_length=8,max_length=100)
 class Profile(BaseModel):
-    full_name:str=""
-    birth_date:str=""
-    sex:str=""
+    full_name:str=Field(default="",max_length=160)
+    birth_date:str=Field(default="",max_length=10)
+    sex:str=Field(default="",max_length=40)
     height_cm:float|None=Field(default=None,gt=0,le=250)
-    medical_history:str=""
-    health_goals:str=""
+    medical_history:str=Field(default="",max_length=5000)
+    health_goals:str=Field(default="",max_length=2000)
 class Measurement(BaseModel):
     metric:str
     value:float=Field(gt=0)
