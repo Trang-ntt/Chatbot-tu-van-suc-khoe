@@ -7,6 +7,7 @@ erDiagram
  USERS ||--o{ THRESHOLDS : configures
  USERS ||--o{ ALERTS : receives
  USERS ||--o{ REMINDERS : schedules
+ USERS ||--o{ APPOINTMENTS : books
  USERS ||--o{ SHARES : grants
  USERS ||--o{ SHARES : receives
 ```
