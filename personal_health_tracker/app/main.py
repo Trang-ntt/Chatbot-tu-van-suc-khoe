@@ -386,6 +386,12 @@ def home():
     return HTMLResponse(page.read_text(encoding="utf-8"))
 
 
-# Integrated modules are imported after core auth dependencies are defined.
+# Feature routers are imported after core auth dependencies are defined.
+# Dedicated routers are registered before legacy routes so their richer APIs take precedence.
 from .integrated import router as integrated_router
+from .medications import router as medications_router
+from .appointments import router as appointments_router
+
+app.include_router(medications_router)
+app.include_router(appointments_router)
 app.include_router(integrated_router)
