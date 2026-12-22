@@ -49,20 +49,40 @@ def _load_model():
 
 
 def semantic_status():
-    fallback = None
-    if _attempted and _model is None:
+    """Report runtime readiness without forcing a heavyweight model download."""
+    enabled = _enabled()
+    if not enabled:
+        state = "disabled"
+        fallback = "Tính năng PhoBERT đang tắt bằng PHOBERT_SEMANTIC; ứng dụng dùng từ điển."
+    elif _model is not None:
+        state = "loaded"
+        fallback = None
+    elif _attempted:
+        state = "unavailable"
         if _load_error and "ModuleNotFoundError" in _load_error:
-            fallback = "Chưa cài thư viện NLP tùy chọn; ứng dụng đang dùng từ điển. Cài requirements-phobert.txt để bật PhoBERT-SimCSE."
+            fallback = (
+                "Chưa cài thư viện NLP tùy chọn; ứng dụng đang dùng từ điển. "
+                "Cài requirements-phobert.txt để bật PhoBERT-SimCSE."
+            )
         else:
-            fallback = "Không tải được trọng số PhoBERT-SimCSE; ứng dụng đang dùng từ điển dự phòng. Kiểm tra kết nối và dung lượng bộ nhớ."
+            fallback = (
+                "Không tải được trọng số PhoBERT-SimCSE; ứng dụng đang dùng từ điển dự phòng. "
+                "Kiểm tra kết nối và dung lượng bộ nhớ."
+            )
+    else:
+        state = "not_initialized"
+        fallback = (
+            "Mô hình chưa được khởi tạo. Lần trích xuất ngữ nghĩa đầu tiên sẽ thử tải mô hình; "
+            "nếu không khả dụng, hệ thống tiếp tục dùng từ điển."
+        )
     return {
-        "enabled": _enabled(),
+        "enabled": enabled,
         "loaded": _model is not None,
+        "state": state,
         "model": os.getenv("PHOBERT_MODEL", DEFAULT_MODEL),
         "fallback_reason": fallback,
-        "role": "Trích xuất/ngữ nghĩa triệu chứng; không quyết định bệnh"
+        "role": "Trích xuất/ngữ nghĩa triệu chứng; không quyết định bệnh",
     }
-
 
 def _normal(value):
     import unicodedata

@@ -30,14 +30,31 @@ uvicorn app.main:app --reload
 
 Mở http://127.0.0.1:8000 và tài liệu API tại http://127.0.0.1:8000/docs.
 
-Đặt `JWT_SECRET` trong file `.env` thành chuỗi ngẫu nhiên dài tối thiểu 32 ký tự trước khi dùng ngoài demo. Không commit file `.env`.
+Đặt `JWT_SECRET` trong file `.env` thành chuỗi ngẫu nhiên riêng dài tối thiểu 32 ký tự. Khi triển khai production, đặt thêm `APP_ENV=production`; ứng dụng sẽ từ chối khởi động nếu còn dùng secret mặc định hoặc giá trị placeholder trong `.env.example`. Khi chạy demo/local có thể giữ môi trường mặc định, nhưng không dùng secret mặc định cho dữ liệu thật. Không commit file `.env`.
+
+## Triển khai production
+
+Cấu hình Render trong `render.yaml` đặt `APP_ENV=production`, tự sinh `JWT_SECRET` và tắt nạp tài khoản demo. Khi triển khai ở nền tảng khác, cũng phải đặt `APP_ENV=production` và cung cấp secret riêng dài tối thiểu 32 ký tự.
+
+Lưu ý: cấu hình Render hiện tại dùng `DATABASE_PATH=/tmp/health_tracker.db` trên gói free; thư mục `/tmp` không phải lưu trữ bền vững và dữ liệu có thể mất khi dịch vụ khởi động lại hoặc triển khai lại. Cấu hình này chỉ phù hợp demo với dữ liệu giả lập. Trước khi lưu dữ liệu thật, phải chuyển sang database/lưu trữ bền vững, có backup và kiểm tra khôi phục.
 
 ## Tạo tài khoản demo (dữ liệu giả lập)
-Trong terminal thứ hai:
+
+Ứng dụng không tự tạo tài khoản demo khi khởi động. Đây là mặc định an toàn để tránh tài khoản quản trị có mật khẩu mẫu xuất hiện trên môi trường triển khai.
+
+Chỉ bật dữ liệu demo trên máy local/trình diễn bằng cách đặt trong file `.env`:
+
+```env
+SEED_DEMO_DATA=1
+```
+
+Sau đó khởi động lại ứng dụng. Hoặc tạo dữ liệu demo một lần bằng lệnh:
 
 ```powershell
 python -m app.seed_demo
 ```
+
+Khi triển khai production, giữ `SEED_DEMO_DATA=0` hoặc không khai báo biến này. Không sử dụng các tài khoản demo bên dưới trên hệ thống có dữ liệu thật.
 
 Tài khoản:
 - Admin: `admin_demo` / `AdminDemo!2026`
@@ -52,7 +69,7 @@ Chỉ dùng các tài khoản và dữ liệu này để trình diễn. Đổi m
 | Auth | `POST /api/auth/register`, `POST /api/auth/login` |
 | Hồ sơ | `GET/PUT /api/profile` |
 | Chỉ số | `GET/POST /api/metrics`, `DELETE /api/metrics/{id}`, `POST /api/metrics/import-csv` |
-| Ngưỡng/cảnh báo | `GET/POST /api/thresholds`, `GET /api/alerts` |
+| Ngưỡng/cảnh báo | `GET/POST /api/thresholds`, `GET /api/alerts`, `GET /api/alerts/history`, `PATCH /api/alerts/{id}/acknowledge` |
 | Mục tiêu | `GET/POST /api/goals` |
 | AI xu hướng | `GET /api/analytics/trends?metric=weight&period=week` (day/week/month/all) |
 | Nhắc nhở | `GET/POST /api/reminders`, `DELETE /api/reminders/{id}` |
@@ -117,3 +134,10 @@ python scripts/benchmark_algorithms.py --data path/to/data_en.csv
 ```
 
 Script dùng cùng một phép chia train/test, cùng 2.000 mẫu test cố định cho mô hình Naive Bayes hiện tại, Bernoulli Naive Bayes và Multinomial Naive Bayes. Dữ liệu gốc không bị sửa.
+
+## Chạy demo bằng GitHub Codespaces
+
+1. Trên trang repository chọn **Code → Codespaces → Create codespace on main**.
+2. Chờ cài thư viện; ứng dụng tự chạy ở cổng 8000 (tab **Ports**).
+
+Giới hạn: đây là bản demo, không dùng cho dữ liệu sức khỏe thật. Cấu hình Render hiện lưu SQLite ở `/tmp`, dữ liệu sẽ mất khi dịch vụ khởi động lại.

@@ -47,7 +47,7 @@ trieu_chung,fainting,ngất
 trieu_chung,hostile behavior,hành vi gây hấn
 trieu_chung,drug abuse,lạm dụng chất gây nghiện
 trieu_chung,sharp abdominal pain,"đau bụng dữ dội, đau nhói"
-trieu_chung,feeling ill,cảm giác mệt mỏi hoặc khó chịu
+trieu_chung,feeling ill,cảm thấy không khỏe
 trieu_chung,vomiting,nôn
 trieu_chung,headache,đau đầu
 trieu_chung,nausea,buồn nôn
@@ -74,7 +74,7 @@ trieu_chung,hand or finger stiffness or tightness,cứng hoặc căng tức bàn
 trieu_chung,wrist stiffness or tightness,cứng hoặc căng tức cổ tay
 trieu_chung,lip swelling,sưng môi
 trieu_chung,toothache,đau răng
-trieu_chung,abnormal appearing skin,Bất thường có vẻ da
+trieu_chung,abnormal appearing skin,da có biểu hiện bất thường
 trieu_chung,skin lesion,tổn thương da
 trieu_chung,acne or pimples,mụn trứng cá
 trieu_chung,dry lips,khô môi
@@ -90,7 +90,7 @@ trieu_chung,pain in eye,đau mắt
 trieu_chung,eye moves abnormally,vận động mắt bất thường
 trieu_chung,abnormal movement of eyelid,cử động mí mắt bất thường
 trieu_chung,foreign body sensation in eye,cảm giác có dị vật trong mắt
-trieu_chung,irregular appearing scalp,Không đều có vẻ da đầu
+trieu_chung,irregular appearing scalp,da đầu có biểu hiện bất thường
 trieu_chung,swollen lymph nodes,sưng hạch bạch huyết
 trieu_chung,back pain,đau lưng
 trieu_chung,neck pain,đau cổ
@@ -107,26 +107,26 @@ trieu_chung,restlessness,"bồn chồn, không yên"
 trieu_chung,symptoms of infants,triệu chứng bất thường ở trẻ sơ sinh
 trieu_chung,wheezing,thở khò khè
 trieu_chung,peripheral edema,phù ngoại biên
-trieu_chung,neck mass,Cổ khối
+trieu_chung,neck mass,khối bất thường ở cổ
 trieu_chung,ear pain,đau tai
 trieu_chung,jaw swelling,sưng hàm
 trieu_chung,mouth dryness,khô miệng
-trieu_chung,neck swelling,Cổ sưng
+trieu_chung,neck swelling,sưng vùng cổ
 trieu_chung,knee pain,đau đầu gối
 trieu_chung,foot or toe pain,đau bàn chân hoặc ngón chân
 trieu_chung,bowlegged or knock-kneed,chân vòng kiềng hoặc chân chữ X
-trieu_chung,ankle pain,Mắt cá chân đau
+trieu_chung,ankle pain,đau mắt cá chân
 trieu_chung,bones are painful,đau xương
-trieu_chung,knee weakness,Đầu gối yếu
+trieu_chung,knee weakness,yếu đầu gối
 trieu_chung,elbow pain,đau khuỷu tay
-trieu_chung,knee swelling,Đầu gối sưng
+trieu_chung,knee swelling,sưng đầu gối
 trieu_chung,skin moles,nốt ruồi trên da
-trieu_chung,knee lump or mass,Đầu gối khối u/cục or khối
+trieu_chung,knee lump or mass,khối u hoặc cục ở đầu gối
 trieu_chung,weight gain,tăng cân
 trieu_chung,problems with movement,khó khăn khi vận động
-trieu_chung,knee stiffness or tightness,Đầu gối cứng or căng tức
+trieu_chung,knee stiffness or tightness,cứng hoặc căng tức đầu gối
 trieu_chung,leg swelling,sưng chân
-trieu_chung,foot or toe swelling,Bàn chân or ngón chân sưng
+trieu_chung,foot or toe swelling,sưng bàn chân hoặc ngón chân
 trieu_chung,heartburn,ợ nóng
 trieu_chung,smoking problems,vấn đề liên quan đến hút thuốc
 trieu_chung,muscle pain,đau cơ
@@ -136,8 +136,8 @@ trieu_chung,problems with shape or size of breast,bất thường về hình d�
 trieu_chung,underweight,thiếu cân
 trieu_chung,difficulty eating,khó ăn
 trieu_chung,scanty menstrual flow,lượng kinh nguyệt ít
-trieu_chung,vaginal pain,Âm đạo đau
-trieu_chung,vaginal redness,Âm đạo đỏ
+trieu_chung,vaginal pain,đau âm đạo
+trieu_chung,vaginal redness,đỏ âm đạo
 trieu_chung,vulvar irritation,kích ứng âm hộ
 trieu_chung,weakness,yếu sức
 trieu_chung,decreased heart rate,nhịp tim chậm
@@ -148,7 +148,7 @@ trieu_chung,plugged feeling in ear,cảm giác tắc hoặc bí tai
 trieu_chung,itchy ear(s),ngứa tai
 trieu_chung,frontal headache,đau đầu vùng trán
 trieu_chung,fluid in ear,dịch trong tai
-trieu_chung,neck stiffness or tightness,Cổ cứng or căng tức
+trieu_chung,neck stiffness or tightness,cứng hoặc căng tức cổ
 trieu_chung,spots or clouds in vision,đốm hoặc vùng mờ trong tầm nhìn
 trieu_chung,eye redness,đỏ mắt
 trieu_chung,lacrimation,chảy nước mắt
@@ -157,8 +157,8 @@ trieu_chung,blindness,mù
 trieu_chung,eye burns or stings,cảm giác nóng rát hoặc châm chích ở mắt
 trieu_chung,itchy eyelid,ngứa mí mắt
 trieu_chung,feeling cold,cảm thấy lạnh
-trieu_chung,decreased appetite,giảm cảm giác thèm ăn
-trieu_chung,excessive appetite,Quá mức cảm giác thèm ăn
+trieu_chung,decreased appetite,"chán ăn, giảm thèm ăn"
+trieu_chung,excessive appetite,thèm ăn quá mức
 trieu_chung,excessive anger,tức giận quá mức
 trieu_chung,loss of sensation,mất cảm giác
 trieu_chung,focal weakness,yếu một vùng cơ thể
@@ -188,11 +188,11 @@ trieu_chung,unusual color or odor to urine,nước tiểu đổi màu hoặc có
 trieu_chung,kidney mass,khối bất thường ở thận
 trieu_chung,swollen abdomen,bụng chướng
 trieu_chung,symptoms of prostate,triệu chứng bất thường ở tuyến tiền liệt
-trieu_chung,leg stiffness or tightness,Chân cứng or căng tức
+trieu_chung,leg stiffness or tightness,cứng hoặc căng tức chân
 trieu_chung,difficulty breathing,khó thở
 trieu_chung,rib pain,đau xương sườn
 trieu_chung,joint pain,đau khớp
-trieu_chung,muscle stiffness or tightness,Cơ cứng or căng tức
+trieu_chung,muscle stiffness or tightness,cứng hoặc căng tức cơ
 trieu_chung,pallor,da xanh xao
 trieu_chung,hand or finger lump or mass,khối bất thường ở bàn tay hoặc ngón tay
 trieu_chung,chills,ớn lạnh
@@ -207,14 +207,14 @@ trieu_chung,coughing up sputum,ho khạc đờm
 trieu_chung,seizures,co giật
 trieu_chung,delusions or hallucinations,hoang tưởng hoặc ảo giác
 trieu_chung,shoulder cramps or spasms,chuột rút hoặc co thắt cơ vai
-trieu_chung,joint stiffness or tightness,Khớp cứng or căng tức
+trieu_chung,joint stiffness or tightness,cứng hoặc căng tức khớp
 trieu_chung,pain or soreness of breast,đau hoặc căng tức vú
 trieu_chung,excessive urination at night,tiểu đêm nhiều
 trieu_chung,bleeding from eye,chảy máu ở mắt
 trieu_chung,rectal bleeding,chảy máu trực tràng
 trieu_chung,constipation,táo bón
 trieu_chung,temper problems,khó kiểm soát tính khí
-trieu_chung,coryza,viêm long mũi hoặc sổ mũi
+trieu_chung,coryza,sổ mũi
 trieu_chung,wrist weakness,yếu cổ tay
 trieu_chung,eye strain,mỏi mắt
 trieu_chung,hemoptysis,ho ra máu
@@ -222,10 +222,10 @@ trieu_chung,lymphedema,phù bạch huyết
 trieu_chung,skin on leg or foot looks infected,da chân hoặc bàn chân có dấu hiệu nhiễm trùng
 trieu_chung,allergic reaction,phản ứng dị ứng
 trieu_chung,congestion in chest,cảm giác nghẹt hoặc nặng tức ngực
-trieu_chung,muscle swelling,Cơ sưng
+trieu_chung,muscle swelling,sưng cơ
 trieu_chung,pus in urine,nước tiểu có mủ
 trieu_chung,abnormal size or shape of ear,kích thước hoặc hình dạng tai bất thường
-trieu_chung,low back weakness,Dưới/thắt lưng yếu
+trieu_chung,low back weakness,yếu vùng thắt lưng
 trieu_chung,sleepiness,buồn ngủ
 trieu_chung,apnea,ngưng thở
 trieu_chung,abnormal breathing sounds,tiếng thở bất thường
@@ -237,7 +237,7 @@ trieu_chung,absence of menstruation,vô kinh
 trieu_chung,pulling at ears,thường xuyên kéo hoặc giật tai
 trieu_chung,gum pain,đau lợi
 trieu_chung,redness in ear,đỏ tai
-trieu_chung,fluid retention,Dịch ứ/giữ lại
+trieu_chung,fluid retention,"giữ nước, ứ dịch"
 trieu_chung,flu-like syndrome,hội chứng giống cúm
 trieu_chung,sinus congestion,nghẹt xoang
 trieu_chung,painful sinuses,đau vùng xoang
@@ -246,10 +246,10 @@ trieu_chung,recent pregnancy,mới mang thai hoặc vừa trải qua thai kỳ
 trieu_chung,uterine contractions,cơn co tử cung
 trieu_chung,burning chest pain,đau rát ngực
 trieu_chung,back cramps or spasms,chuột rút hoặc co thắt cơ lưng
-trieu_chung,stiffness all over,Cứng toàn thân khắp
+trieu_chung,stiffness all over,cứng toàn thân
 trieu_chung,"muscle cramps, contractures, or spasms","chuột rút, co cứng hoặc co thắt cơ"
 trieu_chung,low back cramps or spasms,chuột rút hoặc co thắt cơ vùng thắt lưng
-trieu_chung,back mass or lump,Lưng khối or khối u/cục
+trieu_chung,back mass or lump,khối u hoặc cục ở lưng
 trieu_chung,nosebleed,chảy máu cam
 trieu_chung,long menstrual periods,kỳ kinh kéo dài
 trieu_chung,heavy menstrual flow,kinh nguyệt ra nhiều
@@ -259,7 +259,7 @@ trieu_chung,infertility,vô sinh
 trieu_chung,frequent menstruation,kinh nguyệt xuất hiện thường xuyên
 trieu_chung,sweating,đổ mồ hôi
 trieu_chung,mass on eyelid,khối bất thường ở mí mắt
-trieu_chung,swollen eye,Sưng mắt
+trieu_chung,swollen eye,sưng mắt
 trieu_chung,eyelid swelling,sưng mí mắt
 trieu_chung,eyelid lesion or rash,tổn thương hoặc phát ban ở mí mắt
 trieu_chung,unwanted hair,rậm lông không mong muốn
@@ -271,25 +271,25 @@ trieu_chung,nailbiting,cắn móng tay
 trieu_chung,"skin dryness, peeling, scaliness, or roughness","da khô, bong tróc, có vảy hoặc sần sùi"
 trieu_chung,skin on arm or hand looks infected,da cánh tay hoặc bàn tay có dấu hiệu nhiễm trùng
 trieu_chung,skin irritation,kích ứng da
-trieu_chung,itchy scalp,Ngứa da đầu
-trieu_chung,hip swelling,Hông sưng
+trieu_chung,itchy scalp,ngứa da đầu
+trieu_chung,hip swelling,sưng vùng hông
 trieu_chung,incontinence of stool,đại tiện không tự chủ
 trieu_chung,foot or toe cramps or spasms,chuột rút hoặc co thắt cơ bàn chân hoặc ngón chân
 trieu_chung,warts,mụn cóc
 trieu_chung,bumps on penis,nốt hoặc sẩn bất thường ở dương vật
 trieu_chung,too little hair,thưa tóc hoặc lông
-trieu_chung,foot or toe lump or mass,Bàn chân or ngón chân khối u/cục or khối
+trieu_chung,foot or toe lump or mass,khối u hoặc cục ở bàn chân hoặc ngón chân
 trieu_chung,skin rash,phát ban
 trieu_chung,mass or swelling around the anus,khối bất thường hoặc sưng quanh hậu môn
-trieu_chung,low back swelling,Dưới/thắt lưng sưng
+trieu_chung,low back swelling,sưng vùng thắt lưng
 trieu_chung,ankle swelling,sưng mắt cá chân
-trieu_chung,hip lump or mass,Hông khối u/cục or khối
+trieu_chung,hip lump or mass,khối u hoặc cục ở hông
 trieu_chung,drainage in throat,dịch tiết hoặc chảy dịch ở họng
 trieu_chung,dry or flaky scalp,da đầu khô hoặc bong vảy
 trieu_chung,premenstrual tension or irritability,căng thẳng hoặc dễ cáu gắt trước kỳ kinh
 trieu_chung,feeling hot,cảm thấy nóng
 trieu_chung,feet turned in,bàn chân xoay vào trong
-trieu_chung,foot or toe stiffness or tightness,Bàn chân or ngón chân cứng or căng tức
+trieu_chung,foot or toe stiffness or tightness,cứng hoặc căng tức bàn chân hoặc ngón chân
 trieu_chung,pelvic pressure,cảm giác nặng tức vùng chậu
 trieu_chung,elbow swelling,sưng khuỷu tay
 trieu_chung,elbow stiffness or tightness,cứng hoặc căng tức khuỷu tay
@@ -305,10 +305,10 @@ trieu_chung,irregular belly button,rốn có hình dạng bất thường
 trieu_chung,swollen tongue,sưng lưỡi
 trieu_chung,lip sore,tổn thương hoặc loét môi
 trieu_chung,vulvar sore,tổn thương hoặc loét âm hộ
-trieu_chung,hip stiffness or tightness,Hông cứng or căng tức
-trieu_chung,mouth pain,Miệng đau
+trieu_chung,hip stiffness or tightness,cứng hoặc căng tức hông
+trieu_chung,mouth pain,đau miệng
 trieu_chung,arm weakness,yếu cánh tay
-trieu_chung,leg lump or mass,Chân khối u/cục or khối
+trieu_chung,leg lump or mass,khối u hoặc cục ở chân
 trieu_chung,disturbance of smell or taste,rối loạn khứu giác hoặc vị giác
 trieu_chung,discharge in stools,dịch nhầy hoặc dịch bất thường trong phân
 trieu_chung,penis pain,đau dương vật
@@ -327,7 +327,7 @@ trieu_chung,knee cramps or spasms,chuột rút hoặc co thắt cơ vùng đầu
 trieu_chung,premature ejaculation,xuất tinh sớm
 trieu_chung,leg weakness,yếu chân
 trieu_chung,posture problems,vấn đề về tư thế
-trieu_chung,bleeding in mouth,Chảy máu in miệng
+trieu_chung,bleeding in mouth,chảy máu trong miệng
 trieu_chung,tongue bleeding,chảy máu lưỡi
 trieu_chung,change in skin mole size or color,thay đổi kích thước hoặc màu sắc nốt ruồi
 trieu_chung,penis redness,đỏ dương vật
@@ -354,28 +354,28 @@ trieu_chung,hesitancy,khó bắt đầu tiểu
 trieu_chung,elbow lump or mass,khối bất thường ở khuỷu tay
 trieu_chung,muscle weakness,yếu cơ
 trieu_chung,throat redness,đỏ họng
-trieu_chung,joint swelling,Khớp sưng
+trieu_chung,joint swelling,sưng khớp
 trieu_chung,tongue pain,đau lưỡi
 trieu_chung,redness in or around nose,đỏ ở mũi hoặc vùng quanh mũi
 trieu_chung,wrinkles on skin,nếp nhăn trên da
-trieu_chung,foot or toe weakness,Bàn chân or ngón chân yếu
+trieu_chung,foot or toe weakness,yếu bàn chân hoặc ngón chân
 trieu_chung,hand or finger cramps or spasms,chuột rút hoặc co thắt cơ bàn tay hoặc ngón tay
-trieu_chung,back stiffness or tightness,Lưng cứng or căng tức
+trieu_chung,back stiffness or tightness,cứng hoặc căng tức lưng
 trieu_chung,wrist lump or mass,khối bất thường ở cổ tay
-trieu_chung,skin pain,Da đau
-trieu_chung,low back stiffness or tightness,Dưới/thắt lưng cứng or căng tức
+trieu_chung,skin pain,đau da
+trieu_chung,low back stiffness or tightness,cứng hoặc căng tức vùng thắt lưng
 trieu_chung,low urine output,lượng nước tiểu ít
 trieu_chung,skin on head or neck looks infected,da đầu hoặc vùng cổ có dấu hiệu nhiễm trùng
 trieu_chung,stuttering or stammering,nói lắp
 trieu_chung,problems with orgasm,khó đạt cực khoái
 trieu_chung,nose deformity,dị dạng mũi
 trieu_chung,lump over jaw,khối bất thường vùng hàm
-trieu_chung,sore in nose,Đau/loét in mũi
-trieu_chung,hip weakness,Hông yếu
-trieu_chung,back swelling,Lưng sưng
-trieu_chung,ankle stiffness or tightness,Mắt cá chân cứng or căng tức
-trieu_chung,ankle weakness,Mắt cá chân yếu
-trieu_chung,neck weakness,Cổ yếu
+trieu_chung,sore in nose,đau hoặc loét trong mũi
+trieu_chung,hip weakness,yếu hông
+trieu_chung,back swelling,sưng lưng
+trieu_chung,ankle stiffness or tightness,cứng hoặc căng tức mắt cá chân
+trieu_chung,ankle weakness,yếu mắt cá chân
+trieu_chung,neck weakness,yếu cổ
 benh,panic disorder,Rối loạn hoảng sợ
 benh,vocal cord polyp,Polyp dây thanh
 benh,turner syndrome,Hội chứng Turner
@@ -693,7 +693,7 @@ benh,kidney failure,Suy thận
 benh,fracture of the neck,Gãy xương cổ
 benh,muscle spasm,Co thắt cơ
 benh,hemophilia,Bệnh máu khó đông
-benh,hyperosmotic hyperketotic state,Tình trạng tăng áp lực thẩm thấu tăng đường huyết
+benh,hyperosmotic hyperketotic state,Tăng đường huyết tăng áp lực thẩm thấu
 benh,peritonsillar abscess,Áp-xe quanh amidan
 benh,gastroparesis,Liệt dạ dày
 benh,itching of unknown cause,Ngứa chưa rõ nguyên nhân
@@ -735,7 +735,7 @@ benh,lung cancer,Ung thư phổi
 benh,primary kidney disease,Bệnh thận nguyên phát
 benh,uterine cancer,Ung thư tử cung
 benh,dry eye of unknown cause,Khô mắt chưa rõ nguyên nhân
-benh,fibrocystic breast disease,Bệnh xơ nang tuyến vú
+benh,fibrocystic breast disease,Thay đổi xơ nang tuyến vú (lành tính)
 benh,fungal infection of the hair,Nhiễm nấm tóc
 benh,tooth abscess,Áp-xe răng
 benh,envenomation from spider or animal bite,Nhiễm độc do nhện hoặc động vật cắn
@@ -769,12 +769,12 @@ benh,vaginismus,Co thắt âm đạo
 benh,systemic lupus erythematosis (sle),Lupus ban đỏ hệ thống (SLE)
 benh,premature ovarian failure,Suy buồng trứng sớm
 benh,thoracic outlet syndrome,Hội chứng lối thoát lồng ngực
-benh,ganglion cyst,U nang hạch
+benh,ganglion cyst,Nang bao hoạt dịch (nang hạch gân)
 benh,dislocation of the knee,Trật khớp gối
 benh,crohn disease,Bệnh Crohn
 benh,postoperative infection,Nhiễm trùng sau phẫu thuật
 benh,folate deficiency,Thiếu folat
-benh,fluid overload,Quá tải dịch
+benh,fluid overload,Quá tải thể tích dịch
 benh,atrial flutter,Cuồng nhĩ
 benh,skin disorder,Bệnh lý da
 benh,floaters,Ruồi bay trước mắt
@@ -928,8 +928,8 @@ benh,hypovolemia,Giảm thể tích tuần hoàn
 benh,schizophrenia,Tâm thần phân liệt
 benh,knee ligament or meniscus tear,Rách dây chằng hoặc sụn chêm khớp gối
 benh,endocarditis,Viêm nội tâm mạc
-benh,sepsis,Nhiễm khuẩn huyết
-benh,heat stroke,Sốc nhiệt
+benh,sepsis,Nhiễm trùng huyết
+benh,heat stroke,Say nóng (đột quỵ nhiệt)
 benh,cholecystitis,Viêm túi mật
 benh,cardiac arrest,Ngừng tim
 benh,cardiomyopathy,Bệnh cơ tim
@@ -955,7 +955,7 @@ benh,post-traumatic stress disorder (ptsd),Rối loạn căng thẳng sau sang c
 benh,kidney cancer,Ung thư thận
 benh,vulvar cancer,Ung thư âm hộ
 benh,blepharitis,Viêm bờ mi
-benh,celiac disease,Bệnh không dung nạp gluten (celiac)
+benh,celiac disease,Bệnh celiac (không dung nạp gluten)
 benh,cystitis,Viêm bàng quang
 benh,sickle cell anemia,Thiếu máu hồng cầu hình liềm
 benh,subconjunctival hemorrhage,Xuất huyết dưới kết mạc
@@ -987,7 +987,7 @@ benh,heat exhaustion,Kiệt sức do nóng
 benh,psychotic disorder,Rối loạn loạn thần
 benh,frostbite,Bỏng lạnh
 benh,atrophy of the corpus cavernosum,Teo thể hang dương vật
-benh,smoking or tobacco addiction,Nghiện thuốc lá hoặc thuốc lá
+benh,smoking or tobacco addiction,Nghiện thuốc lá (nicotin)
 benh,sprain or strain,Bong gân hoặc căng cơ
 benh,essential tremor,Run vô căn
 benh,open wound of the ear,Vết thương hở ở tai
@@ -1014,7 +1014,7 @@ benh,dislocation of the vertebra,Trật đốt sống
 benh,phimosis,Hẹp bao quy đầu
 benh,hyperemesis gravidarum,Nôn nghén nặng
 benh,pregnancy,Mang thai
-benh,thalassemia,Bệnh tan máu bẩm sinh
+benh,thalassemia,Thalassemia (tan máu bẩm sinh)
 benh,placenta previa,Nhau tiền đạo
 benh,epidural hemorrhage,Xuất huyết ngoài màng cứng
 benh,septic arthritis,Viêm khớp nhiễm khuẩn
@@ -1063,7 +1063,7 @@ benh,injury to the spinal cord,Chấn thương tủy sống
 benh,nasal polyp,Polyp mũi
 benh,lichen simplex,Viêm da dạng lichen mạn tính
 benh,trichiasis,Lông quặm
-benh,acariasis,Bệnh do ve/ghẻ ký sinh
+benh,acariasis,"Bệnh do ve, mạt ký sinh"
 benh,colorectal cancer,Ung thư đại trực tràng
 benh,skin pigmentation disorder,Rối loạn sắc tố da
 benh,factitious disorder,Rối loạn giả bệnh

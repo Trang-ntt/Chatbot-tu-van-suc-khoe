@@ -1,28 +1,226 @@
 ﻿en,cach_noi
-fever,sốt cao; nóng người; người nóng; sốt nhẹ
-cough,ho khan; ho có đờm; bị ho
-sore throat,đau họng; rát họng; ngứa họng
-headache,đau đầu; nhức đầu; đau nửa đầu
-shortness of breath,khó thở; hụt hơi; thở không ra hơi
-nasal congestion,nghẹt mũi; tắc mũi
-chills,ớn lạnh; rét run; run vì lạnh
-fatigue,mệt mỏi; kiệt sức; uể oải
-nausea,buồn nôn; nôn nao
-vomiting,nôn; ói
-diarrhea,tiêu chảy; đi ngoài phân lỏng
-dizziness,chóng mặt; hoa mắt
-chest pain,đau ngực; tức ngực
-abdominal pain,đau bụng; đau vùng bụng
-back pain,đau lưng; nhức lưng
-muscle pain,đau cơ; nhức mỏi cơ
-joint pain,đau khớp; nhức khớp
-runny nose,sổ mũi; chảy nước mũi
-sneezing,hắt hơi; nhảy mũi
-wheezing,thở khò khè; khò khè
-palpitations,tim đập nhanh; đánh trống ngực; hồi hộp
-insomnia,mất ngủ; khó ngủ
-itching of skin,ngứa da; ngứa ngáy
-weakness,yếu sức; cảm thấy yếu
-decreased appetite,chán ăn; ăn không ngon
-heartburn,ợ nóng; nóng rát ngực
-constipation,táo bón; khó đi ngoài
+fever,sốt cao; sốt nhẹ; sốt về chiều; nóng người; người nóng; người nóng ran; nóng ran; nóng sốt; phát sốt; lên cơn sốt; bị sốt; sốt li bì; nhiệt độ cao; sốt 38; sốt 39; sốt 40
+feeling hot,thấy nóng trong người; nóng trong người; bứt rứt nóng; người bừng nóng
+chills,ớn lạnh; rét run; run vì lạnh; lạnh run; gai rét; run cầm cập; rùng mình ớn lạnh
+feeling cold,sợ lạnh; người lạnh; chân tay lạnh; lạnh người
+cough,ho khan; ho có đờm; bị ho; ho dai dẳng; ho kéo dài; ho từng cơn; ho sù sụ; ho nhiều; ho húng hắng; ho về đêm
+coughing up sputum,ho ra đờm; khạc đờm; ho có đờm; khạc ra đờm; đờm nhiều; đờm đặc
+pus in sputum,đờm vàng; đờm xanh; đờm có mủ
+hemoptysis,ho ra máu; khạc ra máu; ho có máu; đờm lẫn máu; ho khạc máu
+sore throat,đau họng; rát họng; ngứa họng; đau rát cổ họng; viêm họng; họng đau; nuốt đau họng; họng rát; đau cổ họng; họng khô rát
+throat redness,họng đỏ; đỏ họng; họng sưng đỏ
+swollen or red tonsils,amidan sưng; amidan đỏ; sưng amidan; viêm amidan; amidan có mủ
+hoarse voice,khàn tiếng; khàn giọng; mất tiếng; giọng khàn; bị khàn tiếng
+difficulty in swallowing,nuốt khó; nuốt đau; vướng khi nuốt; nuốt nghẹn; nghẹn khi ăn; nuốt vướng
+nasal congestion,nghẹt mũi; tắc mũi; ngạt mũi; nghẹt mũi; mũi bị nghẹt; nghẹn mũi; mũi tắc
+coryza,sổ mũi; chảy nước mũi; chảy mũi; mũi chảy nước; nước mũi chảy; mũi sổ nước; chảy dịch mũi
+sneezing,hắt hơi; nhảy mũi; hắt xì; hắt xì hơi; hắt xì liên tục
+sinus congestion,nghẹt xoang; tắc xoang; xoang bị nghẹt
+painful sinuses,đau xoang; nhức xoang; đau vùng xoang; đau nhức vùng mặt trán
+shortness of breath,khó thở; hụt hơi; thở không ra hơi; thở dốc; thở không nổi; hơi thở ngắn; hụt hơi khi leo cầu thang; thở gấp; thở hổn hển; hổn hển; ngộp thở; hít thở khó
+difficulty breathing,khó thở; thở khó khăn; thở rất khó; không thở được; khó hít thở
+breathing fast,thở nhanh; thở gấp; nhịp thở nhanh
+wheezing,thở khò khè; khò khè; thở rít; thở có tiếng rít; thở ra tiếng khò khè; khò khè khi thở
+hurts to breath,đau khi hít thở; đau khi thở; đau khi hít sâu; hít sâu thì đau
+sharp chest pain,đau nhói ngực; đau ngực nhói; nhói ở ngực; đau nhói vùng ngực; đau ngực trái; đau ngực phải; đau tức ngực
+chest tightness,tức ngực; nặng ngực; ngực nặng; thắt ngực; ngực bị đè nặng; ngực như bị ép; ngực bị bó chặt; nặng tức ngực
+burning chest pain,nóng rát ngực; rát ngực; ngực nóng rát; nóng rát sau xương ức
+congestion in chest,tức nặng ngực khi ho; nghẹt ngực; nặng ngực khi thở; ngực nghẹt
+palpitations,tim đập nhanh; đánh trống ngực; hồi hộp; tim đập thình thịch; tim đập mạnh; tim đập loạn; tim đập dồn dập; tim hồi hộp; tim đập nhanh bất thường; tim đập rộn
+irregular heartbeat,tim đập không đều; nhịp tim không đều; loạn nhịp; tim đập lỡ nhịp; rối loạn nhịp tim; bỏ nhịp
+increased heart rate,tim đập nhanh; nhịp tim nhanh; mạch nhanh
+decreased heart rate,nhịp tim chậm; mạch chậm; tim đập chậm
+dizziness,chóng mặt; hoa mắt; choáng váng; xây xẩm; quay cuồng; đầu óc quay cuồng; choáng; hoa mắt chóng mặt; thấy xây xẩm; chóng mặt xoay vòng; đứng dậy bị choáng
+fainting,ngất; ngất xỉu; xỉu; ngã quỵ; mất ý thức thoáng qua; ngất đi; sắp ngất; thấy sắp xỉu
+headache,đau đầu; nhức đầu; đau nửa đầu; đầu đau; nhức đầu dữ dội; đau đầu âm ỉ; đau đầu từng cơn; đau như búa bổ; đau đầu như bị siết; đau cả đầu; bị đau đầu; đau đầu nhiều
+frontal headache,đau trán; nhức trán; đau đầu vùng trán
+facial pain,đau mặt; đau nhức mặt
+insomnia,mất ngủ; khó ngủ; trằn trọc; ngủ không được; thức trắng đêm; ngủ không ngon; khó đi vào giấc ngủ; ngủ chập chờn; hay thức giấc; mất ngủ kéo dài
+sleepiness,buồn ngủ; ngủ gà ngủ gật; ngủ li bì; lơ mơ buồn ngủ; ngủ nhiều; hay buồn ngủ; ngủ gật ban ngày
+fatigue,mệt mỏi; kiệt sức; uể oải; mệt; mệt lả; người mệt; mệt rã rời; thấy mệt; bơ phờ; không có sức; mệt nhiều; đuối sức; lờ đờ; rã rời; người rã rời; mệt người
+weakness,yếu sức; cảm thấy yếu; người yếu; yếu người; người không có sức; yếu ớt; người yếu đi; cơ thể suy nhược; suy nhược
+feeling ill,thấy không khỏe; không khỏe; khó chịu trong người; người khó chịu; khó ở; thấy khó ở; trong người không khỏe; trong người khó chịu; ốm
+ache all over,đau nhức toàn thân; đau mỏi toàn thân; ê ẩm toàn thân; đau khắp người; nhức mỏi khắp người; đau nhức mình mẩy; đau mình mẩy; ê ẩm người; nhức mỏi cơ thể; đau nhức cơ thể; người ê ẩm; mỏi nhừ
+muscle pain,đau cơ; nhức mỏi cơ; đau bắp thịt; nhức cơ; mỏi cơ; đau bắp tay; đau bắp chân
+joint pain,đau khớp; nhức khớp; đau các khớp; đau nhức khớp; khớp đau; nhức mỏi khớp; đau khớp gối; khớp nhức
+nausea,buồn nôn; nôn nao; muốn nôn; thấy buồn nôn; cảm giác buồn nôn; khó chịu bụng muốn nôn; nôn nôn; lợm giọng; lợm
+vomiting,nôn; ói; nôn mửa; nôn ói; ói mửa; bị nôn; bị ói; nôn liên tục; nôn nhiều; nôn thốc; mửa
+vomiting blood,nôn ra máu; ói ra máu; nôn máu; ói máu; nôn có máu; nôn ra dịch có máu; nôn ra máu đen; nôn ra máu đỏ tươi
+diarrhea,tiêu chảy; đi ngoài phân lỏng; đi ngoài lỏng; phân lỏng; đi tiêu lỏng; đi cầu lỏng; đi ngoài nhiều lần; tiêu lỏng; tào tháo đuổi; đi lỏng; đi tả; đi ngoài ra nước; phân nát
+constipation,táo bón; khó đi ngoài; đi ngoài khó; mấy ngày chưa đi ngoài; đi cầu khó; phân khô cứng; đi ngoài khô; ít đi ngoài; không đi ngoài được; bí đại tiện
+blood in stool,đi ngoài ra máu; phân có máu; máu trong phân; đi cầu ra máu; đi tiêu ra máu; phân dính máu
+melena,phân đen; đi ngoài phân đen; phân đen như bã cà phê; phân đen như nhựa đường; đi cầu phân đen
+rectal bleeding,chảy máu hậu môn; ra máu hậu môn; chảy máu trực tràng; đi ngoài ra máu tươi; máu tươi ở hậu môn
+heartburn,ợ nóng; nóng rát ngực; ợ chua; nóng rát dạ dày; nóng rát thượng vị; nóng rát cổ họng sau ăn; cồn ruột; ợ hơi chua; ợ chua nóng rát
+regurgitation,trào ngược; trào ngược dạ dày; trào thức ăn; ợ trớ; trào ngược thức ăn; thức ăn trào lên miệng
+stomach bloating,đầy bụng; chướng bụng; bụng đầy hơi; bụng căng chướng; bụng căng tức; bụng trướng; trướng bụng; ăn không tiêu; khó tiêu; đầy hơi
+flatulence,đầy hơi; trung tiện nhiều; xì hơi nhiều; hay đánh rắm; sình bụng; đánh rắm nhiều; sình hơi
+swollen abdomen,bụng to lên; bụng chướng to; bụng sưng to; bụng phình
+upper abdominal pain,đau thượng vị; đau bụng trên; đau vùng thượng vị; đau dạ dày; đau vùng dạ dày; đau bao tử; đau bụng phía trên; đau hố mỡ; đau trên rốn; đau quặn dạ dày; đau thượng vị khi đói; đau bụng vùng trên rốn
+lower abdominal pain,đau bụng dưới; đau vùng bụng dưới; đau dưới rốn; đau bụng dưới bên trái; đau bụng dưới bên phải; đau hạ vị; đau bụng vùng hạ vị; đau quặn bụng dưới; đau vùng bụng dưới rốn
+sharp abdominal pain,đau bụng dữ dội; đau bụng quặn; đau thắt bụng; đau quặn bụng; đau bụng từng cơn; đau bụng nhói; đau bụng cấp; đau bụng thắt từng cơn; đau bụng nhiều; đau bụng quặn thắt; đau quặn thắt bụng; đau bụng dữ
+burning abdominal pain,đau bụng rát; đau rát bụng; đau bụng nóng rát; đau rát thượng vị; bụng nóng rát
+side pain,đau hông sườn; đau mạn sườn; đau bên hông; đau sườn; đau hông lưng; đau một bên hông
+back pain,đau lưng; nhức lưng; đau mỏi lưng; đau lưng trên; đau vùng lưng; lưng đau; mỏi lưng
+low back pain,đau thắt lưng; đau lưng dưới; đau vùng thắt lưng; đau mỏi thắt lưng; lưng dưới đau; đau cột sống thắt lưng; đau eo lưng; đau lưng lan xuống chân
+neck pain,đau cổ; đau gáy; mỏi cổ; nhức gáy; đau vai gáy; đau cổ gáy; cổ gáy đau; cứng gáy đau
+neck stiffness or tightness,cứng cổ; cứng gáy; cổ cứng; gáy cứng; khó cử động cổ; không cúi cổ được; cứng cổ gáy
+shoulder pain,đau vai; nhức vai; mỏi vai; đau khớp vai; vai đau; đau vai gáy
+arm pain,đau tay; đau cánh tay; nhức tay; đau cẳng tay; tay đau; nhức cánh tay
+wrist pain,đau cổ tay; nhức cổ tay; cổ tay đau
+hand or finger pain,đau bàn tay; đau ngón tay; nhức ngón tay; ngón tay đau; đau các ngón tay
+leg pain,đau chân; đau cẳng chân; nhức chân; đau bắp chân; đau đùi; chân đau; đau chân lan xuống; nhức mỏi chân; đau chân khi đi
+knee pain,đau đầu gối; đau gối; nhức đầu gối; đầu gối đau; đau khớp gối; gối đau; đau gối khi đi
+hip pain,đau hông; đau khớp háng; đau khớp hông; đau vùng hông; đau háng; hông đau
+foot or toe pain,đau bàn chân; đau ngón chân; đau gót chân; đau lòng bàn chân; nhức chân; chân đau; đau gan bàn chân; đau gót; đau ngón chân cái
+ankle pain,đau cổ chân; đau mắt cá; nhức cổ chân; đau mắt cá chân; cổ chân đau
+"muscle cramps, contractures, or spasms",chuột rút; bị chuột rút; co rút cơ; vọp bẻ; vọp bẻ chân; cơ co rút; co cứng cơ; giật cơ; co thắt cơ
+leg cramps or spasms,chuột rút chân; vọp bẻ bắp chân; chuột rút bắp chân; chuột rút ở chân; chân bị chuột rút; chân co giật
+leg swelling,sưng chân; phù chân; chân sưng; chân phù; sưng cẳng chân; phù nề chân; phù hai chân; chân bị phù; chân bị sưng
+ankle swelling,sưng mắt cá; sưng cổ chân; phù mắt cá; phù cổ chân; sưng mắt cá chân; cổ chân sưng
+peripheral edema,phù chân tay; phù ngoại vi; phù mu bàn chân; phù hai bàn chân; phù mắt cá chân; phù nề
+joint swelling,sưng khớp; khớp sưng; sưng đau khớp; khớp sưng to; sưng các khớp
+joint stiffness or tightness,cứng khớp; khớp cứng; cứng khớp buổi sáng; khớp khó cử động; cứng khớp buổi sáng
+loss of sensation,mất cảm giác; tê bì; tê liệt cảm giác; mất cảm giác ở tay; mất cảm giác ở chân; tê mất cảm giác
+paresthesia,tê bì; tê bì tay chân; tê tay; tê chân; tê râm ran; kiến bò; châm chích; tê rần; tê rần tay; tê đầu ngón tay; ngứa ran; tê bì chân tay; tê buốt; tê cóng
+focal weakness,yếu một bên; yếu tay chân một bên; yếu liệt một bên; yếu nửa người; yếu một bên người; liệt nhẹ một bên; yếu một tay; yếu một chân; yếu liệt
+slurring words,nói ngọng; nói líu; nói lắp bắp; nói không rõ; nói khó; nói lè nhè; nói không rõ lời; nói ngọng bất thường; nói líu lưỡi
+difficulty speaking,khó nói; nói khó khăn; không nói được; không nói được rõ; nói khó khăn đột ngột
+disturbance of memory,hay quên; mất trí nhớ; suy giảm trí nhớ; trí nhớ kém; lú lẫn; quên trước quên sau; giảm trí nhớ; đãng trí; trí nhớ giảm sút
+seizures,co giật; lên cơn co giật; động kinh; giật toàn thân; lên cơn giật; cơn co giật; giật cứng; sùi bọt mép
+anxiety and nervousness,lo âu; lo lắng; căng thẳng; bồn chồn; hay lo; lo sợ; lo lắng quá mức; hồi hộp lo âu; thấy lo; lo lắng liên tục; sợ hãi; bất an
+depression,trầm cảm; buồn chán; chán nản; cảm thấy buồn; buồn bã kéo dài; thấy buồn; tuyệt vọng; mất hứng thú; không muốn làm gì; suy sụp tinh thần; trầm uất; vô vọng
+restlessness,không yên; bồn chồn; ngồi không yên; đứng ngồi không yên; kích động; bứt rứt
+excessive anger,cáu gắt; nóng tính; dễ cáu; dễ nổi nóng; hay cáu; dễ nổi cáu; cáu bẳn; khó kiểm soát cơn giận
+delusions or hallucinations,ảo giác; hoang tưởng; nghe tiếng nói lạ; nhìn thấy ảo ảnh; nhìn thấy thứ không có; nghe thấy tiếng không có thật
+nightmares,ác mộng; hay gặp ác mộng; mơ thấy ác mộng; ngủ hay gặp ác mộng; ngủ mơ nhiều
+obsessions and compulsions,ám ảnh cưỡng chế; hay kiểm tra đi kiểm tra lại; cưỡng chế; ý nghĩ ám ảnh; rửa tay liên tục
+fears and phobias,ám ảnh sợ; sợ hãi quá mức; chứng sợ; hoảng sợ vô cớ; sợ vô cớ
+sweating,đổ mồ hôi; ra mồ hôi; mồ hôi nhiều; vã mồ hôi; đổ mồ hôi đêm; mồ hôi trộm; ra nhiều mồ hôi; đổ mồ hôi nhiều; đổ mồ hôi lạnh; toát mồ hôi; mồ hôi lạnh; mồ hôi đầm đìa
+hot flashes,bốc hỏa; cơn bốc hỏa; nóng bừng mặt; bừng nóng; bốc hỏa ban đêm; cơn nóng bừng; nóng bừng
+flushing,đỏ bừng mặt; mặt đỏ bừng; da đỏ bừng; đỏ mặt; mặt đỏ; đỏ bừng da; bừng đỏ da mặt
+feeling hot and cold,lúc nóng lúc lạnh; khi nóng khi lạnh; lúc sốt lúc rét; nóng lạnh thất thường; lúc nóng lúc ớn lạnh
+decreased appetite,chán ăn; ăn không ngon; không muốn ăn; biếng ăn; bỏ ăn; ăn kém; ăn ít; kém ăn; không thèm ăn; mất cảm giác ngon miệng; mất khẩu vị; không thấy đói; ăn không vô; ăn không thấy ngon; mất hứng ăn uống; ăn uống kém
+excessive appetite,ăn nhiều; ăn khỏe; thèm ăn quá mức; luôn thấy đói; hay đói; đói liên tục; ăn không biết no; ăn rất nhiều
+recent weight loss,sụt cân; giảm cân; sút cân; gầy đi; sụt cân nhanh; giảm cân không rõ lý do; sụt cân không rõ nguyên nhân; gầy sút; xuống cân; giảm cân nhanh
+weight gain,tăng cân; lên cân; béo lên; tăng cân nhanh; tăng cân bất thường; mập lên
+thirst,khát nước; khát liên tục; khát nhiều; uống nhiều nước; hay khát; thường xuyên khát; khô khát; thèm uống nước; khát khô cổ; uống nước nhiều mà vẫn khát
+mouth dryness,khô miệng; miệng khô; khô họng; miệng khô khốc; khô lưỡi
+polyuria,tiểu nhiều; đi tiểu nhiều; tiểu nhiều lần; đi tiểu nhiều lần; đa niệu; tiểu liên tục; đi tiểu liên tục; lượng nước tiểu nhiều; đi tiểu quá nhiều
+frequent urination,tiểu nhiều lần; đi tiểu nhiều lần; tiểu láu; tiểu gấp; buồn tiểu liên tục; tiểu rắt; đi tiểu liên tục; đi tiểu vặt; tiểu dắt; đi tiểu thường xuyên; muốn đi tiểu hoài; hay đi tiểu
+painful urination,tiểu buốt; đi tiểu buốt; tiểu rát; đi tiểu rát; tiểu đau; tiểu khó; đi tiểu đau; đau khi đi tiểu; đau khi tiểu; tiểu nóng rát; tiểu buốt rát; rát khi đi tiểu; buốt khi đi tiểu; nóng rát khi tiểu
+blood in urine,tiểu ra máu; đi tiểu ra máu; nước tiểu có máu; tiểu máu; nước tiểu màu hồng; nước tiểu đỏ; nước tiểu đỏ như nước rửa thịt
+unusual color or odor to urine,nước tiểu đục; nước tiểu sẫm màu; nước tiểu có mùi; nước tiểu vàng đậm; nước tiểu khai nồng; nước tiểu màu lạ; tiểu đục; nước tiểu màu trà; nước tiểu màu cam; nước tiểu sẫm
+low urine output,tiểu ít; ít đi tiểu; lượng nước tiểu ít; đi tiểu ít; không đi tiểu được nhiều; nước tiểu ít; ít nước tiểu; tiểu rất ít
+retention of urine,bí tiểu; tiểu không ra; không tiểu được; bí đái; không đi tiểu được; tiểu không được; bàng quang đầy mà không tiểu được
+hesitancy,tiểu khó; tiểu ngập ngừng; khó bắt đầu tiểu; tiểu chậm; tiểu yếu; tia nước tiểu yếu; phải rặn khi tiểu; tiểu rặn
+excessive urination at night,tiểu đêm; đi tiểu đêm; thức dậy đi tiểu đêm; tiểu đêm nhiều lần; thức dậy đi tiểu nhiều lần; đi tiểu nhiều về đêm
+involuntary urination,tiểu không tự chủ; són tiểu; tiểu són; tiểu rỉ; tiểu không kiểm soát; són nước tiểu; tiểu dầm; không nhịn được tiểu; tiểu vãi; rỉ nước tiểu
+bedwetting,đái dầm; tiểu dầm; tè dầm; đái dầm ban đêm; tè dầm ban đêm
+jaundice,vàng da; vàng mắt; da vàng; mắt vàng; da và mắt vàng; vàng da vàng mắt; vàng củng mạc
+pallor,da xanh xao; xanh xao; da nhợt nhạt; nhợt nhạt; da tái; tái nhợt; da xanh; mặt xanh xao; môi tái; xanh xao nhợt nhạt; da dẻ tái
+skin rash,phát ban; nổi ban; nổi mẩn đỏ; nổi mẩn; mẩn đỏ; nổi mẩn ngứa; da nổi ban đỏ; ban đỏ; nổi mề đay; mề đay; da nổi mẩn; nổi chấm đỏ; nổi mẩn đỏ khắp người; nổi ban toàn thân; nổi ban đỏ trên da; nổi mẩn đỏ trên da; mẩn ngứa; nổi mụn đỏ; nổi nốt đỏ
+itching of skin,ngứa da; ngứa ngáy; ngứa; bị ngứa; ngứa khắp người; da ngứa; ngứa khắp cơ thể; ngứa toàn thân; ngứa râm ran; ngứa nhiều; ngứa về đêm; ngứa rát; da bị ngứa
+skin irritation,kích ứng da; da bị kích ứng; da đỏ rát; da mẩn đỏ; da bị mẩn; da khó chịu; da nổi mẩn kích ứng; da rát
+"skin dryness, peeling, scaliness, or roughness",da khô; da khô bong tróc; da bong vảy; da bong tróc; bong tróc da; da sần sùi; da nứt nẻ; da khô nẻ; da khô ráp; da bong da; bong vảy da; da khô tróc vảy; da sần; da khô sần; da thô ráp
+skin swelling,da sưng; sưng da; da bị sưng; sưng phồng da; da sưng tấy; sưng tấy; da phồng lên
+skin lesion,tổn thương da; vết loét da; nốt trên da; vết thương không lành; nốt sần da; vùng da tổn thương; vết loét; vết đỏ trên da; vết thương lâu lành
+acne or pimples,mụn; mụn trứng cá; nổi mụn; mụn mủ; mụn đầu đen; mụn bọc; mụn viêm; mụn nhiều; mụn trứng cá nhiều; mọc mụn; nổi mụn trên mặt; mụn đỏ; mụn sưng; mụn ẩn; mụn cám
+warts,mụn cóc; mụn cơm; nổi mụn cóc; mọc mụn cóc; mụn cóc ở tay; mụn cóc ở chân
+skin growth,u trên da; cục trên da; khối u trên da; nốt u trên da; nổi cục trên da; cục u da; nổi u da; mọc cục trên da; mọc u trên da
+skin moles,nốt ruồi; nốt ruồi mới; nốt ruồi lạ; nốt ruồi nhiều; mọc nốt ruồi
+change in skin mole size or color,nốt ruồi to ra; nốt ruồi đổi màu; nốt ruồi thay đổi; nốt ruồi lớn nhanh; nốt ruồi sậm màu; nốt ruồi chảy máu; nốt ruồi biến đổi
+unwanted hair,rậm lông; mọc nhiều lông; lông mọc nhiều; lông mặt nhiều; lông mọc nhiều bất thường
+too little hair,rụng tóc; tóc thưa; tóc rụng; rụng tóc nhiều; hói; tóc rụng nhiều; rụng nhiều tóc; thưa tóc; tóc thưa dần; rụng tóc từng mảng; hói đầu; rụng tóc từng mảng; tóc mỏng
+itchy scalp,ngứa da đầu; ngứa đầu; da đầu ngứa; ngứa da đầu nhiều; da đầu bị ngứa; ngứa đầu nhiều
+dry or flaky scalp,gàu; da đầu bong vảy; da đầu khô; da đầu có vảy; gàu nhiều; da đầu khô bong tróc; da đầu bong tróc; vảy da đầu; da đầu bị gàu
+mouth ulcer,loét miệng; nhiệt miệng; viêm loét miệng; lở miệng; nổi loét miệng; nhiệt miệng nhiều; loét lưỡi; lở loét miệng; áp tơ; lở loét trong miệng; vết loét trong miệng
+lip sore,mụn nước ở môi; mụn nước trên môi; mụn nước quanh miệng; đau rát môi; loét môi; lở môi; môi lở loét; môi nứt nẻ; nứt môi; môi lở; môi nổi mụn nước; nổi mụn nước ở môi
+dry lips,khô môi; môi khô; môi nứt nẻ; môi bong tróc; môi nứt; môi khô nứt; môi khô và nứt
+toothache,đau răng; nhức răng; ê buốt răng; đau nhức răng; răng đau; răng nhức; sâu răng đau; nhức nhối răng; ê răng
+bleeding gums,chảy máu chân răng; chảy máu nướu; chảy máu lợi; chảy máu răng; lợi chảy máu; chảy máu khi đánh răng; chảy máu chân răng khi đánh răng
+pain in gums,đau nướu; đau lợi; sưng lợi; lợi sưng đau; viêm nướu; đau nướu răng; lợi đau
+gum pain,đau lợi; đau nướu; sưng nướu; sưng lợi; nướu sưng đau; lợi sưng
+tongue pain,đau lưỡi; lưỡi đau; rát lưỡi; lưỡi bị đau; lưỡi rát; lưỡi bỏng rát
+swollen tongue,sưng lưỡi; lưỡi sưng; lưỡi to; lưỡi bị sưng; lưỡi sưng to; lưỡi sưng phù
+lip swelling,sưng môi; môi sưng; môi bị sưng; môi sưng to; môi sưng phù; môi phù; môi phồng
+eyelid swelling,sưng mí mắt; mí mắt sưng; mí mắt bị sưng; sưng mí; mắt sưng húp; húp mí; sưng húp mắt; mắt húp
+pain in eye,đau mắt; nhức mắt; đau nhức mắt; mắt đau; mắt nhức; đau trong mắt; đau nhói mắt; nhức nhối mắt
+eye redness,đỏ mắt; mắt đỏ; đau mắt đỏ; mắt bị đỏ; mắt đỏ ngầu; đỏ mắt ngứa; mắt đỏ ngứa; mắt sưng đỏ; mắt đỏ tấy; mắt nổi tia đỏ
+itchiness of eye,ngứa mắt; mắt ngứa; mắt bị ngứa; mắt ngứa rát; ngứa mắt nhiều; mắt ngứa nhiều
+lacrimation,chảy nước mắt; chảy nước mắt nhiều; nước mắt chảy; mắt chảy nước; mắt hay chảy nước; mắt chảy nước mắt; mắt đầy nước
+white discharge from eye,ghèn mắt; mắt có ghèn; ghèn trắng; ghèn mắt trắng; mắt đầy ghèn; ghèn dính mắt; dính mắt buổi sáng; mắt có ghèn trắng; ghèn mắt nhiều; mắt tiết dịch
+eye burns or stings,mắt cay; cay mắt; mắt nóng rát; châm chích mắt; rát mắt; cay rát mắt; mắt bỏng rát; mắt châm chích; mắt nóng; mắt xót
+foreign body sensation in eye,cộm mắt; cảm giác cộm mắt; cộm trong mắt; thấy cộm mắt; mắt có dị vật; có hạt cát trong mắt; mắt có cảm giác cộm
+eye strain,mỏi mắt; mắt mỏi; nhức mỏi mắt; mỏi mắt do màn hình; mắt mỏi nhiều; mắt căng mỏi
+diminished vision,giảm thị lực; nhìn mờ; mờ mắt; nhìn kém; mắt mờ; thị lực giảm; nhìn không rõ; mắt nhìn không rõ; nhìn mờ đi; thị lực kém; mắt kém; nhìn mờ dần
+cloudy eye,mắt đục; mắt mờ đục; mắt bị đục; mắt như có màng; mắt có màng; mắt mờ như sương
+double vision,nhìn đôi; nhìn thấy hai hình; nhìn một thành hai; thấy hình đôi; nhìn một hóa hai; song thị
+spots or clouds in vision,ruồi bay; đốm đen trước mắt; thấy đốm đen; thấy mảng đen; thấy ruồi bay; nhìn thấy vệt đen; thấy chấm đen; chấm đen trước mắt; thấy đốm sáng; nhìn thấy đốm
+blindness,mù; mất thị lực; mù đột ngột; mất thị giác; không nhìn thấy gì; mù mắt; mù tạm thời; mất thị lực đột ngột; mất thị lực một bên
+ear pain,đau tai; nhức tai; tai đau; đau trong tai; đau nhói tai; đau nhức tai; tai nhức; nhức nhối trong tai
+ringing in ear,ù tai; ù tai liên tục; tai ù; tai bị ù; kêu ù ù trong tai; tai kêu ù ù; ù ù trong tai; ù một bên tai; tai nghe tiếng ù; nghe tiếng vo ve
+diminished hearing,nghe kém; nghe không rõ; giảm thính lực; điếc; nghe không rõ lắm; nghe kém đi; nghe không tốt; nghe khó; kém nghe; lãng tai; nặng tai; nghễnh ngãng; điếc tai; điếc nhẹ
+plugged feeling in ear,tắc tai; bí tai; nghẹt tai; tai bị nghẹt; tai bị bít; cảm giác bí tai; nặng tai; đầy tai; tai căng tức; tai nghẹt cứng
+pus draining from ear,chảy mủ tai; tai chảy mủ; chảy dịch tai; tai chảy dịch; chảy mủ ra từ tai; mủ trong tai; tai chảy nước; chảy nước từ tai; chảy nước vàng ở tai; chảy dịch vàng từ tai; tai có mủ
+itchy ear(s),ngứa tai; tai ngứa; ngứa trong tai; ngứa lỗ tai; ngứa tai nhiều; tai bị ngứa
+nosebleed,chảy máu cam; chảy máu mũi; cam chảy; chảy máu cam nhiều; ra máu mũi; chảy máu cam liên tục; chảy máu cam thường xuyên; mũi chảy máu
+disturbance of smell or taste,mất mùi; mất vị; mất khứu giác; mất vị giác; không ngửi được; không nếm được; không ngửi thấy mùi; ăn không thấy vị; không còn mùi vị; ngửi không thấy mùi; mất cảm giác mùi vị
+drainage in throat,chảy dịch họng; dịch mũi chảy xuống họng; đờm trong họng; nghẹt đờm họng; khạc đờm họng; đờm đọng ở họng; chảy dịch sau mũi; dịch sau mũi; vướng đờm họng; đờm sau họng
+lump in throat,vướng họng; nghẹn cổ họng; có cục trong họng; cảm giác có cục ở họng; cảm giác vướng họng; vướng cổ; cổ họng có vật cản; nghẹn họng; thấy vướng họng
+throat swelling,sưng họng; họng sưng; họng sưng to; sưng cổ họng; cổ họng sưng
+swollen lymph nodes,sưng hạch; nổi hạch; hạch sưng; hạch ở cổ; nổi hạch cổ; nổi hạch ở nách; nổi hạch bẹn; nổi hạch dưới hàm; nổi cục ở cổ; sưng hạch cổ; hạch to; hạch nách sưng; hạch bẹn sưng; hạch sưng đau; nổi hạch ở cổ; nổi hạch dưới nách; hạch cổ nổi
+neck mass,khối u ở cổ; cục ở cổ; nổi cục ở cổ; khối ở cổ; u cổ; khối u cổ; sưng cổ; bướu cổ; bướu ở cổ; cổ nổi cục
+lump or mass of breast,cục ở vú; khối u vú; sờ thấy cục ở vú; nổi cục ở vú; u vú; vú có cục; cục u vú; sờ thấy khối ở vú; sờ thấy u vú
+pain or soreness of breast,đau vú; căng tức vú; vú đau; đau ngực khi hành kinh; ngực căng đau; vú căng đau; căng ngực; căng đau vú; vú căng tức; đau tức vú; vú căng tức trước kỳ kinh
+bleeding or discharge from nipple,chảy dịch núm vú; núm vú chảy dịch; tiết dịch núm vú; núm vú chảy máu; chảy máu núm vú; tiết sữa bất thường; chảy dịch đầu vú; ra dịch núm vú
+painful menstruation,đau bụng kinh; đau bụng khi hành kinh; đau khi có kinh; đau bụng trước kỳ kinh; đau bụng kinh nhiều; đau bụng kinh dữ dội; đau bụng lúc có kinh; đau bụng ngày đèn đỏ; đau khi hành kinh; hành kinh đau; đau trong kỳ kinh; đau bụng ngày kinh
+heavy menstrual flow,rong kinh; kinh nguyệt ra nhiều; ra nhiều máu kinh; kinh ra nhiều; băng kinh; kinh nhiều; máu kinh nhiều; ra máu kinh nhiều; hành kinh nhiều; kinh nguyệt nhiều; kinh ra rất nhiều; thay băng liên tục
+long menstrual periods,kinh kéo dài; hành kinh kéo dài; kỳ kinh dài; kinh nguyệt kéo dài; kinh kéo dài trên 7 ngày; kinh dài ngày; ra kinh nhiều ngày; có kinh quá lâu
+unpredictable menstruation,kinh nguyệt không đều; rối loạn kinh nguyệt; kinh không đều; chu kỳ kinh không đều; kinh nguyệt thất thường; kinh thất thường; chu kỳ không đều; kỳ kinh thất thường; kinh lúc có lúc không; chu kỳ kinh thất thường; kinh nguyệt rối loạn
+absence of menstruation,mất kinh; vô kinh; trễ kinh; chậm kinh; không có kinh; không có kinh nguyệt; kinh không đến; mấy tháng không có kinh; mất kinh nhiều tháng; chưa có kinh; trễ kinh nhiều ngày; không thấy kinh
+infrequent menstruation,kinh thưa; kinh nguyệt thưa; chu kỳ kinh thưa; kinh ít khi có; thưa kinh; hiếm khi có kinh
+intermenstrual bleeding,ra máu giữa kỳ kinh; chảy máu giữa chu kỳ; ra máu ngoài kỳ kinh; rong huyết; ra huyết giữa kỳ; chảy máu bất thường âm đạo; ra huyết âm đạo bất thường; ra máu âm đạo bất thường
+vaginal discharge,khí hư; dịch âm đạo; ra khí hư; huyết trắng; khí hư nhiều; ra nhiều khí hư; khí hư có mùi; khí hư vàng; khí hư màu xanh; khí hư đặc; dịch âm đạo bất thường; ra huyết trắng; khí hư ra nhiều; khí hư có mùi hôi; khí hư đổi màu
+vaginal itching,ngứa âm đạo; ngứa vùng kín; ngứa vùng âm đạo; vùng kín ngứa; ngứa âm hộ; ngứa kín; ngứa nhiều vùng kín; ngứa rát vùng kín; vùng kín bị ngứa; ngứa ngáy vùng kín
+vaginal dryness,khô âm đạo; âm đạo khô; vùng kín khô; khô rát âm đạo; khô vùng kín; âm đạo bị khô
+pain during intercourse,đau khi quan hệ; đau khi quan hệ tình dục; quan hệ đau; đau khi giao hợp; giao hợp đau; quan hệ bị đau; đau lúc quan hệ; đau khi làm chuyện ấy
+vaginal bleeding after menopause,ra máu sau mãn kinh; chảy máu sau mãn kinh; ra máu âm đạo sau mãn kinh; ra huyết sau mãn kinh; chảy máu âm đạo khi đã mãn kinh
+spotting or bleeding during pregnancy,ra máu khi mang thai; ra huyết khi có thai; chảy máu khi có thai; ra máu âm đạo khi mang thai; ra huyết khi mang thai; ra máu khi đang có thai; chảy máu lúc mang thai; ra ít máu khi có thai; ra máu khi thai nghén
+pain during pregnancy,đau khi mang thai; đau bụng khi có thai; đau khi có thai; đau lúc mang thai; đau bụng lúc mang thai; đau bụng khi thai nghén; đau khi bầu; đau bụng bầu
+uterine contractions,cơn co tử cung; co thắt tử cung; đau bụng chuyển dạ; chuyển dạ; co tử cung; đau từng cơn khi mang thai; gò tử cung; bụng gò cứng; cơn gò tử cung; co bóp tử cung
+problems during pregnancy,vấn đề khi mang thai; thai nghén có vấn đề; vấn đề thai kỳ; bất thường khi mang thai; thai kỳ bất thường; thai nghén bất thường; có bất thường khi mang thai
+pelvic pain,đau vùng chậu; đau chậu; đau khung chậu; đau bụng dưới vùng chậu; đau vùng khung chậu; đau tức vùng chậu; đau vùng bụng dưới và chậu; đau xương chậu
+groin pain,đau vùng bẹn; đau bẹn; đau ở háng; đau vùng háng; đau bẹn một bên; nhức vùng bẹn; đau nhức bẹn; đau nhói ở bẹn; đau vùng kín và bẹn
+groin mass,khối ở bẹn; cục ở bẹn; sưng ở bẹn; nổi cục ở bẹn; khối phồng ở bẹn; cục bẹn; phồng ở bẹn; phình vùng bẹn; nổi khối vùng bẹn; khối u vùng bẹn; khối phồng vùng bẹn
+pain in testicles,đau tinh hoàn; đau bìu; đau đớn tinh hoàn; tinh hoàn đau; đau một bên tinh hoàn; đau vùng bìu; đau nhói tinh hoàn; tinh hoàn sưng đau; đau tinh hoàn dữ dội
+swelling of scrotum,sưng bìu; sưng bìu tinh hoàn; bìu sưng; bìu to; bìu sưng to; sưng tinh hoàn; tinh hoàn sưng; bìu sưng đau; bìu phù; bìu phồng
+penile discharge,tiết dịch dương vật; chảy mủ dương vật; chảy dịch niệu đạo; dương vật chảy dịch; chảy mủ niệu đạo; tiết dịch niệu đạo; chảy dịch đầu dương vật; chảy dịch từ dương vật; dương vật tiết dịch; ra mủ niệu đạo
+impotence,yếu sinh lý; rối loạn cương; liệt dương; khó cương; khó cương cứng; không cương cứng; cương cứng kém; không cương được; dương vật không cương; yếu cương; xuất tinh yếu
+loss of sex drive,giảm ham muốn; giảm ham muốn tình dục; giảm sinh lực; mất ham muốn; giảm ham muốn; giảm ham muốn quan hệ; ít ham muốn; giảm hứng thú tình dục; mất hứng thú quan hệ; giảm ham muốn nam; giảm ham muốn nữ; giảm ham muốn tình dục kéo dài
+premature ejaculation,xuất tinh sớm; xuất tinh nhanh; xuất tinh sớm kéo dài; xuất tinh quá nhanh; xuất sớm; không kiểm soát xuất tinh; kiểm soát xuất tinh kém
+infertility,hiếm muộn; vô sinh; khó có con; khó thụ thai; không có con; chưa có con; mãi chưa có thai; không thể có thai; chưa thụ thai; khó mang thai; vô sinh hiếm muộn
+infant feeding problem,bú kém; bú ít; bỏ bú; không chịu bú; trẻ bú kém; bé bú kém; trẻ bỏ bú; bé bỏ bú; bé không chịu bú; trẻ không chịu bú; trẻ biếng ăn; trẻ lười bú; bé lười bú; trẻ bú ít; bé bú ít; bé bú yếu; trẻ bú yếu; bú không được
+infant spitting up,trẻ trớ sữa; bé trớ sữa; trớ sữa; bé ọc sữa; trẻ ọc sữa; ọc sữa; bé nôn trớ; trẻ nôn trớ; bé hay ọc sữa; bé hay trớ; trớ sữa nhiều; ọc sữa nhiều; ọc sữa sau bú
+irritable infant,quấy khóc; khóc dạ đề; quấy nhiều; bé quấy khóc; trẻ quấy khóc; bé khóc nhiều; trẻ khóc nhiều; bé quấy; trẻ quấy; bé khóc dai; trẻ khóc dai; bé cáu gắt; trẻ cáu gắt; bé hay khóc; trẻ hay khóc; bé khóc đêm; bé quấy khóc đêm; trẻ quấy khóc đêm; trẻ khóc ngặt; bé khóc thét
+diaper rash,hăm tã; bé bị hăm tã; trẻ hăm tã; da bé hăm tã; da hăm tã; mông bé đỏ; hăm da mông; hăm da vùng tã; hăm vùng mông; hăm tã đỏ
+pulling at ears,bé kéo tai; trẻ hay kéo tai; trẻ kéo tai; bé hay kéo tai; bé giật tai; trẻ giật tai; trẻ cứ gãi tai; bé hay gãi tai; hay sờ tai; bé hay sờ tai
+lack of growth,chậm lớn; chậm phát triển; còi cọc; chậm tăng cân; trẻ chậm lớn; bé chậm lớn; trẻ còi cọc; bé còi cọc; trẻ không lớn; chậm tăng trưởng; trẻ chậm tăng cân; thấp còi; bé thấp còi; kém phát triển; chậm cao
+nailbiting,cắn móng tay; hay cắn móng tay; gặm móng tay; bé cắn móng tay; gặm móng; thói quen cắn móng
+bleeding in mouth,chảy máu miệng; chảy máu trong miệng; máu trong miệng; miệng chảy máu; miệng ra máu; ra máu miệng; máu ở miệng; chảy máu khoang miệng
+tongue bleeding,chảy máu lưỡi; lưỡi chảy máu; lưỡi ra máu; ra máu ở lưỡi; máu từ lưỡi
+tongue lesions,tổn thương lưỡi; lưỡi có vết loét; lưỡi lở; vết loét ở lưỡi; lưỡi nổi nốt; lưỡi có mảng trắng; lưỡi lở loét; lưỡi nổi mụn; lưỡi nổi hạt; lưỡi trắng; lưỡi có đốm trắng; lưỡi có đốm; lưỡi có mảng
+jaw pain,đau hàm; đau quai hàm; nhức hàm; đau xương hàm; hàm đau; đau hàm dưới; đau hàm khi nhai; đau khớp hàm; mỏi hàm; mỏi quai hàm; đau hàm trên; đau hàm khi há miệng
+jaw swelling,sưng hàm; hàm sưng; sưng quai hàm; quai hàm sưng; hàm sưng to; sưng má; sưng má và hàm; má sưng; má sưng to; sưng vùng hàm; sưng vùng quai hàm; sưng quai hàm hai bên; sưng quai hàm một bên
+rib pain,đau xương sườn; đau sườn; đau sườn khi hít thở; đau xương sườn khi ho; đau khi ho ở sườn; sườn đau; đau sườn khi thở; đau sườn trái; đau sườn phải; đau cạnh sườn
+allergic reaction,dị ứng; phản ứng dị ứng; bị dị ứng; nổi dị ứng; dị ứng thuốc; dị ứng thức ăn; dị ứng hải sản; dị ứng phấn hoa; dị ứng nặng; dị ứng cấp; phản vệ; dị ứng sau ăn; dị ứng sau khi dùng thuốc
+flu-like syndrome,giống cúm; triệu chứng cúm; bị cúm; hội chứng cúm; cảm cúm; cảm lạnh; cảm sốt; nhiễm cúm; triệu chứng giống cảm cúm;  bị cảm; cảm mạo; triệu chứng giống cúm; có triệu chứng cúm; cảm thấy như bị cúm; mệt như bị cúm
+abnormal breathing sounds,thở khò khè; thở rít; thở có tiếng; thở ồn; thở có tiếng rít; thở có tiếng lạ; tiếng thở bất thường; thở có tiếng khụt khịt; thở ra tiếng; thở rên; thở khụt khịt; tiếng thở lạ; ngáy khi thở
+apnea,ngưng thở; ngưng thở khi ngủ; ngừng thở khi ngủ; ngừng thở; ngừng thở từng đợt; ngưng thở từng đoạn; ngáy to và ngưng thở; hay ngưng thở khi ngủ; thở ngắt quãng; ngừng thở lúc ngủ; ngưng thở lúc ngủ
+sleepwalking,mộng du; đi trong lúc ngủ; ngủ đi lang thang; đi lại khi ngủ; ngủ mà đi; mộng du ban đêm; ngủ mơ đi lại
+swollen eye,sưng mắt; mắt sưng; mắt bị sưng; mắt sưng to; mắt sưng húp; mắt sưng đỏ; sưng một bên mắt; sưng hai mắt; mắt sưng và đau
+eyelid lesion or rash,phát ban mí mắt; mí mắt nổi mẩn; mí mắt có mẩn đỏ; mí mắt có vảy; mí mắt đóng vảy; mí mắt nổi nốt; mí mắt nổi mụn; mí mắt đỏ; mí mắt nổi hạt; mí mắt lở loét; mí mắt có vết loét; mí mắt đóng mày
+mass on eyelid,cục ở mí mắt; u ở mí mắt; nổi cục ở mí mắt; mí mắt có cục; lẹo mắt; chắp mắt; mụn lẹo; nổi lẹo; cục ở mi mắt; hạt ở mí mắt; sưng mí mắt có cục; nổi hạt ở mí mắt; mụn ở mí mắt; chắp; lẹo; mắt có lẹo; nổi chắp
+cross-eyed,lác mắt; mắt lác; lé mắt; mắt bị lé; lé; mắt lé; mắt bị lác; mắt nhìn lệch; lé một mắt; lé hai mắt
+pupils unequal,đồng tử không đều; hai đồng tử không đều; đồng tử hai bên không đều; đồng tử to nhỏ khác nhau; con ngươi không đều; hai con ngươi không đều; đồng tử lệch; con ngươi to nhỏ khác nhau
+muscle weakness,yếu tay chân; yếu chân tay; tay chân yếu; tay chân không có sức; yếu cơ; cơ yếu

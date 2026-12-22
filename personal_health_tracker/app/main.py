@@ -1,9 +1,11 @@
+from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
-import os, io, csv
+import os, io, csv, math
 import bcrypt, jwt
 from dotenv import load_dotenv
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from openpyxl import Workbook
@@ -12,39 +14,40 @@ from reportlab.pdfgen import canvas
 from .db import connect, init_db
 from .analytics import analyze_series
 from .seed_demo import seed
+from .deps import current_user, only_user
 
 load_dotenv()
 SECRET=os.getenv("JWT_SECRET","local-development-secret-not-for-deployment")
 TOKEN_EXPIRE_MINUTES=max(5,int(os.getenv("TOKEN_EXPIRE_MINUTES","720")))
 if len(SECRET)<32: raise RuntimeError("JWT_SECRET must contain at least 32 characters.")
-security=HTTPBearer()
-app=FastAPI(title="Personal Health Tracker",description="Dữ liệu giả lập; không chẩn đoán.")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    seed_enabled = os.getenv("SEED_DEMO_DATA", "0").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
+    if seed_enabled:
+        seed()
+    yield
+
+app = FastAPI(
+    title="Personal Health Tracker",
+    description="Dữ liệu giả lập; không chẩn đoán.",
+    lifespan=lifespan
+)
+
 METRICS={"blood_pressure","weight","glucose","heart_rate","sleep"}
-
-@app.on_event("startup")
-def startup(): seed()
-
-def current_user(c:HTTPAuthorizationCredentials=Depends(security)):
-    try: p=jwt.decode(c.credentials,SECRET,algorithms=["HS256"])
-    except jwt.PyJWTError: raise HTTPException(401,"Token không hợp lệ.")
-    with connect() as db: u=db.execute("SELECT id,username,role,active FROM users WHERE id=?",(p["sub"],)).fetchone()
-    if not u or not u["active"]: raise HTTPException(401,"Tài khoản không hoạt động.")
-    return dict(u)
-
-def only_user(u=Depends(current_user)):
-    if u["role"]!="user": raise HTTPException(403,"Chức năng dành cho người dùng.")
-    return u
 
 class Credentials(BaseModel):
     username:str=Field(min_length=3,max_length=40)
     password:str=Field(min_length=8,max_length=100)
 class Profile(BaseModel):
-    full_name:str=""
-    birth_date:str=""
-    sex:str=""
+    full_name:str=Field(default="",max_length=160)
+    birth_date:str=Field(default="",max_length=10)
+    sex:str=Field(default="",max_length=40)
     height_cm:float|None=Field(default=None,gt=0,le=250)
-    medical_history:str=""
-    health_goals:str=""
+    medical_history:str=Field(default="",max_length=5000)
+    health_goals:str=Field(default="",max_length=2000)
 class Measurement(BaseModel):
     metric:str
     value:float=Field(gt=0)
@@ -79,6 +82,8 @@ class ShareRequest(BaseModel):
 
 class RoleUpdate(BaseModel):
     role:str
+class DeleteAccountRequest(BaseModel):
+    password:str=Field(min_length=8,max_length=100)
 
 @app.get("/api/health")
 def health(): return {"status":"ok","database":"SQLite","demo_data_only":True}
@@ -100,6 +105,18 @@ def login(x:Credentials):
 
 @app.get("/api/me")
 def me(u=Depends(current_user)): return {k:u[k] for k in ("id","username","role")}
+
+@app.delete("/api/account")
+def delete_account(x:DeleteAccountRequest,u=Depends(only_user)):
+    """Permanently delete the authenticated user's account and owned data."""
+    with connect() as db:
+        account=db.execute("SELECT password_hash FROM users WHERE id=? AND active=1",(u["id"],)).fetchone()
+        if not account or not bcrypt.checkpw(x.password.encode(),account["password_hash"].encode()):
+            raise HTTPException(401,"Mật khẩu xác nhận không chính xác.")
+        db.execute("DELETE FROM users WHERE id=?",(u["id"],))
+    return {"message":"Tài khoản và dữ liệu cá nhân liên quan đã được xóa."}
+
+
 
 @app.get("/api/admin/users")
 def users(u=Depends(current_user)):
@@ -134,7 +151,9 @@ def put_profile(x:Profile,u=Depends(only_user)):
     if x.sex not in {"","Nam","Nữ","Khác","Không muốn trả lời"}: raise HTTPException(400,"Giới tính không hợp lệ.")
     if x.birth_date:
         try:
-            if date.fromisoformat(x.birth_date)>date.today(): raise HTTPException(400,"Ngày sinh không thể ở tương lai.")
+            born=date.fromisoformat(x.birth_date)
+            if born.isoformat()!=x.birth_date: raise ValueError()
+            if born>date.today(): raise HTTPException(400,"Ngày sinh không thể ở tương lai.")
         except ValueError: raise HTTPException(400,"Ngày sinh phải theo định dạng YYYY-MM-DD.")
     with connect() as db:
         db.execute("""INSERT INTO profiles VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET
@@ -161,7 +180,16 @@ def store_measurement(db,user_id,metric,value,secondary_value,unit,measured_at,n
     if primary_out or secondary_out:
         label="tâm thu/tâm trương" if metric=="blood_pressure" else metric
         db.execute("INSERT INTO alerts(user_id,metric,metric_id,alert_type,message,severity) VALUES(?,?,?,?,?,?)",(user_id,metric,metric_id,"threshold",f"Giá trị {label} vượt ngưỡng bạn đã cấu hình. Đo lại đúng cách; nếu có dấu hiệu nghiêm trọng, hãy liên hệ cơ sở y tế/cấp cứu.","warning"))
-    prev=db.execute("SELECT value,secondary_value FROM metrics WHERE user_id=? AND metric=? AND id<>? ORDER BY measured_at DESC,id DESC LIMIT 1",(user_id,metric,metric_id)).fetchone()
+    # Compare against the immediately preceding measurement in event time.
+    # This matters when users import historical CSV records out of order.
+    prev=db.execute(
+        "SELECT value,secondary_value FROM metrics "
+        "WHERE user_id=? AND metric=? AND id<>? "
+        "AND (julianday(measured_at) < julianday(?) "
+        "OR (julianday(measured_at) = julianday(?) AND id < ?)) "
+        "ORDER BY julianday(measured_at) DESC,id DESC LIMIT 1",
+        (user_id,metric,metric_id,measured_at,measured_at,metric_id)
+    ).fetchone()
     pct=limit_row["sudden_change_pct"] if limit_row else 20
     changed=bool(prev and prev["value"] not in (None,0) and abs(value-prev["value"])/abs(prev["value"])*100>=pct)
     if metric=="blood_pressure" and prev and secondary_value and prev["secondary_value"] not in (None,0):
@@ -173,6 +201,9 @@ def store_measurement(db,user_id,metric,value,secondary_value,unit,measured_at,n
 @app.post("/api/metrics")
 def add_metric(x:Measurement,u=Depends(only_user)):
     if x.metric not in METRICS: raise HTTPException(400,"Loại chỉ số không hợp lệ.")
+    if not math.isfinite(x.value) or (x.secondary_value is not None and not math.isfinite(x.secondary_value)):
+        raise HTTPException(400,"Giá trị đo phải là số hữu hạn.")
+    if not x.unit.strip(): raise HTTPException(400,"Đơn vị đo không được để trống.")
     try: datetime.fromisoformat(x.measured_at.replace("Z","+00:00"))
     except ValueError: raise HTTPException(400,"Thời điểm phải ở dạng ISO.")
     if x.metric=="blood_pressure" and x.secondary_value is None: raise HTTPException(400,"Huyết áp cần tâm thu và tâm trương.")
@@ -184,13 +215,16 @@ def add_metric(x:Measurement,u=Depends(only_user)):
 @app.delete("/api/metrics/{mid}")
 def delete_metric(mid:int,u=Depends(only_user)):
     with connect() as db:
+        # Alerts reference metric_id without a foreign-key constraint; remove
+        # the owner's related alerts in the same transaction to avoid orphans.
+        db.execute("DELETE FROM alerts WHERE metric_id=? AND user_id=?",(mid,u["id"]))
         c=db.execute("DELETE FROM metrics WHERE id=? AND user_id=?",(mid,u["id"]))
         if not c.rowcount: raise HTTPException(404,"Không tìm thấy.")
     return {"message":"Đã xóa."}
 
 @app.post("/api/metrics/import-csv")
 async def import_csv(file:UploadFile=File(...),u=Depends(only_user)):
-    if not file.filename.lower().endswith(".csv"): raise HTTPException(400,"Chỉ nhận CSV.")
+    if not file.filename or not file.filename.lower().endswith(".csv"): raise HTTPException(400,"Chỉ nhận CSV.")
     raw=await file.read()
     if len(raw)>2_000_000: raise HTTPException(413,"File quá lớn.")
     try: rows=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
@@ -206,10 +240,12 @@ async def import_csv(file:UploadFile=File(...),u=Depends(only_user)):
                 measured_at=(r.get("measured_at") or "").strip()
                 datetime.fromisoformat(measured_at.replace("Z","+00:00"))
                 v=float(r["value"]); sv=float(r["secondary_value"]) if (r.get("secondary_value") or "").strip() else None
-                if v<=0 or (sv is not None and sv<=0): raise ValueError()
+                if not math.isfinite(v) or v<=0 or (sv is not None and (not math.isfinite(sv) or sv<=0)): raise ValueError()
+                unit=(r.get("unit") or "").strip()
+                if not unit or len(unit)>20: raise ValueError()
                 if metric=="blood_pressure" and sv is None: raise ValueError()
                 if metric!="blood_pressure" and sv is not None: raise ValueError()
-                store_measurement(db,u["id"],metric,v,sv,(r.get("unit") or "").strip(),measured_at,(r.get("note") or "CSV")[:500])
+                store_measurement(db,u["id"],metric,v,sv,unit,measured_at,(r.get("note") or "CSV")[:500])
                 count+=1
             except (ValueError,KeyError,TypeError):
                 skipped+=1
@@ -218,6 +254,8 @@ async def import_csv(file:UploadFile=File(...),u=Depends(only_user)):
 @app.post("/api/thresholds")
 def set_limit(x:Limit,u=Depends(only_user)):
     if x.metric not in METRICS: raise HTTPException(400,"Loại chỉ số không hợp lệ.")
+    threshold_values=(x.min_value,x.max_value,x.min_secondary,x.max_secondary,x.sudden_change_pct)
+    if any(v is not None and not math.isfinite(v) for v in threshold_values): raise HTTPException(400,"Các ngưỡng phải là số hữu hạn.")
     if all(v is None for v in (x.min_value,x.max_value,x.min_secondary,x.max_secondary)): raise HTTPException(400,"Cần nhập ít nhất một ngưỡng.")
     if x.min_value is not None and x.max_value is not None and x.min_value>=x.max_value: raise HTTPException(400,"Ngưỡng dưới phải nhỏ hơn ngưỡng trên.")
     if x.min_secondary is not None and x.max_secondary is not None and x.min_secondary>=x.max_secondary: raise HTTPException(400,"Ngưỡng phụ dưới phải nhỏ hơn ngưỡng phụ trên.")
@@ -237,7 +275,50 @@ def limits(u=Depends(only_user)):
 
 @app.get("/api/alerts")
 def alerts(u=Depends(only_user)):
-    with connect() as db: return [dict(r) for r in db.execute("SELECT * FROM alerts WHERE user_id=? ORDER BY created_at DESC",(u["id"],)).fetchall()]
+    # Preserve the original list response for existing dashboard clients.
+    with connect() as db:
+        return [dict(r) for r in db.execute(
+            "SELECT * FROM alerts WHERE user_id=? ORDER BY created_at DESC, id DESC",
+            (u["id"],)
+        ).fetchall()]
+
+
+@app.get("/api/alerts/history")
+def alert_history(
+    limit: int = 50,
+    offset: int = 0,
+    unread_only: bool = False,
+    u=Depends(only_user),
+):
+    if limit < 1 or limit > 200 or offset < 0:
+        raise HTTPException(400, "Phân trang không hợp lệ.")
+    with connect() as db:
+        where = "user_id=?"
+        params = [u["id"]]
+        if unread_only:
+            where += " AND acknowledged=0"
+        total = db.execute(
+            f"SELECT COUNT(*) FROM alerts WHERE {where}", params
+        ).fetchone()[0]
+        rows = db.execute(
+            f"SELECT * FROM alerts WHERE {where} "
+            "ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
+            (*params, limit, offset),
+        ).fetchall()
+        return {"items": [dict(row) for row in rows], "total": total,
+                "limit": limit, "offset": offset}
+
+
+@app.patch("/api/alerts/{alert_id}/acknowledge")
+def acknowledge_alert(alert_id: int, u=Depends(only_user)):
+    with connect() as db:
+        cursor = db.execute(
+            "UPDATE alerts SET acknowledged=1 WHERE id=? AND user_id=?",
+            (alert_id, u["id"]),
+        )
+        if not cursor.rowcount:
+            raise HTTPException(404, "Không tìm thấy cảnh báo.")
+    return {"message": "Đã đánh dấu cảnh báo đã đọc."}
 
 @app.get("/api/goals")
 def get_goals(u=Depends(only_user)):
@@ -309,30 +390,96 @@ def revoke(sid:int,u=Depends(only_user)):
 def my_shared_owners(u=Depends(current_user)):
     if u["role"]!="viewer": raise HTTPException(403,"Chỉ viewer.")
     with connect() as db:
-        return [dict(r) for r in db.execute("SELECT s.owner_id,s.scope,s.consented_at FROM shares s WHERE s.viewer_id=? AND s.revoked_at IS NULL",(u["id"],)).fetchall()]
+        return [dict(r) for r in db.execute("SELECT s.owner_id,s.scope,s.consented_at FROM shares s JOIN users owner ON owner.id=s.owner_id WHERE s.viewer_id=? AND s.revoked_at IS NULL AND owner.active=1 AND owner.role='user'",(u["id"],)).fetchall()]
 
 @app.get("/api/shared/{owner_id}/metrics")
-def shared_metrics(owner_id:int,u=Depends(current_user)):
-    if u["role"]!="viewer": raise HTTPException(403,"Chỉ viewer.")
+def shared_metrics(owner_id: int, u=Depends(current_user)):
+    if u["role"] != "viewer":
+        raise HTTPException(403, "Chỉ viewer.")
+
     with connect() as db:
-        s=db.execute("SELECT scope FROM shares WHERE owner_id=? AND viewer_id=? AND revoked_at IS NULL",(owner_id,u["id"])).fetchone()
-        if not s or s["scope"] not in {"metrics","profile_and_metrics"}: raise HTTPException(403,"Chưa được chủ tài khoản cho phép.")
-        return [dict(r) for r in db.execute("SELECT metric,value,secondary_value,unit,measured_at FROM metrics WHERE user_id=? ORDER BY measured_at DESC",(owner_id,)).fetchall()]
+        s = db.execute(
+            """
+            SELECT 1 FROM shares s
+            JOIN users owner ON owner.id=s.owner_id AND owner.active=1 AND owner.role='user'
+            WHERE owner_id=?
+              AND viewer_id=?
+              AND revoked_at IS NULL
+              AND scope IN ('metrics', 'profile_and_metrics')
+            LIMIT 1
+            """,
+            (owner_id, u["id"])
+        ).fetchone()
+
+        if not s:
+            raise HTTPException(
+                403,
+                "Chưa được chủ tài khoản cho phép."
+            )
+
+        rows = db.execute(
+            """
+            SELECT metric, value, secondary_value, unit, measured_at
+            FROM metrics
+            WHERE user_id=?
+            ORDER BY measured_at DESC
+            """,
+            (owner_id,)
+        ).fetchall()
+
+        return [dict(r) for r in rows]
+
 
 @app.get("/api/shared/{owner_id}/profile")
-def shared_profile(owner_id:int,u=Depends(current_user)):
-    if u["role"]!="viewer": raise HTTPException(403,"Chỉ viewer.")
+def shared_profile(owner_id: int, u=Depends(current_user)):
+    if u["role"] != "viewer":
+        raise HTTPException(403, "Chỉ viewer.")
+
     with connect() as db:
-        s=db.execute("SELECT scope FROM shares WHERE owner_id=? AND viewer_id=? AND revoked_at IS NULL",(owner_id,u["id"])).fetchone()
-        if not s or s["scope"]!="profile_and_metrics": raise HTTPException(403,"Chủ tài khoản chưa đồng ý chia sẻ hồ sơ.")
-        p=db.execute("SELECT full_name,birth_date,sex,height_cm,medical_history,health_goals FROM profiles WHERE user_id=?",(owner_id,)).fetchone()
+        s = db.execute(
+            """
+            SELECT 1 FROM shares s
+            JOIN users owner ON owner.id=s.owner_id AND owner.active=1 AND owner.role='user'
+            WHERE owner_id=?
+              AND viewer_id=?
+              AND revoked_at IS NULL
+              AND scope = 'profile_and_metrics'
+            LIMIT 1
+            """,
+            (owner_id, u["id"])
+        ).fetchone()
+
+        if not s:
+            raise HTTPException(
+                403,
+                "Chủ tài khoản chưa đồng ý chia sẻ hồ sơ."
+            )
+
+        p = db.execute(
+            """
+            SELECT full_name, birth_date, sex, height_cm,
+                   medical_history, health_goals
+            FROM profiles
+            WHERE user_id=?
+            """,
+            (owner_id,)
+        ).fetchone()
+
         return dict(p) if p else {}
+
+
+def _excel_safe(value):
+    """Keep user-controlled text from being interpreted as an Excel formula."""
+    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
+
 
 @app.get("/api/reports/export.xlsx")
 def export_xlsx(u=Depends(only_user)):
     with connect() as db: rows=db.execute("SELECT metric,value,secondary_value,unit,measured_at,note FROM metrics WHERE user_id=? ORDER BY measured_at",(u["id"],)).fetchall()
     w=Workbook();s=w.active;s.title="Health metrics";s.append(["Metric","Value","Secondary value","Unit","Measured at","Note"])
-    for r in rows:s.append(list(r))
+    for r in rows:s.append([_excel_safe(value) for value in r])
     ai=w.create_sheet("AI methods and sources")
     ai.append(["Item","Disclosure"])
     ai.append(["Trend analysis","Moving average (up to 3 samples), ordinary least squares linear regression, Z-score outlier flag (at least 5 samples)."])
@@ -358,22 +505,30 @@ def export_pdf(u=Depends(only_user)):
     pdf.drawString(40,y,"PERSONAL HEALTH SUMMARY")
     y-=25
     pdf.setFont("Helvetica",9)
-    pdf.drawString(40,y,"Synthetic demo data - informational only")
+    pdf.drawString(40,y,"Personal records - informational only; not a medical diagnosis")
     y-=16
     pdf.drawString(40,y,"AI: moving average, OLS linear regression and Z-score; see docs/AI_USAGE.md")
     y-=16
     pdf.drawString(40,y,"Sources: WHO hypertension/diabetes; CDC sleep. Details in project README.")
     y-=25
+    def draw_pdf_header():
+        pdf.setFont("Helvetica-Bold", 15)
+        pdf.drawString(40, height-45, "PERSONAL HEALTH SUMMARY")
+        pdf.setFont("Helvetica", 9)
+        pdf.drawString(40, height-70, "Personal records - informational only; not a medical diagnosis")
+        pdf.drawString(40, height-86, "AI: moving average, OLS linear regression and Z-score; see docs/AI_USAGE.md")
+        pdf.drawString(40, height-102, "Sources: WHO hypertension/diabetes; CDC sleep. Details in project README.")
+
     for row in rows:
         line=str(row["measured_at"])[:16]+" | "+str(row["metric"])+": "+str(row["value"])+" "+str(row["unit"])
         if row["secondary_value"] is not None:
             line += " / "+str(row["secondary_value"])
-        pdf.drawString(40,y,line[:115])
-        y-=14
-        if y<45:
+        if y < 45:
             pdf.showPage()
-            pdf.setFont("Helvetica",9)
-            y=height-45
+            draw_pdf_header()
+            y = height - 125
+        pdf.drawString(40, y, line[:115])
+        y -= 14
     pdf.save()
     buffer.seek(0)
     return StreamingResponse(buffer,media_type="application/pdf",headers={"Content-Disposition":"attachment; filename=health_report.pdf"})
@@ -386,6 +541,23 @@ def home():
     return HTMLResponse(page.read_text(encoding="utf-8"))
 
 
-# Integrated modules are imported after core auth dependencies are defined.
-from .integrated import router as integrated_router
-app.include_router(integrated_router)
+# Feature routers are imported after core auth dependencies are defined.
+from .features.chatbot import router as chatbot_router
+
+app.include_router(chatbot_router)
+
+# Dedicated feature routers are registered exactly once.
+# Chatbot routes live in features/chatbot.py; medication and appointment
+# routes live in their own modules. The older integrated router duplicated
+# these endpoints and could silently shadow the dedicated implementations.
+from .medications import router as medications_router
+from .appointments import router as appointments_router
+
+app.include_router(medications_router)
+app.include_router(appointments_router)
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request, exc):
+    # Không lặp lại dữ liệu đầu vào: NaN/Infinity không mã hóa được sang JSON.
+    errors=[{"loc":list(e.get("loc",())),"msg":e.get("msg",""),"type":e.get("type","")} for e in exc.errors()]
+    return JSONResponse(status_code=422,content={"detail":errors})

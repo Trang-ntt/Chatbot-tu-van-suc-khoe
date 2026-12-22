@@ -60,14 +60,15 @@ CREATE TABLE IF NOT EXISTS appointments (
 );
 CREATE TABLE IF NOT EXISTS medications (
  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
- name TEXT NOT NULL, instructions TEXT DEFAULT '', schedule_times TEXT NOT NULL,
+ name TEXT NOT NULL, dose TEXT NOT NULL DEFAULT '', instructions TEXT DEFAULT '', schedule_times TEXT NOT NULL,
  start_date TEXT NOT NULL, end_date TEXT DEFAULT '', repeat_rule TEXT NOT NULL DEFAULT 'daily',
  notes TEXT DEFAULT '', active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS medication_logs (
  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  medication_id INTEGER NOT NULL REFERENCES medications(id) ON DELETE CASCADE,
- taken_at TEXT NOT NULL
+ taken_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'taken',
+ scheduled_for TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS shares (
  id INTEGER PRIMARY KEY AUTOINCREMENT, owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -93,6 +94,18 @@ def init_db():
             conn.execute("ALTER TABLE thresholds ADD COLUMN min_secondary REAL")
         if "max_secondary" not in columns:
             conn.execute("ALTER TABLE thresholds ADD COLUMN max_secondary REAL")
+        medication_columns = {row["name"] for row in conn.execute("PRAGMA table_info(medications)")}
+        if "dose" not in medication_columns:
+            conn.execute("ALTER TABLE medications ADD COLUMN dose TEXT NOT NULL DEFAULT ''")
+        log_columns = {row["name"] for row in conn.execute("PRAGMA table_info(medication_logs)")}
+        for column, declaration in (
+            ("status", "TEXT NOT NULL DEFAULT 'taken'"),
+            ("scheduled_for", "TEXT NOT NULL DEFAULT ''"),
+            ("note", "TEXT NOT NULL DEFAULT ''"),
+        ):
+            if column not in log_columns:
+                conn.execute(f"ALTER TABLE medication_logs ADD COLUMN {column} {declaration}")
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_medication_log_occurrence ON medication_logs(user_id, medication_id, scheduled_for) WHERE scheduled_for <> ''")
         appointment_columns = {row["name"] for row in conn.execute("PRAGMA table_info(appointments)")}
         for column, declaration in (
             ("doctor_name", "TEXT DEFAULT ''"),

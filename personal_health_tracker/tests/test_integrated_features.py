@@ -513,3 +513,694 @@ def test_yes_no_parser_accepts_natural_short_vietnamese_answers():
     assert bot.tra_loi_co_khong("Mình không") is False
     assert bot.tra_loi_co_khong("Không có") is False
     assert bot.tra_loi_co_khong("Mình có đau đầu") is None
+
+
+def test_medication_crud_status_history_and_owner_scope(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "medication-crud.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "medowner")
+        make_user(conn, "medother")
+    with TestClient(app) as client:
+        owner, other = auth(client, "medowner"), auth(client, "medother")
+        payload = {"name":"Vitamin demo","dose":"1 viên/lần","instructions":"Theo đơn",
+                   "schedule_times":["08:00","20:00"],"start_date":date.today().isoformat(),
+                   "end_date":"","repeat_rule":"daily","notes":"Kiểm thử"}
+        created = client.post("/api/medications", headers=owner, json=payload)
+        assert created.status_code == 200, created.text
+        mid = created.json()["id"]
+        assert client.get("/api/medications", headers=owner).json()[0]["dose"] == "1 viên/lần"
+        changed = {**payload,"name":"Vitamin đã sửa","dose":"2 viên/lần"}
+        assert client.put(f"/api/medications/{mid}", headers=owner, json=changed).status_code == 200
+        assert client.get("/api/medications", headers=owner).json()[0]["dose"] == "2 viên/lần"
+        today = date.today().isoformat()
+        assert client.post(f"/api/medications/{mid}/logs", headers=owner,
+                           json={"status":"taken","scheduled_for":today+"T08:00"}).status_code == 200
+        assert client.post(f"/api/medications/{mid}/logs", headers=owner,
+                           json={"status":"not_taken","scheduled_for":today+"T20:00"}).status_code == 200
+        assert client.post(f"/api/medications/{mid}/logs", headers=owner,
+                           json={"status":"missed","scheduled_for":today+"T22:00"}).status_code == 200
+        history = client.get(f"/api/medications/{mid}/logs", headers=owner).json()
+        assert {row["status"] for row in history} == {"taken","not_taken","missed"}
+        assert client.get(f"/api/medications/{mid}/logs", headers=other).status_code == 404
+        assert client.put(f"/api/medications/{mid}", headers=other, json=changed).status_code == 404
+        assert client.delete(f"/api/medications/{mid}", headers=other).status_code == 404
+        assert client.delete(f"/api/medications/{mid}", headers=owner).status_code == 200
+
+
+def test_medication_due_skips_logged_occurrence(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "medication-due-logged.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "meddue")
+    with TestClient(app) as client:
+        headers = auth(client, "meddue")
+        today = date.today().isoformat()
+        created = client.post("/api/medications", headers=headers, json={
+            "name":"Thuốc giờ cố định","dose":"1 viên","schedule_times":["08:00"],
+            "start_date":today,"repeat_rule":"daily"})
+        mid = created.json()["id"]
+        assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()
+        client.post(f"/api/medications/{mid}/logs",headers=headers,
+                    json={"status":"taken","scheduled_for":today+"T08:00"})
+        assert client.get(f"/api/medications/due?local_time={today}T08:00",headers=headers).json()==[]
+
+
+def test_json_measurement_rejects_non_finite_values(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "finite-measurements.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "finiteuser")
+    with TestClient(app) as client:
+        headers = auth(client, "finiteuser")
+        base = {
+            "metric": "weight", "value": 60, "unit": "kg",
+            "measured_at": "2026-12-20T08:00:00+07:00"
+        }
+        primary = client.post("/api/metrics", headers={**headers,"Content-Type":"application/json"},
+                              content=__import__("json").dumps({**base, "value": float("inf")}))
+        assert primary.status_code == 400
+        pressure = client.post("/api/metrics", headers={**headers,"Content-Type":"application/json"}, content=__import__("json").dumps({
+            "metric": "blood_pressure", "value": 120,
+            "secondary_value": float("inf"), "unit": "mmHg",
+            "measured_at": "2026-12-20T08:00:00+07:00"
+        }))
+        assert pressure.status_code == 400
+        assert client.get("/api/metrics", headers=headers).json() == []
+
+
+def test_threshold_api_rejects_non_finite_bounds(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "finite-thresholds.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "thresholdfinite")
+
+    with TestClient(app) as client:
+        headers = auth(client, "thresholdfinite")
+        base = {
+            "metric": "weight",
+            "min_value": 50,
+            "max_value": 80,
+            "sudden_change_pct": 20,
+            "source_name": "Nguồn kiểm thử",
+            "source_url": "https://example.org/reference",
+            "context": "Dữ liệu kiểm thử, không phải khuyến nghị y tế"
+        }
+        for field, value in (
+            ("min_value", float("nan")),
+            ("max_value", float("inf")),
+            ("min_value", float("-inf")),
+        ):
+            payload = {**base, field: value}
+            response = client.post("/api/thresholds", headers={**headers,"Content-Type":"application/json"}, content=__import__("json").dumps(payload))
+            assert response.status_code == 400, (field, value, response.text)
+
+        valid = client.post("/api/thresholds", headers=headers, json=base)
+        assert valid.status_code == 200, valid.text
+        saved = client.get("/api/thresholds", headers=headers)
+        assert saved.status_code == 200
+        assert len(saved.json()) == 1
+        assert saved.json()[0]["min_value"] == 50
+
+
+def test_protected_endpoints_return_401_without_authorization_header(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "missing-auth.db"))
+    db.init_db()
+    with TestClient(app) as client:
+        assert client.get("/api/me").status_code == 401
+        assert client.get("/api/profile").status_code == 401
+
+
+def test_auth_rejects_jwt_without_valid_user_subject(tmp_path, monkeypatch):
+    import jwt
+    from datetime import datetime, timedelta, timezone
+    from app.deps import SECRET
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "jwt-subject.db"))
+    db.init_db()
+    malformed_tokens = [
+        jwt.encode({"exp": datetime.now(timezone.utc) + timedelta(minutes=5)},
+                   SECRET, algorithm="HS256"),
+        jwt.encode({"sub": "not-a-user-id",
+                    "exp": datetime.now(timezone.utc) + timedelta(minutes=5)},
+                   SECRET, algorithm="HS256"),
+    ]
+    with TestClient(app) as client:
+        for token in malformed_tokens:
+            response = client.get("/api/me", headers={"Authorization": f"Bearer {token}"})
+            assert response.status_code == 401, response.text
+
+
+def test_shared_health_access_stops_when_owner_is_inactive(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "inactive-share-owner.db"))
+    db.init_db()
+    with db.connect() as conn:
+        owner_id = make_user(conn, "inactiveowner")
+        make_user(conn, "inactiveviewer", role="viewer")
+        conn.execute(
+            "INSERT INTO profiles(user_id,birth_date,sex) VALUES(?,?,?)",
+            (owner_id, "1990-01-01", "Nữ")
+        )
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at) VALUES(?,?,?,?,?)",
+            (owner_id, "weight", 60, "kg", "2026-12-01T08:00:00+00:00")
+        )
+        viewer_id = conn.execute(
+            "SELECT id FROM users WHERE username=?", ("inactiveviewer",)
+        ).fetchone()["id"]
+        conn.execute(
+            "INSERT INTO shares(owner_id,viewer_id,scope) VALUES(?,?,?)",
+            (owner_id, viewer_id, "profile_and_metrics")
+        )
+
+    with TestClient(app) as client:
+        viewer_headers = auth(client, "inactiveviewer")
+        assert len(client.get("/api/shared/mine", headers=viewer_headers).json()) == 1
+
+        with db.connect() as conn:
+            conn.execute("UPDATE users SET active=0 WHERE username=?", ("inactiveowner",))
+
+        assert client.get("/api/shared/mine", headers=viewer_headers).json() == []
+        assert client.get(
+            f"/api/shared/{owner_id}/metrics", headers=viewer_headers
+        ).status_code == 403
+        assert client.get(
+            f"/api/shared/{owner_id}/profile", headers=viewer_headers
+        ).status_code == 403
+
+
+def test_demo_accounts_are_not_seeded_on_startup_by_default(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "no-demo-seed.db"))
+    monkeypatch.delenv("SEED_DEMO_DATA", raising=False)
+    with TestClient(app):
+        with db.connect() as conn:
+            count = conn.execute(
+                "SELECT COUNT(*) FROM users WHERE username IN "
+                "('admin_demo','user_demo','viewer_demo')"
+            ).fetchone()[0]
+    assert count == 0
+
+
+def test_demo_accounts_are_seeded_only_when_explicitly_enabled(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "demo-seed-enabled.db"))
+    monkeypatch.setenv("SEED_DEMO_DATA", "1")
+    with TestClient(app):
+        with db.connect() as conn:
+            users = conn.execute(
+                "SELECT username,role FROM users WHERE username IN "
+                "('admin_demo','user_demo','viewer_demo')"
+            ).fetchall()
+    assert {row["username"] for row in users} == {
+        "admin_demo", "user_demo", "viewer_demo"
+    }
+    assert next(row["role"] for row in users if row["username"] == "admin_demo") == "admin"
+
+
+def test_sudden_change_alert_uses_previous_chronological_measurement(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "chronological-alerts.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "backfillnone")
+        make_user(conn, "backfillprevious")
+
+    with TestClient(app) as client:
+        no_previous = auth(client, "backfillnone")
+        # The only existing record is in the future relative to this import.
+        future = client.post("/api/metrics", headers=no_previous, json={
+            "metric": "weight", "value": 200, "unit": "kg",
+            "measured_at": "2026-12-02T02:00:00+00:00"
+        })
+        assert future.status_code == 200, future.text
+        historical = client.post("/api/metrics", headers=no_previous, json={
+            "metric": "weight", "value": 105, "unit": "kg",
+            "measured_at": "2026-12-02T08:00:00+07:00"
+        })
+        assert historical.status_code == 200, historical.text
+        assert client.get("/api/alerts", headers=no_previous).json() == []
+
+        with_previous = auth(client, "backfillprevious")
+        # Insert out of order: the future record must not be used as predecessor.
+        later = client.post("/api/metrics", headers=with_previous, json={
+            "metric": "weight", "value": 120, "unit": "kg",
+            "measured_at": "2026-12-03T08:00:00+07:00"
+        })
+        assert later.status_code == 200, later.text
+        earlier = client.post("/api/metrics", headers=with_previous, json={
+            "metric": "weight", "value": 100, "unit": "kg",
+            "measured_at": "2026-12-01T23:00:00+07:00"
+        })
+        assert earlier.status_code == 200, earlier.text
+        inserted_between = client.post("/api/metrics", headers=with_previous, json={
+            "metric": "weight", "value": 125, "unit": "kg",
+            "measured_at": "2026-12-02T08:00:00+07:00"
+        })
+        assert inserted_between.status_code == 200, inserted_between.text
+
+        alerts = client.get("/api/alerts", headers=with_previous)
+        assert alerts.status_code == 200
+        assert any(item["alert_type"] == "change" for item in alerts.json())
+
+
+def test_deleting_measurement_removes_its_generated_alerts(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "metric-alert-cleanup.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "alertcleanup")
+
+    with TestClient(app) as client:
+        headers = auth(client, "alertcleanup")
+        threshold = client.post("/api/thresholds", headers=headers, json={
+            "metric": "weight",
+            "min_value": 50,
+            "max_value": 80,
+            "source_name": "Nguồn kiểm thử",
+            "source_url": "https://example.org/reference"
+        })
+        assert threshold.status_code == 200, threshold.text
+
+        recorded = client.post("/api/metrics", headers=headers, json={
+            "metric": "weight",
+            "value": 90,
+            "unit": "kg",
+            "measured_at": "2026-12-20T08:00:00+07:00",
+            "note": "Dữ liệu kiểm thử"
+        })
+        assert recorded.status_code == 200, recorded.text
+        metric_id = recorded.json()["id"]
+
+        alerts_before = client.get("/api/alerts", headers=headers)
+        assert alerts_before.status_code == 200
+        assert any(item["metric_id"] == metric_id for item in alerts_before.json())
+
+        deleted = client.delete(f"/api/metrics/{metric_id}", headers=headers)
+        assert deleted.status_code == 200, deleted.text
+        alerts_after = client.get("/api/alerts", headers=headers)
+        assert alerts_after.status_code == 200
+        assert all(item["metric_id"] != metric_id for item in alerts_after.json())
+
+
+def test_alert_history_paginates_and_acknowledges_only_owner_alerts(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "alert-history.db"))
+    db.init_db()
+    with db.connect() as conn:
+        owner = make_user(conn, "alerthistoryowner")
+        other = make_user(conn, "alerthistoryother")
+        ids = []
+        for index in range(3):
+            ids.append(conn.execute(
+                "INSERT INTO alerts(user_id,metric,alert_type,message,severity) "
+                "VALUES(?,?,?,?,?)",
+                (owner, "weight", "threshold", f"Alert {index}", "warning")
+            ).lastrowid)
+        other_alert = conn.execute(
+            "INSERT INTO alerts(user_id,metric,alert_type,message,severity) "
+            "VALUES(?,?,?,?,?)",
+            (other, "weight", "threshold", "Private alert", "warning")
+        ).lastrowid
+
+    with TestClient(app) as client:
+        owner_headers = auth(client, "alerthistoryowner")
+        other_headers = auth(client, "alerthistoryother")
+
+        # Existing endpoint keeps returning a list for dashboard compatibility.
+        legacy = client.get("/api/alerts", headers=owner_headers)
+        assert legacy.status_code == 200
+        assert isinstance(legacy.json(), list)
+        assert len(legacy.json()) == 3
+
+        page = client.get("/api/alerts/history?limit=2&offset=0", headers=owner_headers)
+        assert page.status_code == 200
+        assert page.json()["total"] == 3
+        assert len(page.json()["items"]) == 2
+        assert len({item["id"] for item in page.json()["items"]}) == 2
+
+        assert client.patch(
+            f"/api/alerts/{ids[0]}/acknowledge", headers=other_headers
+        ).status_code == 404
+        assert client.patch(
+            f"/api/alerts/{other_alert}/acknowledge", headers=owner_headers
+        ).status_code == 404
+        assert client.patch(
+            f"/api/alerts/{ids[0]}/acknowledge", headers=owner_headers
+        ).status_code == 200
+
+        unread = client.get(
+            "/api/alerts/history?unread_only=true", headers=owner_headers
+        )
+        assert unread.status_code == 200
+        assert unread.json()["total"] == 2
+        assert all(item["acknowledged"] == 0 for item in unread.json()["items"])
+
+        invalid = client.get("/api/alerts/history?limit=201", headers=owner_headers)
+        assert invalid.status_code == 400
+
+
+def test_profile_rejects_oversized_user_supplied_fields(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "profile-input-limits.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "profilelimits")
+    with TestClient(app) as client:
+        headers = auth(client, "profilelimits")
+        base = {
+            "full_name": "Người dùng thử",
+            "birth_date": "2000-01-01",
+            "sex": "Không muốn trả lời",
+            "height_cm": 165,
+            "medical_history": "",
+            "health_goals": "",
+        }
+        assert client.put("/api/profile", headers=headers, json=base).status_code == 200
+        too_long_name = {**base, "full_name": "A" * 161}
+        assert client.put("/api/profile", headers=headers, json=too_long_name).status_code == 422
+        too_long_history = {**base, "medical_history": "A" * 5001}
+        assert client.put("/api/profile", headers=headers, json=too_long_history).status_code == 422
+        too_long_goals = {**base, "health_goals": "A" * 2001}
+        assert client.put("/api/profile", headers=headers, json=too_long_goals).status_code == 422
+
+
+def test_excel_export_escapes_formula_like_user_notes(tmp_path, monkeypatch):
+    from io import BytesIO
+    from openpyxl import load_workbook
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "excel-safe.db"))
+    db.init_db()
+    with db.connect() as conn:
+        uid = make_user(conn, "exceluser")
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at,note) VALUES(?,?,?,?,?,?)",
+            (uid, "weight", 60, "kg", "2026-12-20T08:00:00+07:00", "=1+1")
+        )
+    with TestClient(app) as client:
+        headers = auth(client, "exceluser")
+        response = client.get("/api/reports/export.xlsx", headers=headers)
+        assert response.status_code == 200, response.text
+        workbook = load_workbook(BytesIO(response.content), data_only=False)
+        cell = workbook["Health metrics"]["F2"]
+        assert cell.value == "'=1+1"
+        assert cell.data_type == "s"
+
+
+def test_auth_rejects_expired_and_wrong_signature_tokens(tmp_path, monkeypatch):
+    import jwt
+    from app import deps
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "jwt-invalid.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "jwtinvalid")
+    expired = jwt.encode(
+        {"sub": "1", "exp": datetime.now(timezone.utc) - timedelta(minutes=1)},
+        deps.SECRET, algorithm="HS256"
+    )
+    wrong_signature = jwt.encode(
+        {"sub": "1", "exp": datetime.now(timezone.utc) + timedelta(minutes=10)},
+        "different-signing-secret-that-is-long-enough", algorithm="HS256"
+    )
+    with TestClient(app) as client:
+        for token in (expired, wrong_signature):
+            response = client.get("/api/me", headers={"Authorization": f"Bearer {token}"})
+            assert response.status_code == 401
+
+
+def test_deactivated_account_rejects_previously_issued_token(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "jwt-deactivated.db"))
+    db.init_db()
+    with db.connect() as conn:
+        uid = make_user(conn, "deactivated")
+    with TestClient(app) as client:
+        headers = auth(client, "deactivated")
+        assert client.get("/api/me", headers=headers).status_code == 200
+        with db.connect() as conn:
+            conn.execute("UPDATE users SET active=0 WHERE id=?", (uid,))
+        response = client.get("/api/me", headers=headers)
+        assert response.status_code == 401
+
+
+def test_role_change_takes_effect_for_existing_access_token(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "jwt-role-change.db"))
+    db.init_db()
+    with db.connect() as conn:
+        uid = make_user(conn, "rolechange")
+        conn.execute("INSERT INTO profiles(user_id,birth_date,sex) VALUES(?,?,?)",
+                     (uid, "2000-01-01", "Không muốn trả lời"))
+    with TestClient(app) as client:
+        headers = auth(client, "rolechange")
+        assert client.get("/api/profile", headers=headers).status_code == 200
+        with db.connect() as conn:
+            conn.execute("UPDATE users SET role='viewer' WHERE id=?", (uid,))
+        me = client.get("/api/me", headers=headers)
+        assert me.status_code == 200
+        assert me.json()["role"] == "viewer"
+        assert client.get("/api/profile", headers=headers).status_code == 403
+
+
+def test_health_report_exports_are_account_scoped_and_user_only(tmp_path, monkeypatch):
+    from io import BytesIO
+    from openpyxl import load_workbook
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "export-scope.db"))
+    db.init_db()
+    with db.connect() as conn:
+        owner_id = make_user(conn, "exportowner")
+        other_id = make_user(conn, "exportother")
+        viewer_id = make_user(conn, "exportviewer", role="viewer")
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at,note) VALUES(?,?,?,?,?,?)",
+            (owner_id, "weight", 61, "kg", "2026-12-01T08:00:00+00:00", "OWNER-ONLY-RECORD")
+        )
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at,note) VALUES(?,?,?,?,?,?)",
+            (other_id, "weight", 74, "kg", "2026-12-02T08:00:00+00:00", "OTHER-ONLY-RECORD")
+        )
+
+    with TestClient(app) as client:
+        owner_headers = auth(client, "exportowner")
+        other_headers = auth(client, "exportother")
+        viewer_headers = auth(client, "exportviewer")
+
+        owner_response = client.get("/api/reports/export.xlsx", headers=owner_headers)
+        other_response = client.get("/api/reports/export.xlsx", headers=other_headers)
+        assert owner_response.status_code == 200
+        assert other_response.status_code == 200
+
+        owner_sheet = load_workbook(BytesIO(owner_response.content), read_only=True)["Health metrics"]
+        other_sheet = load_workbook(BytesIO(other_response.content), read_only=True)["Health metrics"]
+        owner_rows = list(owner_sheet.values)
+        other_rows = list(other_sheet.values)
+        owner_text = repr(owner_rows)
+        other_text = repr(other_rows)
+        assert "OWNER-ONLY-RECORD" in owner_text
+        assert "OTHER-ONLY-RECORD" not in owner_text
+        assert "OTHER-ONLY-RECORD" in other_text
+        assert "OWNER-ONLY-RECORD" not in other_text
+
+        assert client.get("/api/reports/export.xlsx", headers=viewer_headers).status_code == 403
+        assert client.get("/api/reports/export.pdf", headers=viewer_headers).status_code == 403
+
+
+def test_reminders_are_owner_scoped_and_validate_schedule(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "reminder-owner.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "reminderowner")
+        make_user(conn, "reminderother")
+
+    with TestClient(app) as client:
+        owner = auth(client, "reminderowner")
+        other = auth(client, "reminderother")
+        created = client.post("/api/reminders", headers=owner, json={
+            "reminder_type": "measure",
+            "title": "Theo dõi chỉ số",
+            "due_at": "2027-01-10T08:00:00+07:00",
+            "repeat_rule": "weekly"
+        })
+        assert created.status_code == 200, created.text
+        reminder_id = created.json()["id"]
+
+        own_list = client.get("/api/reminders", headers=owner)
+        assert own_list.status_code == 200
+        assert [item["id"] for item in own_list.json()] == [reminder_id]
+        assert client.get("/api/reminders", headers=other).json() == []
+
+        # A different account cannot deactivate the owner's reminder.
+        assert client.delete(
+            f"/api/reminders/{reminder_id}", headers=other
+        ).status_code == 404
+        assert client.get("/api/reminders", headers=owner).json()[0]["active"] == 1
+
+        assert client.delete(
+            f"/api/reminders/{reminder_id}", headers=owner
+        ).status_code == 200
+        assert client.get("/api/reminders", headers=owner).json() == []
+
+        invalid_type = client.post("/api/reminders", headers=owner, json={
+            "reminder_type": "unknown",
+            "title": "Invalid type",
+            "due_at": "2027-01-10T08:00:00+07:00",
+            "repeat_rule": "none"
+        })
+        assert invalid_type.status_code == 400
+
+        invalid_repeat = client.post("/api/reminders", headers=owner, json={
+            "reminder_type": "measure",
+            "title": "Invalid repeat",
+            "due_at": "2027-01-10T08:00:00+07:00",
+            "repeat_rule": "monthly"
+        })
+        assert invalid_repeat.status_code == 400
+
+        invalid_date = client.post("/api/reminders", headers=owner, json={
+            "reminder_type": "measure",
+            "title": "Invalid date",
+            "due_at": "not-a-date",
+            "repeat_rule": "none"
+        })
+        assert invalid_date.status_code == 400
+
+
+def test_share_revocation_blocks_viewer_until_owner_reconsents(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "share-revocation.db"))
+    db.init_db()
+    with db.connect() as conn:
+        owner_id = make_user(conn, "shareowner")
+        viewer_id = make_user(conn, "shareviewer", role="viewer")
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at) VALUES(?,?,?,?,?)",
+            (owner_id, "weight", 64, "kg", "2026-12-01T08:00:00+00:00")
+        )
+        share_id = conn.execute(
+            "INSERT INTO shares(owner_id,viewer_id,scope) VALUES(?,?,?)",
+            (owner_id, viewer_id, "metrics")
+        ).lastrowid
+
+    with TestClient(app) as client:
+        owner_headers = auth(client, "shareowner")
+        viewer_headers = auth(client, "shareviewer")
+        endpoint = f"/api/shared/{owner_id}/metrics"
+
+        assert client.get(endpoint, headers=viewer_headers).status_code == 200
+        assert len(client.get("/api/shared/mine", headers=viewer_headers).json()) == 1
+
+        revoked = client.delete(f"/api/shares/{share_id}", headers=owner_headers)
+        assert revoked.status_code == 200, revoked.text
+        assert client.get(endpoint, headers=viewer_headers).status_code == 403
+        assert client.get("/api/shared/mine", headers=viewer_headers).json() == []
+
+        denied_reconsent = client.post("/api/shares", headers=owner_headers, json={
+            "viewer_username": "shareviewer", "scope": "metrics", "consent": False
+        })
+        assert denied_reconsent.status_code == 400
+        assert client.get(endpoint, headers=viewer_headers).status_code == 403
+
+        renewed = client.post("/api/shares", headers=owner_headers, json={
+            "viewer_username": "shareviewer", "scope": "metrics", "consent": True
+        })
+        assert renewed.status_code == 200, renewed.text
+        assert client.get(endpoint, headers=viewer_headers).status_code == 200
+        assert len(client.get("/api/shared/mine", headers=viewer_headers).json()) == 1
+
+        assert client.delete(f"/api/shares/{share_id}", headers=viewer_headers).status_code == 403
+
+
+def test_share_scope_separates_profile_from_metrics(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "share-scope.db"))
+    db.init_db()
+    with db.connect() as conn:
+        owner_id = make_user(conn, "scopeowner")
+        viewer_id = make_user(conn, "scopeviewer", role="viewer")
+        conn.execute(
+            "INSERT INTO profiles(user_id,birth_date,sex,health_goals) VALUES(?,?,?,?)",
+            (owner_id, "2000-01-01", "Không muốn trả lời", "Theo dõi sức khỏe")
+        )
+        conn.execute(
+            "INSERT INTO metrics(user_id,metric,value,unit,measured_at) VALUES(?,?,?,?,?)",
+            (owner_id, "weight", 62, "kg", "2026-12-01T08:00:00+00:00")
+        )
+    with TestClient(app) as client:
+        owner_headers = auth(client, "scopeowner")
+        viewer_headers = auth(client, "scopeviewer")
+        profile_url = f"/api/shared/{owner_id}/profile"
+        metrics_url = f"/api/shared/{owner_id}/metrics"
+
+        metrics_grant = client.post("/api/shares", headers=owner_headers, json={
+            "viewer_username": "scopeviewer", "scope": "metrics", "consent": True
+        })
+        assert metrics_grant.status_code == 200, metrics_grant.text
+        assert client.get(metrics_url, headers=viewer_headers).status_code == 200
+        assert client.get(profile_url, headers=viewer_headers).status_code == 403
+
+        profile_grant = client.post("/api/shares", headers=owner_headers, json={
+            "viewer_username": "scopeviewer", "scope": "profile_and_metrics", "consent": True
+        })
+        assert profile_grant.status_code == 200, profile_grant.text
+        profile = client.get(profile_url, headers=viewer_headers)
+        assert profile.status_code == 200, profile.text
+        assert profile.json()["health_goals"] == "Theo dõi sức khỏe"
+
+        # Revoking the broader grant must leave the independent metrics grant active.
+        grants = client.get("/api/shares", headers=owner_headers).json()
+        broad = next(row for row in grants if row["scope"] == "profile_and_metrics")
+        assert client.delete(f"/api/shares/{broad['id']}", headers=owner_headers).status_code == 200
+        assert client.get(profile_url, headers=viewer_headers).status_code == 403
+        assert client.get(metrics_url, headers=viewer_headers).status_code == 200
+
+
+def test_csv_import_skips_non_finite_measurements(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "csv-finite.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "csv_finite_user")
+
+    csv_content = (
+        "metric,value,secondary_value,unit,measured_at,note\n"
+        "weight,NaN,,kg,2026-12-23T08:00:00,not finite\n"
+        "weight,Infinity,,kg,2026-12-23T08:01:00,infinite\n"
+        "blood_pressure,120,Infinity,mmHg,2026-12-23T08:02:00,infinite secondary\n"
+        "weight,60,,kg,2026-12-23T08:03:00,valid\n"
+    )
+    with TestClient(app) as client:
+        headers = auth(client, "csv_finite_user")
+        response = client.post(
+            "/api/metrics/import-csv",
+            headers=headers,
+            files={"file": ("measurements.csv", csv_content.encode(), "text/csv")}
+        )
+        assert response.status_code == 200, response.text
+        assert response.json() == {"inserted": 1, "skipped": 3}
+        with db.connect() as conn:
+            rows = conn.execute(
+                "SELECT value,secondary_value FROM metrics WHERE user_id=(SELECT id FROM users WHERE username=?)",
+                ("csv_finite_user",)
+            ).fetchall()
+        assert len(rows) == 1
+        assert rows[0]["value"] == 60
+        assert rows[0]["secondary_value"] is None
+
+
+def test_production_jwt_secret_rejects_demo_and_placeholder_values():
+    import pytest
+    from app.deps import validate_jwt_secret
+    with pytest.raises(RuntimeError, match="unique JWT_SECRET"):
+        validate_jwt_secret("local-development-secret-not-for-deployment", "production")
+    with pytest.raises(RuntimeError, match="unique JWT_SECRET"):
+        validate_jwt_secret("replace-with-a-random-secret-at-least-32-characters", "prod")
+
+
+def test_production_jwt_secret_accepts_unique_long_value():
+    from app.deps import validate_jwt_secret
+    secret = "a-unique-production-secret-with-more-than-32-characters"
+    assert validate_jwt_secret(secret, "production") == secret
+
+
+def test_profile_birth_date_requires_exact_iso_calendar_date(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "profile-birth-date.db"))
+    db.init_db()
+    with db.connect() as conn:
+        make_user(conn, "profilebirth")
+    with TestClient(app) as client:
+        headers = auth(client, "profilebirth")
+        base = {"full_name": "Test User", "birth_date": "2000-01-01", "sex": "", "height_cm": None, "medical_history": "", "health_goals": ""}
+        assert client.put("/api/profile", headers=headers, json=base).status_code == 200
+        for invalid in ("20000101", "2000-1-01", "2026-W52-3", "2026-02-30", "2099-01-01"):
+            response = client.put("/api/profile", headers=headers, json={**base, "birth_date": invalid})
+            assert response.status_code == 400, (invalid, response.text)
+        assert client.put("/api/profile", headers=headers, json={**base, "birth_date": ""}).status_code == 200
