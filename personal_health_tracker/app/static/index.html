@@ -94,10 +94,10 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 </div>
 <div class="card" id="appointments">
 <h3>Yêu cầu đặt lịch khám</h3>
-<p class="muted">Chức năng mô phỏng gửi yêu cầu trong ứng dụng; không phải lịch hẹn bệnh viện đã xác nhận.</p>
+<p class="muted">Nhập ít nhất tên bác sĩ hoặc cơ sở khám. Đây là yêu cầu mô phỏng, chưa phải lịch hẹn được cơ sở y tế xác nhận. Nhắc lịch hoạt động khi trang đang mở và đã cấp quyền thông báo.</p>
 <label>Chuyên khoa</label><select id="appointmentSpecialty"><option>Nội tổng quát</option><option>Tim mạch</option><option>Nội tiết</option><option>Hô hấp</option><option>Da liễu</option><option>Nhi khoa</option><option>Khác</option></select>
-<label>Bác sĩ (nếu đã có thông tin)</label><input id="appointmentDoctor" placeholder="Tên bác sĩ">
-<label>Cơ sở/địa điểm mong muốn</label><input id="appointmentLocation" placeholder="Tên cơ sở hoặc địa chỉ">
+<label>Bác sĩ mong muốn (có thể bỏ trống nếu đã nhập cơ sở)</label><input id="appointmentDoctor" maxlength="160" placeholder="Tên bác sĩ">
+<label>Cơ sở/địa điểm mong muốn (có thể bỏ trống nếu đã nhập bác sĩ)</label><input id="appointmentLocation" maxlength="240" placeholder="Tên cơ sở hoặc địa chỉ">
 <label>Thời gian mong muốn</label><input id="appointmentTime" type="datetime-local">
 <label>Nhắc trước</label><select id="appointmentRemind"><option value="0">Không nhắc</option><option value="15">15 phút</option><option value="30">30 phút</option><option value="60" selected>1 giờ</option><option value="1440">1 ngày</option></select>
 <label>Lý do khám</label><textarea id="appointmentReason"></textarea>
@@ -302,8 +302,22 @@ async function sendPersonalChat(){
   renderBotResponse('personalChatLog',d);await loadPersonalChatHistory();
  }catch(e){appendChat('personalChatLog','bot',e.message)}
 }
-async function sendAppointment(){try{const preferred=new Date($('appointmentTime').value);if(!Number.isFinite(preferred.getTime()))throw Error('Chọn ngày giờ khám.');const d=await api('/appointments',{method:'POST',body:JSON.stringify({specialty:$('appointmentSpecialty').value,preferred_at:preferred.toISOString(),reason:$('appointmentReason').value,note:$('appointmentNote').value,doctor_name:$('appointmentDoctor').value,location:$('appointmentLocation').value,remind_before_minutes:Number($('appointmentRemind').value)})});appendChat('personalChatLog','bot',d.message);await loadAppointments()}catch(e){alert(e.message)}}
-async function loadAppointments(){try{const a=await api('/appointments');$('appointmentList').innerHTML=a.map(x=>'<p>'+esc(x.specialty)+' · '+esc(x.preferred_at)+' · '+esc(x.doctor_name||'Chưa chọn bác sĩ')+' · '+esc(x.location||'Chưa chọn địa điểm')+' · '+esc(x.status)+(x.status==='pending'?' <button onclick="cancelAppointment('+x.id+')">Hủy</button>':'')+'</p>').join('')||'Chưa có yêu cầu khám.'}catch(e){}}
+async function sendAppointment(){try{
+ const doctor=$('appointmentDoctor').value.trim(),location=$('appointmentLocation').value.trim();
+ if(!doctor&&!location)throw Error('Nhập tên bác sĩ hoặc cơ sở khám mong muốn.');
+ const raw=$('appointmentTime').value,preferred=new Date(raw);
+ if(!raw||!Number.isFinite(preferred.getTime()))throw Error('Chọn ngày giờ khám hợp lệ.');
+ if(preferred<=new Date())throw Error('Ngày giờ khám phải ở tương lai.');
+ if($('appointmentReason').value.trim().length<3)throw Error('Nhập lý do khám (ít nhất 3 ký tự).');
+ const d=await api('/appointments',{method:'POST',body:JSON.stringify({specialty:$('appointmentSpecialty').value,preferred_at:preferred.toISOString(),reason:$('appointmentReason').value.trim(),note:$('appointmentNote').value,doctor_name:doctor,location,remind_before_minutes:Number($('appointmentRemind').value)})});
+ appendChat('personalChatLog','bot',d.message);await loadAppointments();
+}catch(e){alert(e.message)}}
+async function loadAppointments(){try{
+ const a=await api('/appointments');
+ $('appointmentList').innerHTML=a.map(x=>'<article class="notice" style="margin:10px 0"><strong>'+esc(x.specialty)+'</strong> · '+esc(new Date(x.preferred_at).toLocaleString('vi-VN'))+
+ '<p>Bác sĩ: '+esc(x.doctor_name||'Chưa chọn')+' · Cơ sở: '+esc(x.location||'Chưa chọn')+'</p><p>Lý do: '+esc(x.reason)+'</p><p>Nhắc trước: '+esc(x.remind_before_minutes)+' phút · Trạng thái: '+esc(x.status)+'</p>'+
+ (x.status==='pending'?'<button onclick="cancelAppointment('+x.id+')">Hủy lịch đang chờ</button>':'')+'</article>').join('')||'Chưa có yêu cầu khám.';
+}catch(e){$('appointmentList').textContent=e.message||'Không tải được lịch khám.'}}
 async function cancelAppointment(id){try{await api('/appointments/'+id,{method:'DELETE'});await loadAppointments()}catch(e){alert(e.message)}}
 async function saveMedication(){try{const times=$('medTimes').value.split(',').map(x=>x.trim()).filter(Boolean);const d=await api('/medications',{method:'POST',body:JSON.stringify({name:$('medName').value,instructions:$('medInstructions').value,schedule_times:times,start_date:$('medStart').value,end_date:$('medEnd').value,repeat_rule:$('medRepeat').value,notes:$('medNotes').value})});alert(d.message);await loadMedications()}catch(e){alert(e.message)}}
 async function loadMedications(){try{const a=await api('/medications');$('medicationList').innerHTML=a.map(x=>'<p>'+esc(x.name)+' · '+esc(JSON.parse(x.schedule_times).join(', '))+' · '+esc(x.repeat_rule)+' <button onclick="markMedicationTaken('+x.id+')">Đã uống</button> <button onclick="loadMedicationLogs('+x.id+')">Lịch sử</button> <button onclick="disableMedication('+x.id+')">Tắt</button></p><div id="medlogs-'+x.id+'" class="muted"></div>').join('')||'Chưa có lịch thuốc.'}catch(e){}}
@@ -318,11 +332,11 @@ async function checkMedicationNotifications(){
   const due=await api('/medications/due?local_time='+encodeURIComponent(localTime));
   for(const m of due){const key='med-notice-'+m.id+'-'+localTime.slice(0,10)+'-'+m.time;if(sessionStorage.getItem(key))continue;new Notification('Nhắc lịch thuốc: '+m.name,{body:'Đến giờ nhắc theo lịch bạn đã nhập. Làm theo đơn/chỉ dẫn y tế.'});sessionStorage.setItem(key,'1')}
   const appointments=await api('/appointments/due?local_time='+encodeURIComponent(new Date().toISOString()));
-  for(const a of appointments){const key='appt-notice-'+a.id;if(sessionStorage.getItem(key))continue;new Notification('Nhắc lịch khám: '+a.specialty,{body:'Thời gian: '+a.preferred_at+(a.location?' · '+a.location:'')});sessionStorage.setItem(key,'1')}
+  for(const a of appointments){const key='appt-notice-'+a.id;if(sessionStorage.getItem(key))continue;const when=new Date(a.preferred_at).toLocaleString('vi-VN');const provider=a.doctor_name||a.location||'Cơ sở khám đã chọn';new Notification('Nhắc lịch khám: '+a.specialty,{body:'Thời gian: '+when+' · '+provider});sessionStorage.setItem(key,'1')}
  }catch(e){}
 }
 
-$('appointmentTime').value=new Date(Date.now()+86400000).toISOString().slice(0,16);
+const appointmentDefault=new Date(Date.now()+86400000);appointmentDefault.setMinutes(0,0,0);$('appointmentTime').value=[appointmentDefault.getFullYear(),String(appointmentDefault.getMonth()+1).padStart(2,'0'),String(appointmentDefault.getDate()).padStart(2,'0')].join('-')+'T'+String(appointmentDefault.getHours()).padStart(2,'0')+':00';
 $('medStart').value=new Date().toISOString().slice(0,10);
 if('Notification'in window&&Notification.permission==='default'){/* Permission is requested only after user clicks the notification area. */}
 loadSymptomCatalog();
