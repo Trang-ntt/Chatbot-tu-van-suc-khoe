@@ -18,6 +18,7 @@ from . import db as DB_FILE
 from .analytics import analyze_series
 from .seed_demo import seed
 from .deps import current_user, only_user
+from .reminder_scheduler import start_reminder_scheduler, stop_reminder_scheduler
 
 load_dotenv()
 SECRET=os.getenv("JWT_SECRET","local-development-secret-not-for-deployment")
@@ -31,7 +32,11 @@ async def lifespan(app: FastAPI):
     }
     if seed_enabled:
         seed()
-    yield
+    start_reminder_scheduler()
+    try:
+        yield
+    finally:
+        stop_reminder_scheduler()
 
 app = FastAPI(
     title="Personal Health Tracker",
