@@ -236,3 +236,79 @@ def test_chatbot_session_save_is_scoped_to_owner(tmp_path, monkeypatch):
     assert '"Original"' in row["state_json"]
     assert "Tampered" not in row["state_json"]
 
+
+def test_medication_and_appointment_endpoints_are_owner_scoped(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "care-records-owner-scope.db"))
+    db.init_db()
+    with db.connect() as conn:
+        owner_id = make_user(conn, "care_owner")
+        make_user(conn, "care_other")
+
+    medication_payload = {
+        "name": "Demo medication",
+        "dose": "As prescribed",
+        "instructions": "Follow clinician instructions",
+        "schedule_times": ["08:00"],
+        "start_date": "2026-12-01",
+        "end_date": "",
+        "repeat_rule": "daily",
+        "notes": "Synthetic test record"
+    }
+    appointment_payload = {
+        "specialty": "General practice",
+        "preferred_at": (datetime.now(timezone.utc) + timedelta(days=3)).isoformat(),
+        "reason": "Synthetic test appointment",
+        "note": "",
+        "doctor_name": "",
+        "location": "",
+        "remind_before_minutes": 60
+    }
+
+    with TestClient(app) as client:
+        owner_headers = login(client, "care_owner")
+        other_headers = login(client, "care_other")
+
+        medication = client.post(
+            "/api/medications", headers=owner_headers, json=medication_payload
+        )
+        assert medication.status_code == 200, medication.text
+        medication_id = medication.json()["id"]
+
+        appointment = client.post(
+            "/api/appointments", headers=owner_headers, json=appointment_payload
+        )
+        assert appointment.status_code == 200, appointment.text
+        appointment_id = appointment.json()["id"]
+
+        assert client.get("/api/medications", headers=other_headers).json() == []
+        assert client.get("/api/appointments", headers=other_headers).json() == []
+
+        assert client.put(
+            f"/api/medications/{medication_id}",
+            headers=other_headers,
+            json=medication_payload
+        ).status_code == 404
+        assert client.delete(
+            f"/api/medications/{medication_id}", headers=other_headers
+        ).status_code == 404
+        assert client.get(
+            f"/api/medications/{medication_id}/logs", headers=other_headers
+        ).status_code == 404
+        assert client.post(
+            f"/api/medications/{medication_id}/logs",
+            headers=other_headers,
+            json={"status": "taken", "scheduled_for": "2026-12-01T08:00"}
+        ).status_code == 404
+
+        assert client.delete(
+            f"/api/appointments/{appointment_id}", headers=other_headers
+        ).status_code == 404
+
+        # The original owner can still read and cancel their own appointment.
+        assert len(client.get("/api/medications", headers=owner_headers).json()) == 1
+        assert len(client.get("/api/appointments", headers=owner_headers).json()) == 1
+        assert client.delete(
+            f"/api/appointments/{appointment_id}", headers=owner_headers
+        ).status_code == 200
