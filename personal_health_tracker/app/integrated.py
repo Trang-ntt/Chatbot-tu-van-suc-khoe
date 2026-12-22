@@ -37,16 +37,6 @@ class AppointmentRequest(BaseModel):
     remind_before_minutes: int = Field(default=60, ge=0, le=10080)
 
 
-class MedicationRequest(BaseModel):
-    name: str = Field(min_length=1, max_length=160)
-    instructions: str = Field(default="", max_length=500)
-    schedule_times: list[str] = Field(min_length=1, max_length=8)
-    start_date: str
-    end_date: str = ""
-    repeat_rule: str = "daily"
-    notes: str = Field(default="", max_length=500)
-
-
 def _sex(value: str) -> str:
     s = (value or "").strip().lower()
     if s in {"nam", "male", "m"}:

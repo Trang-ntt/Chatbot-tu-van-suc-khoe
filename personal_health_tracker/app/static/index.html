@@ -321,7 +321,7 @@ async function checkMedicationNotifications(){
  try{
   const n=new Date(),localTime=[n.getFullYear(),String(n.getMonth()+1).padStart(2,'0'),String(n.getDate()).padStart(2,'0')].join('-')+'T'+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
   const due=await api('/medications/due?local_time='+encodeURIComponent(localTime));
-  for(const m of due){const key='med-notice-'+m.id+'-'+localTime.slice(0,10)+'-'+m.time;if(sessionStorage.getItem(key))continue;new Notification('Nhắc lịch thuốc: '+m.name,{body:'Đến giờ nhắc theo lịch bạn đã nhập. Làm theo đơn/chỉ dẫn y tế.'});sessionStorage.setItem(key,'1')}
+  for(const m of due){const key='med-notice-'+m.id+'-'+localTime.slice(0,10)+'-'+m.time;if(sessionStorage.getItem(key))continue;new Notification('Nhắc lịch thuốc: '+m.name,{body:'Liều: '+(m.dose||'xem hướng dẫn')+'. Làm theo đơn/chỉ dẫn y tế.'});sessionStorage.setItem(key,'1')}
   const appointments=await api('/appointments/due?local_time='+encodeURIComponent(new Date().toISOString()));
   for(const a of appointments){const key='appt-notice-'+a.id;if(sessionStorage.getItem(key))continue;new Notification('Nhắc lịch khám: '+a.specialty,{body:'Thời gian: '+a.preferred_at+(a.location?' · '+a.location:'')});sessionStorage.setItem(key,'1')}
  }catch(e){}

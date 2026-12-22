@@ -538,8 +538,10 @@ def test_medication_crud_status_history_and_owner_scope(tmp_path, monkeypatch):
                            json={"status":"taken","scheduled_for":today+"T08:00"}).status_code == 200
         assert client.post(f"/api/medications/{mid}/logs", headers=owner,
                            json={"status":"not_taken","scheduled_for":today+"T20:00"}).status_code == 200
+        assert client.post(f"/api/medications/{mid}/logs", headers=owner,
+                           json={"status":"missed","scheduled_for":today+"T22:00"}).status_code == 200
         history = client.get(f"/api/medications/{mid}/logs", headers=owner).json()
-        assert {row["status"] for row in history} == {"taken","not_taken"}
+        assert {row["status"] for row in history} == {"taken","not_taken","missed"}
         assert client.get(f"/api/medications/{mid}/logs", headers=other).status_code == 404
         assert client.put(f"/api/medications/{mid}", headers=other, json=changed).status_code == 404
         assert client.delete(f"/api/medications/{mid}", headers=other).status_code == 404
