@@ -2,7 +2,7 @@ name: HealthBot main tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, integration/chuan-hoa-he-thong]
   pull_request:
     branches: [main]
 
