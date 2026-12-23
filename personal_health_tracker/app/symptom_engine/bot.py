@@ -430,6 +430,9 @@ def trich_chi_tiet(text):
             for i in idxs
         }
         sem_co = set(sem_co) - cac_ma_mo_ho
+        # Loại cả kết quả đã được nhận diện từ khớp gần đúng trước đó.
+        # Nếu không, câu "Tôi bị đau bụng" vẫn có thể giữ mã "đau bụng trên".
+        co.difference_update(cac_ma_mo_ho)
     for i in sorted(sem_co):
         if i not in thu_tu:
             thu_tu.append(i)
