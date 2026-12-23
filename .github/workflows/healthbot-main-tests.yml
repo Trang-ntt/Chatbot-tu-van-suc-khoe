@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, integration/chuan-hoa-he-thong]
   pull_request:
-    branches: [main]
+    branches: [main, integration/chuan-hoa-he-thong]
 
 jobs:
   tests:
