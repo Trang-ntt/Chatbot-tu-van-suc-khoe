@@ -20,7 +20,7 @@ _phrase_indices = None
 
 
 def _enabled():
-    return os.getenv("PHOBERT_SEMANTIC", "1").strip().lower() not in {"0", "false", "no", "off"}
+    return os.getenv("PHOBERT_SEMANTIC", "0").strip().lower() not in {"0", "false", "no", "off"}
 
 
 def _load_model():

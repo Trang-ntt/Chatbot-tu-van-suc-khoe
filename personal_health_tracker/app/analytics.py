@@ -117,8 +117,8 @@ def analyze_metric_records(records: list[dict]) -> dict:
     slope = (sum((x - xbar) * (y - ybar) for x, y in zip(xs, values)) / denominator
              if denominator else 0.0)
     change_pct = (slope * xs[-1] / abs(ybar) * 100) if ybar else 0.0
-    direction = "tương đối ổn định" if abs(change_pct) < 5 else (
-        "tăng" if change_pct > 0 else "giảm")
+    # Dùng cùng ngưỡng phân loại với analyze_series để tránh hai kết luận mâu thuẫn.
+    direction = base["trend"]
     return {**base, "trend": direction, "change_pct": round(change_pct, 2),
             "slope_per_week": round(slope * 7, 4),
             "disclaimer": "Kết quả thống kê tham khảo, không phải chẩn đoán hoặc lời khuyên điều trị."}

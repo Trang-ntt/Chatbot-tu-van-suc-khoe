@@ -421,6 +421,18 @@ def trich_chi_tiet(text):
             if i not in thu_tu:
                 thu_tu.append(i)
     sem_co, sem_khong = semantic_nlp.extract_semantic(text, CUM)
+    # Cụm đau bụng/ngực/lưng chung chung phải được làm rõ trước;
+    # không để PhoBERT tự gán một vị trí cụ thể khi người dùng chưa nêu.
+    if nhom_can_hoi:
+        cac_ma_mo_ho = {
+            i
+            for _, idxs in nhom_can_hoi
+            for i in idxs
+        }
+        sem_co = set(sem_co) - cac_ma_mo_ho
+        # Loại cả kết quả đã được nhận diện từ khớp gần đúng trước đó.
+        # Nếu không, câu "Tôi bị đau bụng" vẫn có thể giữ mã "đau bụng trên".
+        co.difference_update(cac_ma_mo_ho)
     for i in sorted(sem_co):
         if i not in thu_tu:
             thu_tu.append(i)
