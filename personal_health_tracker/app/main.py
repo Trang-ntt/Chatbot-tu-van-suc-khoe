@@ -546,11 +546,11 @@ def export_pdf(u=Depends(only_user)):
         ).fetchall()
 
     regular_candidates=[
-        r"C:\\Windows\\Fonts\\arial.ttf",
+        r"C:\Windows\Fonts\arial.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
     ]
     bold_candidates=[
-        r"C:\\Windows\\Fonts\\arialbd.ttf",
+        r"C:\Windows\Fonts\arialbd.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     ]
     regular_path=next((p for p in regular_candidates if os.path.exists(p)),None)
