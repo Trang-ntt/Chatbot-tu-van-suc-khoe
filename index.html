@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Trang xem trước giao diện ứng dụng theo dõi sức khỏe cá nhân.">
+  <title>Ứng dụng theo dõi sức khỏe cá nhân</title>
+  <style>
+    :root{color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#183047;background:#f3f7fb}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh}
+    header{background:linear-gradient(135deg,#0d6b73,#174c75);color:white;padding:52px 20px}
+    .wrap{max-width:960px;margin:auto}h1{font-size:clamp(2rem,5vw,3.2rem);margin:0 0 12px}
+    header p{max-width:680px;line-height:1.7;margin:0;color:#e4f4f6}
+    main{max-width:960px;margin:32px auto;padding:0 20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+    a.card{display:block;text-decoration:none;color:inherit;background:white;border:1px solid #dce6ee;border-radius:16px;padding:22px;box-shadow:0 8px 24px #163b5510;transition:transform .15s,border-color .15s}
+    a.card:hover{transform:translateY(-3px);border-color:#16828a}
+    .icon{font-size:1.8rem}.card h2{font-size:1.15rem;margin:12px 0 8px}.card p{line-height:1.55;color:#526779;margin:0}
+    .note{margin-top:26px;padding:16px 18px;border-radius:12px;background:#fff8e8;border:1px solid #f0dfb4;color:#6b5220;line-height:1.6}
+    footer{text-align:center;color:#718294;padding:28px 16px;font-size:.9rem}
+  </style>
+</head>
+<body>
+  <header><div class="wrap">
+    <h1>Ứng dụng theo dõi sức khỏe cá nhân</h1>
+    <p>Trang xem trước giao diện dự án. Chọn một khu vực bên dưới để mở trang HTML tương ứng trong repository.</p>
+  </div></header>
+  <main>
+    <div class="grid">
+      <a class="card" href="./static/symptoms.html"><span class="icon" aria-hidden="true">🩺</span><h2>Theo dõi triệu chứng</h2><p>Mở giao diện ghi nhận và xem thông tin triệu chứng.</p></a>
+      <a class="card" href="./static/medications.html"><span class="icon" aria-hidden="true">💊</span><h2>Quản lý thuốc</h2><p>Mở giao diện theo dõi danh sách thuốc.</p></a>
+      <a class="card" href="./static/add_medicine.html"><span class="icon" aria-hidden="true">➕</span><h2>Thêm thuốc</h2><p>Mở biểu mẫu giao diện thêm thuốc.</p></a>
+      <a class="card" href="./static/chat_backup.html"><span class="icon" aria-hidden="true">💬</span><h2>Giao diện trò chuyện</h2><p>Mở trang giao diện trò chuyện mẫu.</p></a>
+    </div>
+    <div class="note"><strong>Lưu ý:</strong> GitHub Pages chỉ lưu trữ nội dung tĩnh. Các chức năng cần máy chủ Python, đăng nhập, cơ sở dữ liệu hoặc API có thể chưa hoạt động tại đây. Đây là trang xem trước giao diện, không phải bản triển khai đầy đủ của ứng dụng.</div>
+  </main>
+  <footer>© Ứng dụng theo dõi sức khỏe cá nhân · GitHub Pages</footer>
+</body>
+</html>
