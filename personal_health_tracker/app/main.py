@@ -10,7 +10,7 @@ from openpyxl import Workbook
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from .db import connect, init_db
-from .analytics import analyze_series
+from .analytics import analyze_series, analyze_metric_records
 from .seed_demo import seed
 from .deps import current_user, only_user
 
@@ -247,20 +247,116 @@ def set_goal(x:Goal,u=Depends(only_user)):
         db.execute("INSERT INTO metric_goals(user_id,metric,target_value,unit) VALUES(?,?,?,?) ON CONFLICT(user_id,metric) DO UPDATE SET target_value=excluded.target_value,unit=excluded.unit",(u["id"],x.metric,x.target_value,x.unit))
     return {"message":"Đã lưu mục tiêu."}
 
+
 @app.get("/api/analytics/trends")
-def trends(metric:str,period:str="month",u=Depends(only_user)):
-    if metric not in METRICS or period not in {"day","week","month","all"}: raise HTTPException(400,"Tham số không hợp lệ.")
-    cutoff={"day":"-1 day","week":"-7 days","month":"-30 days"}.get(period)
+def trends(metric: str, period: str = "month", u=Depends(only_user)):
+    if metric not in METRICS or period not in {"day", "week", "month", "all"}:
+        raise HTTPException(400, "Tham số không hợp lệ.")
+
+    cutoff = {
+        "day": "-1 day",
+        "week": "-7 days",
+        "month": "-30 days"
+    }.get(period)
+
+    # Chỉ truy vấn dữ liệu của tài khoản đang đăng nhập.
     with connect() as db:
-        sql="SELECT value,secondary_value,unit,measured_at FROM metrics WHERE user_id=? AND metric=?";args=[u["id"],metric]
-        if cutoff: sql+=" AND measured_at>=datetime('now',?)";args.append(cutoff)
-        rows=[dict(r) for r in db.execute(sql+" ORDER BY measured_at",args).fetchall()]
-    result=analyze_series([r["value"] for r in rows])
-    with connect() as db:
-        goal=db.execute("SELECT target_value,unit FROM metric_goals WHERE user_id=? AND metric=?",(u["id"],metric)).fetchone()
+        sql = """
+            SELECT value, secondary_value, unit, measured_at
+            FROM metrics
+            WHERE user_id=? AND metric=?
+        """
+        args = [u["id"], metric]
+
+        if cutoff:
+            sql += " AND measured_at >= datetime('now', ?)"
+            args.append(cutoff)
+
+        rows = [
+            dict(row)
+            for row in db.execute(
+                sql + " ORDER BY measured_at",
+                args
+            ).fetchall()
+        ]
+
+        goal = db.execute(
+            """
+            SELECT target_value, unit
+            FROM metric_goals
+            WHERE user_id=? AND metric=?
+            """,
+            (u["id"], metric)
+        ).fetchone()
+
+    # Phân tích theo khoảng thời gian thực tế giữa các lần đo.
+    result = analyze_metric_records(rows)
+
+    # Giữ các trường cũ để frontend không bị lỗi khi chưa có dữ liệu.
+    if not rows:
+        result = {
+            **analyze_series([]),
+            **result
+        }
+
+    # Cập nhật lời giải thích theo kết quả xu hướng thực tế.
+    explanations = {
+        "tăng": (
+            "Chỉ số có xu hướng tăng trong các lần ghi nhận. "
+            "Hãy tiếp tục theo dõi và đối chiếu với mục tiêu cá nhân."
+        ),
+        "giảm": (
+            "Chỉ số có xu hướng giảm trong các lần ghi nhận. "
+            "Hãy tiếp tục theo dõi và đối chiếu với mục tiêu cá nhân."
+        ),
+        "tương đối ổn định": (
+            "Chỉ số tương đối ổn định trong dữ liệu hiện có. "
+            "Tiếp tục ghi nhận đều đặn."
+        ),
+        "chưa đủ dữ liệu": (
+            "Cần thêm các lần đo được ghi nhận đều đặn để đánh giá xu hướng."
+        )
+    }
+
+    result["explanation"] = explanations.get(
+        result["trend"],
+        "Chưa đủ dữ liệu để đánh giá xu hướng."
+    )
+
     result["goal"] = dict(goal) if goal else None
-    if metric=="blood_pressure": result["diastolic"]=analyze_series([r["secondary_value"] for r in rows if r["secondary_value"] is not None])
-    return {"metric":metric,"records":rows,"analysis":result}
+
+    # Phân tích tâm trương riêng, không trộn với tâm thu.
+    if metric == "blood_pressure":
+        diastolic_rows = [
+            {
+                "value": row["secondary_value"],
+                "measured_at": row["measured_at"]
+            }
+            for row in rows
+            if row["secondary_value"] is not None
+        ]
+
+        diastolic = analyze_metric_records(diastolic_rows)
+
+        if not diastolic_rows:
+            diastolic = {
+                **analyze_series([]),
+                **diastolic
+            }
+
+        diastolic["explanation"] = explanations.get(
+            diastolic["trend"],
+            "Chưa đủ dữ liệu để đánh giá xu hướng."
+        )
+
+        result["diastolic"] = diastolic
+
+    return {
+        "metric": metric,
+        "records": rows,
+        "analysis": result
+    }
+
 
 @app.post("/api/reminders")
 def add_reminder(x:Reminder,u=Depends(only_user)):

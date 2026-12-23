@@ -204,3 +204,106 @@ def test_reminder_validates_schedule_and_saves_repeat_rule(tmp_path, monkeypatch
         })
         assert good.status_code == 200
         assert client.get("/api/reminders", headers=headers).json()[0]["repeat_rule"] == "daily"
+
+def test_analytics_trends_returns_only_current_user_data(tmp_path, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "analytics_api.db"))
+    db.init_db()
+
+    now = datetime.now(timezone.utc)
+
+    with db.connect() as conn:
+        user_id = make_user(conn, "analytics_owner")
+        other_id = make_user(conn, "analytics_other")
+
+        for offset, value in ((3, 60), (2, 61), (1, 62)):
+            measured = (now - timedelta(days=offset)).isoformat()
+            conn.execute(
+                """
+                INSERT INTO metrics(user_id, metric, value, unit, measured_at)
+                VALUES(?,?,?,?,?)
+                """,
+                (user_id, "weight", value, "kg", measured)
+            )
+
+        conn.execute(
+            """
+            INSERT INTO metrics(user_id, metric, value, unit, measured_at)
+            VALUES(?,?,?,?,?)
+            """,
+            (other_id, "weight", 100, "kg", now.isoformat())
+        )
+
+    with TestClient(app) as client:
+        headers = login(client, "analytics_owner")
+        response = client.get(
+            "/api/analytics/trends?metric=weight&period=all",
+            headers=headers
+        )
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+
+    assert payload["metric"] == "weight"
+    assert len(payload["records"]) == 3
+    assert [row["value"] for row in payload["records"]] == [60, 61, 62]
+
+    analysis = payload["analysis"]
+    assert analysis["count"] == 3
+    assert analysis["trend"] == "tăng"
+    assert "moving_average" in analysis
+    assert "explanation" in analysis
+    assert "disclaimer" in analysis
+    assert "slope_per_week" in analysis
+    assert "change_pct" in analysis
+
+
+def test_analytics_trends_analyzes_both_blood_pressure_values(
+    tmp_path, monkeypatch
+):
+    from datetime import datetime, timedelta, timezone
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "analytics_bp.db"))
+    db.init_db()
+
+    now = datetime.now(timezone.utc)
+
+    with db.connect() as conn:
+        user_id = make_user(conn, "analytics_bp_user")
+
+        for offset, systolic, diastolic in (
+            (3, 110, 70),
+            (2, 120, 75),
+            (1, 130, 80),
+        ):
+            measured = (now - timedelta(days=offset)).isoformat()
+            conn.execute(
+                """
+                INSERT INTO metrics(
+                    user_id, metric, value, secondary_value, unit, measured_at
+                )
+                VALUES(?,?,?,?,?,?)
+                """,
+                (
+                    user_id, "blood_pressure",
+                    systolic, diastolic, "mmHg", measured
+                )
+            )
+
+    with TestClient(app) as client:
+        headers = login(client, "analytics_bp_user")
+        response = client.get(
+            "/api/analytics/trends?metric=blood_pressure&period=all",
+            headers=headers
+        )
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    analysis = payload["analysis"]
+
+    assert len(payload["records"]) == 3
+    assert analysis["trend"] == "tăng"
+    assert analysis["diastolic"]["count"] == 3
+    assert analysis["diastolic"]["trend"] == "tăng"
+    assert "moving_average" in analysis["diastolic"]
