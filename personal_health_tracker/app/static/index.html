@@ -74,7 +74,7 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 <div class="grid"><div class="card"><h3>Ngưỡng cảnh báo</h3><label>Chỉ số</label><select id="limMetric"><option value="blood_pressure">Huyết áp</option><option value="weight">Cân nặng</option><option value="glucose">Đường huyết</option><option value="heart_rate">Nhịp tim</option><option value="sleep">Giấc ngủ</option></select><div class="row"><input id="min" type="number" placeholder="Tâm thu / ngưỡng dưới"><input id="max" type="number" placeholder="Tâm thu / ngưỡng trên"></div><div class="row"><input id="minSecondary" type="number" placeholder="Tâm trương dưới"><input id="maxSecondary" type="number" placeholder="Tâm trương trên"></div><label>Nguồn và URL</label><input id="source" placeholder="Tên nguồn"><input id="sourceUrl" placeholder="https://..."><label>Bối cảnh</label><input id="context" placeholder="Đơn vị, tuổi, thời điểm đo..."><button onclick="saveLimit()">Lưu ngưỡng</button><p class="muted">Ngưỡng là cấu hình tham khảo cá nhân, không phải chẩn đoán.</p></div>
 <div class="card"><h3>Nhắc nhở</h3><select id="rtype"><option value="measure">Đo chỉ số</option><option value="medicine">Uống thuốc</option><option value="exercise">Vận động</option></select><input id="rtitle" placeholder="Nội dung nhắc"><input id="rtime" type="datetime-local"><label>Lặp lại</label><select id="repeatRule"><option value="none">Không lặp</option><option value="daily">Hằng ngày</option><option value="weekly">Hằng tuần</option></select><button onclick="addReminder()">Tạo nhắc nhở</button><div id="reminders"></div></div></div>
 <div class="grid"><div class="card"><h3>Cảnh báo</h3><div id="alerts"></div></div><div class="card"><h3>Chia sẻ có đồng ý</h3><input id="viewer" placeholder="Tài khoản viewer"><select id="shareScope"><option value="metrics">Chỉ số sức khỏe</option><option value="profile_and_metrics">Hồ sơ và chỉ số sức khỏe</option></select><label><input id="consent" type="checkbox" style="width:auto"> Tôi đồng ý chia sẻ chỉ số cho tài khoản này</label><button onclick="share()">Chia sẻ</button><div id="shares"></div></div></div>
-<div class="card"><h3>Lịch sử số đo</h3><button onclick="loadMetrics()">Tải lại</button><div style="overflow:auto"><table><thead><tr><th>Thời điểm</th><th>Loại</th><th>Giá trị</th><th>Đơn vị</th></tr></thead><tbody id="history"></tbody></table></div><button onclick="downloadReport('xlsx')">Xuất Excel</button><button onclick="downloadReport('pdf')">Xuất PDF</button><label>Nhập dữ liệu CSV</label><input id="csvfile" type="file" accept=".csv"><button onclick="uploadCsv()">Nhập CSV</button></div>
+<div class="card"><h3>Lịch sử số đo</h3><p class="muted">Báo cáo tổng hợp các chỉ số đã ghi nhận. Dữ liệu chỉ phục vụ theo dõi, không thay thế tư vấn y tế.</p><div id="reportSummary" class="notice">Đang tải dữ liệu báo cáo...</div><button onclick="loadMetrics()">Tải lại</button><div style="overflow:auto"><table><thead><tr><th>Thời điểm</th><th>Loại</th><th>Giá trị</th><th>Đơn vị</th></tr></thead><tbody id="historyTableBody"></tbody></table></div><button onclick="downloadReport('xlsx')">Xuất Excel</button><button onclick="downloadReport('pdf')">Xuất PDF</button><label>Nhập dữ liệu CSV</label><input id="csvfile" type="file" accept=".csv"><button onclick="uploadCsv()">Nhập CSV</button></div>
 
 <div class="card chat-page" id="personalAssistant">
 <div class="chat-shell">
@@ -124,7 +124,23 @@ body{font-family:Arial;margin:0;background:#f2f6f8;color:#18312c}header{backgrou
 <script>
 let token='',chart,role='';const $=x=>document.getElementById(x);const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
 async function api(path,opt={}){opt.headers={...(opt.headers||{}),Authorization:'Bearer '+token};if(opt.body)opt.headers['Content-Type']='application/json';let r=await fetch('/api'+path,opt),d=await r.json().catch(()=>({detail:'Lỗi máy chủ'}));if(!r.ok)throw Error(d.detail||'Lỗi');return d}
-function message(t,bad=false){$('status').className='notice'+(bad?' warn':'');$('status').textContent=t}
+function message(t,bad=false){
+ const toText=value=>{
+  if(value===null||value===undefined)return '';
+  if(typeof value==='string')return value;
+  if(typeof value==='number'||typeof value==='boolean')return String(value);
+  if(Array.isArray(value))return value.map(toText).filter(Boolean).join(' · ');
+  if(typeof value==='object'){
+   for(const key of ['message','detail','tin_nhan','label','name','value']){
+    if(value[key]!==undefined&&value[key]!==null)return toText(value[key]);
+   }
+   try{return JSON.stringify(value)}catch(e){return 'Có dữ liệu không thể hiển thị'}
+  }
+  return String(value);
+ };
+ $('status').className='notice'+(bad?' warn':'');
+ $('status').textContent=toText(t);
+}
 async function signIn(){try{let r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})}),d=await r.json();if(!r.ok)throw Error(d.detail);token=d.access_token;role=d.role;initIntegratedNav();$('login').style.display='none';$('logoutButton').style.display='inline-block';$('who').textContent=d.username+' · '+d.role;if(role==='user'){await Promise.all([loadProfile(),loadMetrics(),loadAlerts(),loadReminders(),loadShares(),trend(),loadAppointments(),loadMedications(),loadPersonalChatHistory()]);goPage('workspace')}else if(role==='viewer'){await loadSharedOwners();goPage('viewerWorkspace')}else{await loadAdminUsers();goPage('adminWorkspace')}}catch(e){alert(e.message)}}
 async function register(){try{let r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})}),d=await r.json();if(!r.ok)throw Error(d.detail);alert('Đăng ký thành công. Bạn có thể đăng nhập.')}catch(e){alert(e.message)}}
 async function loadSharedOwners(){try{let a=await api('/shared/mine');$('sharedOwner').innerHTML=a.map(x=>'<option value="'+x.owner_id+'">'+(x.full_name||'Tài khoản')+' · '+x.scope+'</option>').join('');$('sharedLoadButton').disabled=!a.length;if(!a.length)$('sharedMetrics').textContent='Chưa có ai chia sẻ dữ liệu với bạn.'}catch(e){message(e.message,true)}}
@@ -132,7 +148,36 @@ async function loadShared(){try{let id=$('sharedOwner').value;if(!id)throw Error
 async function loadAdminUsers(){try{let a=await api('/admin/users');$('adminUsers').innerHTML=a.map(x=>x.role==='admin'?'<p>'+esc(x.username)+' · Quản trị viên <span class="muted">(không chỉnh sửa vai trò)</span></p>':'<p>'+esc(x.username)+' · '+esc(x.role)+' · <select id="role'+x.id+'"><option value="user">Người dùng</option><option value="viewer">Người xem</option></select> <button onclick="setRole('+x.id+')">Lưu vai trò</button></p>').join('');a.forEach(x=>{let el=$('role'+x.id);if(el)el.value=x.role})}catch(e){message(e.message,true)}}
 async function setRole(id){try{await api('/admin/users/'+id+'/role',{method:'PUT',body:JSON.stringify({role:$('role'+id).value})});message('Đã cập nhật vai trò.');await loadAdminUsers()}catch(e){message(e.message,true)}}
 async function saveMetric(){try{let m=$('metric').value;await api('/metrics',{method:'POST',body:JSON.stringify({metric:m,value:Number($('value').value),secondary_value:m==='blood_pressure'&&$('secondary').value?Number($('secondary').value):null,unit:$('unit').value,measured_at:new Date($('time').value).toISOString(),note:$('note').value})});message('Đã lưu số đo.');await loadMetrics();await loadAlerts();await trend()}catch(e){message(e.message,true)}}
-async function loadMetrics(){try{let a=await api('/metrics');$('history').innerHTML=a.map(x=>'<tr><td>'+x.measured_at.slice(0,16)+'</td><td>'+x.metric+'</td><td>'+x.value+(x.secondary_value?' / '+x.secondary_value:'')+'</td><td>'+x.unit+'</td></tr>').join('')}catch(e){message(e.message,true)}}
+async function loadMetrics(){
+ try{
+  const records=await api('/metrics');
+  const body=$('historyTableBody');
+  if(!body)throw Error('Không tìm thấy bảng lịch sử số đo.');
+  body.replaceChildren();
+  const metricNames={blood_pressure:'Huyết áp',weight:'Cân nặng',glucose:'Đường huyết',heart_rate:'Nhịp tim',sleep:'Giấc ngủ'};
+  const rows=Array.isArray(records)?records:[];
+  rows.forEach(item=>{
+   const tr=document.createElement('tr');
+   const values=[
+    item.measured_at?String(item.measured_at).replace('T',' ').slice(0,16):'—',
+    metricNames[item.metric]||item.metric||'—',
+    item.value===null||item.value===undefined?'—':String(item.value)+(item.secondary_value!==null&&item.secondary_value!==undefined?' / '+item.secondary_value:''),
+    item.unit||'—'
+   ];
+   values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td)});
+   body.appendChild(tr);
+  });
+  if(!rows.length){
+   const tr=document.createElement('tr'),td=document.createElement('td');
+   td.colSpan=4;td.textContent='Chưa có số đo nào được ghi nhận.';tr.appendChild(td);body.appendChild(tr);
+  }
+  const summary=$('reportSummary');
+  if(summary){
+   const latest=rows[0];
+   summary.textContent='Tổng số bản ghi: '+rows.length+(latest?' · Lần cập nhật gần nhất: '+String(latest.measured_at).replace('T',' ').slice(0,16):'');
+  }
+ }catch(e){message(e.message||'Không tải được lịch sử số đo.',true)}
+}
 async function loadProfile(){try{let p=await api('/profile');['full_name','birth_date','sex','height_cm','medical_history','health_goals'].forEach(k=>$(k).value=p[k]??'');$('ageDisplay').textContent='Tuổi: '+(p.age??'chưa xác định')}catch(e){}}
 async function saveProfile(){try{let p={};['full_name','birth_date','sex','medical_history','health_goals'].forEach(k=>p[k]=$(k).value);p.height_cm=$('height_cm').value?Number($('height_cm').value):null;await api('/profile',{method:'PUT',body:JSON.stringify(p)});message('Đã lưu hồ sơ.');await loadProfile()}catch(e){message(e.message,true)}}
 async function trend(){try{let d=await api('/analytics/trends?metric='+$('trendMetric').value+'&period='+$('period').value),a=d.analysis;if(chart)chart.destroy();let sets=[{label:'Số đo',data:d.records.map(x=>x.value)},{label:'Trung bình trượt',data:a.moving_average,borderDash:[5,5]}];if(a.goal){sets.push({label:'Mục tiêu '+a.goal.target_value+' '+a.goal.unit,data:d.records.map(()=>a.goal.target_value),borderDash:[3,3]});$('goalValue').value=a.goal.target_value;$('goalUnit').value=a.goal.unit}else{$('goalValue').value='';$('goalUnit').value=''}chart=new Chart($('plot'),{type:'line',data:{labels:d.records.map(x=>x.measured_at.slice(0,10)),datasets:sets}});$('analysis').textContent='Xu hướng: '+a.trend+'. '+a.explanation+' '+(a.goal?'Mục tiêu: '+a.goal.target_value+' '+a.goal.unit+'. ':'')+(a.disclaimer||'')}catch(e){$('analysis').textContent=e.message}}
@@ -167,12 +212,12 @@ function goPage(id){
 }
 function initIntegratedNav(){
  const nav=$('mainNav');if(!nav)return;
- const userItems=[['Tổng quan','workspace'],['Hồ sơ cá nhân','profile'],['Nhập chỉ số','metrics'],['Xu hướng','trends'],['Chatbot cá nhân','personalAssistant'],['Phân tích triệu chứng','guestSymptoms'],['Đặt lịch khám','appointments'],['Ngưỡng cảnh báo','thresholds'],['Nhắc đo/vận động','reminders'],['Thuốc và nhắc uống','medications'],['Cảnh báo','alerts'],['Báo cáo','history'],['Chia sẻ dữ liệu','shares']];
+ const userItems=[['Tổng quan','workspace'],['Hồ sơ cá nhân','profile'],['Nhập chỉ số','metrics'],['Xu hướng','trends'],['Chatbot cá nhân','personalAssistant'],['Phân tích triệu chứng','guestSymptoms'],['Đặt lịch khám','appointments'],['Ngưỡng cảnh báo','thresholds'],['Nhắc đo/vận động','reminders'],['Thuốc và nhắc uống','medications'],['Cảnh báo','alerts'],['Báo cáo','reportCard'],['Chia sẻ dữ liệu','shares']];
  const items=role==='user'?userItems:(role==='viewer'?[['Dữ liệu được chia sẻ','viewerWorkspace'],['Phân tích triệu chứng','guestSymptoms']]:[['Quản trị tài khoản','adminWorkspace'],['Phân tích triệu chứng','guestSymptoms']]);
  nav.innerHTML='';
  items.forEach(([label,id])=>{const btn=document.createElement('button');btn.textContent=label;btn.dataset.target=id;btn.onclick=()=>goPage(id);nav.appendChild(btn)});
  document.querySelectorAll('#workspace .card h3').forEach(title=>{
-   const map=[['Ghi chỉ số','metrics'],['Hồ sơ cá nhân','profile'],['Xu hướng','trends'],['Ngưỡng cảnh báo','thresholds'],['Nhắc nhở','reminders'],['Cảnh báo','alerts'],['Chia sẻ','shares'],['Lịch sử số đo','history']];
+   const map=[['Ghi chỉ số','metrics'],['Hồ sơ cá nhân','profile'],['Xu hướng','trends'],['Ngưỡng cảnh báo','thresholds'],['Nhắc nhở','reminders'],['Cảnh báo','alerts'],['Chia sẻ','shares'],['Lịch sử số đo','reportCard']];
    const found=map.find(([key])=>title.textContent.includes(key));if(found)title.closest('.card').id=found[1];
  });
 }
