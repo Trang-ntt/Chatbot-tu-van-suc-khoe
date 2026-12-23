@@ -479,53 +479,155 @@ def shared_profile(owner_id: int, u=Depends(current_user)):
 
 @app.get("/api/reports/export.xlsx")
 def export_xlsx(u=Depends(only_user)):
-    with connect() as db: rows=db.execute("SELECT metric,value,secondary_value,unit,measured_at,note FROM metrics WHERE user_id=? ORDER BY measured_at",(u["id"],)).fetchall()
-    w=Workbook();s=w.active;s.title="Health metrics";s.append(["Metric","Value","Secondary value","Unit","Measured at","Note"])
-    for r in rows:s.append(list(r))
-    ai=w.create_sheet("AI methods and sources")
-    ai.append(["Item","Disclosure"])
-    ai.append(["Trend analysis","Moving average (up to 3 samples), ordinary least squares linear regression, Z-score outlier flag (at least 5 samples)."])
-    ai.append(["Limitations","Statistical trend summary only; not a diagnosis, prediction of disease, or treatment recommendation."])
-    ai.append(["AI-assisted content","Code scaffolding and test suggestions were AI-assisted; see docs/AI_USAGE.md for disclosure and team evidence log."])
-    ai.append(["Threshold source - WHO hypertension","https://www.who.int/news-room/fact-sheets/detail/hypertension"])
-    ai.append(["Threshold source - WHO diabetes","https://www.who.int/news-room/fact-sheets/detail/diabetes"])
-    ai.append(["Physical activity - WHO","https://www.who.int/news-room/fact-sheets/detail/physical-activity"])
-    ai.append(["Sleep - CDC","https://www.cdc.gov/sleep/about/index.html"])
-    b=io.BytesIO();w.save(b);b.seek(0)
-    return StreamingResponse(b,media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",headers={"Content-Disposition":"attachment; filename=health_report.xlsx"})
+    with connect() as db:
+        rows=db.execute(
+            "SELECT metric,value,secondary_value,unit,measured_at,note FROM metrics WHERE user_id=? ORDER BY measured_at DESC",
+            (u["id"],)
+        ).fetchall()
+
+    w=Workbook()
+    s=w.active
+    s.title="Lich su suc khoe"
+    s.append(["Loại chỉ số","Giá trị","Giá trị phụ","Đơn vị","Thời điểm đo","Ghi chú"])
+    metric_names={
+        "blood_pressure":"Huyết áp","weight":"Cân nặng","glucose":"Đường huyết",
+        "heart_rate":"Nhịp tim","sleep":"Giấc ngủ"
+    }
+    for row in rows:
+        item=dict(row)
+        s.append([
+            metric_names.get(item["metric"],item["metric"]),
+            item["value"],item["secondary_value"],item["unit"],
+            item["measured_at"],item["note"]
+        ])
+    s.freeze_panes="A2"
+    s.auto_filter.ref=s.dimensions
+    for cell in s[1]:
+        cell.font=__import__("openpyxl").styles.Font(bold=True,color="FFFFFF")
+        cell.fill=__import__("openpyxl").styles.PatternFill("solid",fgColor="176B58")
+    widths={"A":20,"B":14,"C":16,"D":14,"E":24,"F":40}
+    for col,width in widths.items():
+        s.column_dimensions[col].width=width
+
+    ai=w.create_sheet("Phuong phap va nguon")
+    ai.append(["Nội dung","Thông tin"])
+    ai.append(["Phân tích xu hướng","Trung bình trượt (tối đa 3 mẫu), hồi quy tuyến tính OLS và đánh dấu ngoại lệ Z-score (tối thiểu 5 mẫu)."])
+    ai.append(["Giới hạn","Thống kê xu hướng chỉ để tham khảo; không phải chẩn đoán, dự đoán bệnh hoặc khuyến nghị điều trị."])
+    ai.append(["Minh bạch AI","Mã khung và gợi ý kiểm thử có hỗ trợ AI; xem docs/AI_USAGE.md."])
+    ai.append(["Nguồn WHO - tăng huyết áp","https://www.who.int/news-room/fact-sheets/detail/hypertension"])
+    ai.append(["Nguồn WHO - đái tháo đường","https://www.who.int/news-room/fact-sheets/detail/diabetes"])
+    ai.append(["Nguồn WHO - hoạt động thể chất","https://www.who.int/news-room/fact-sheets/detail/physical-activity"])
+    ai.append(["Nguồn CDC - giấc ngủ","https://www.cdc.gov/sleep/about/index.html"])
+    ai.column_dimensions["A"].width=34
+    ai.column_dimensions["B"].width=110
+    for cell in ai[1]:
+        cell.font=__import__("openpyxl").styles.Font(bold=True,color="FFFFFF")
+        cell.fill=__import__("openpyxl").styles.PatternFill("solid",fgColor="176B58")
+
+    b=io.BytesIO()
+    w.save(b)
+    b.seek(0)
+    return StreamingResponse(
+        b,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition":"attachment; filename=health_report.xlsx"}
+    )
 
 @app.get("/api/reports/export.pdf")
 def export_pdf(u=Depends(only_user)):
-    from fastapi.responses import StreamingResponse
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
     buffer=io.BytesIO()
     with connect() as db:
-        rows=db.execute("SELECT metric,value,secondary_value,unit,measured_at FROM metrics WHERE user_id=? ORDER BY measured_at",(u["id"],)).fetchall()
+        rows=db.execute(
+            "SELECT metric,value,secondary_value,unit,measured_at FROM metrics WHERE user_id=? ORDER BY measured_at DESC",
+            (u["id"],)
+        ).fetchall()
+
+    regular_candidates=[
+        r"C:\\Windows\\Fonts\\arial.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    ]
+    bold_candidates=[
+        r"C:\\Windows\\Fonts\\arialbd.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    ]
+    regular_path=next((p for p in regular_candidates if os.path.exists(p)),None)
+    bold_path=next((p for p in bold_candidates if os.path.exists(p)),None)
+    regular_font="Helvetica"
+    bold_font="Helvetica-Bold"
+    if regular_path:
+        if "HealthTrackUnicode" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("HealthTrackUnicode",regular_path))
+        regular_font="HealthTrackUnicode"
+    if bold_path:
+        if "HealthTrackUnicodeBold" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("HealthTrackUnicodeBold",bold_path))
+        bold_font="HealthTrackUnicodeBold"
+
     pdf=canvas.Canvas(buffer,pagesize=A4)
     width,height=A4
-    y=height-45
-    pdf.setFont("Helvetica-Bold",15)
-    pdf.drawString(40,y,"PERSONAL HEALTH SUMMARY")
-    y-=25
-    pdf.setFont("Helvetica",9)
-    pdf.drawString(40,y,"Synthetic demo data - informational only")
-    y-=16
-    pdf.drawString(40,y,"AI: moving average, OLS linear regression and Z-score; see docs/AI_USAGE.md")
-    y-=16
-    pdf.drawString(40,y,"Sources: WHO hypertension/diabetes; CDC sleep. Details in project README.")
-    y-=25
+    left=40
+    y=height-48
+    metric_names={
+        "blood_pressure":"Huyết áp","weight":"Cân nặng","glucose":"Đường huyết",
+        "heart_rate":"Nhịp tim","sleep":"Giấc ngủ"
+    }
+
+    def draw_wrapped(text,x,y,font_name,font_size,max_width):
+        pdf.setFont(font_name,font_size)
+        words=str(text).split()
+        line=""
+        for word in words:
+            candidate=(line+" "+word).strip()
+            if line and pdfmetrics.stringWidth(candidate,font_name,font_size)>max_width:
+                pdf.drawString(x,y,line)
+                y-=14
+                line=word
+            else:
+                line=candidate
+        if line:
+            pdf.drawString(x,y,line)
+            y-=14
+        return y
+
+    pdf.setTitle("Bao cao suc khoe ca nhan")
+    pdf.setFont(bold_font,15)
+    pdf.drawString(left,y,"BÁO CÁO THEO DÕI SỨC KHỎE")
+    y-=24
+    y=draw_wrapped("Dữ liệu demo chỉ phục vụ theo dõi, không dùng để chẩn đoán hoặc kê đơn.",left,y,regular_font,9,width-80)
+    y=draw_wrapped("Phân tích xu hướng: trung bình trượt, hồi quy tuyến tính OLS và đánh dấu ngoại lệ Z-score.",left,y,regular_font,9,width-80)
+    y-=8
+
+    if not rows:
+        y=draw_wrapped("Chưa có số đo nào được ghi nhận.",left,y,regular_font,10,width-80)
     for row in rows:
-        line=str(row["measured_at"])[:16]+" | "+str(row["metric"])+": "+str(row["value"])+" "+str(row["unit"])
-        if row["secondary_value"] is not None:
-            line += " / "+str(row["secondary_value"])
-        pdf.drawString(40,y,line[:115])
-        y-=14
-        if y<45:
+        item=dict(row)
+        label=metric_names.get(item["metric"],item["metric"])
+        line=f'{str(item["measured_at"])[:16]} | {label}: {item["value"]}'
+        if item["secondary_value"] is not None:
+            line+=f' / {item["secondary_value"]}'
+        line+=f' {item["unit"] or ""}'
+        if y<55:
             pdf.showPage()
-            pdf.setFont("Helvetica",9)
-            y=height-45
+            y=height-48
+        y=draw_wrapped(line,left,y,regular_font,9,width-80)
+
+    y-=8
+    if y<65:
+        pdf.showPage()
+        y=height-48
+    y=draw_wrapped("Lưu ý: Báo cáo không thay thế tư vấn của nhân viên y tế. Nguồn tham khảo: WHO và CDC; xem tài liệu dự án để biết chi tiết.",left,y,regular_font,8,width-80)
+
     pdf.save()
     buffer.seek(0)
-    return StreamingResponse(buffer,media_type="application/pdf",headers={"Content-Disposition":"attachment; filename=health_report.pdf"})
+    return StreamingResponse(
+        buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition":"attachment; filename=health_report.pdf"}
+    )
+
 
 @app.get("/")
 def home():
